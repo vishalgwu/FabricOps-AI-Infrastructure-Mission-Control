@@ -3,7 +3,10 @@ import re
 from fastapi import APIRouter, BackgroundTasks, Depends, Header, Query, Response, status
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from app.api.deps import get_incident_service, get_proposal_service, get_run_service, get_workflow
+from app.api.deps import get_incident_service, get_limit_checker, get_proposal_service, get_run_service, get_workflow
+from app.auth.deps import current_user, require_operator
+from app.auth.limits import LimitChecker
+from app.auth.service import User
 from app.schemas.common import ScenarioType, Severity
 from app.schemas.domain import Incident, Run
 from app.schemas.common import RunStatus
@@ -11,7 +14,7 @@ from app.services.proposals import ProposalService
 from app.services.services import IncidentService, RunService
 from app.workflow.engine import InvestigationWorkflow
 
-router = APIRouter(prefix="/api")
+router = APIRouter(prefix="/api", dependencies=[Depends(current_user)])
 
 _HOST_ID = r"^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
 # C0 control characters except tab, line feed and carriage return, and DEL.
@@ -60,8 +63,10 @@ class IncidentList(BaseModel):
 
 
 @router.post("/incidents", response_model=Incident, status_code=status.HTTP_201_CREATED)
-def create_incident(body: IncidentCreate, svc: IncidentService = Depends(get_incident_service)):
-    return svc.create(**body.model_dump())
+def create_incident(body: IncidentCreate, svc: IncidentService = Depends(get_incident_service),
+                    user: User = Depends(require_operator), limits: LimitChecker = Depends(get_limit_checker)):
+    limits.check_create_incident(user.username)
+    return svc.create(**body.model_dump(), created_by=user.username)
 
 
 @router.get("/incidents", response_model=IncidentList)
@@ -94,6 +99,8 @@ def start_investigation(
     svc: RunService = Depends(get_run_service),
     workflow: InvestigationWorkflow = Depends(get_workflow),
     proposals: ProposalService = Depends(get_proposal_service),
+    user: User = Depends(require_operator),
+    limits: LimitChecker = Depends(get_limit_checker),
 ):
     """Start an investigation and return immediately (202). The work runs in the background;
     poll `GET /api/runs/{id}` and `GET /api/runs/{id}/events`.
@@ -106,9 +113,20 @@ def start_investigation(
     for waiting in svc.list_for_incident(incident_id):
         if waiting.status == RunStatus.WAITING_APPROVAL:
             proposals.latest_for_run(waiting.id)
-    run, created = svc.start(incident_id, idempotency_key)
+    existing = [r for r in svc.list_for_incident(incident_id)
+                if r.status in (RunStatus.CREATED, RunStatus.RUNNING, RunStatus.WAITING_APPROVAL)]
+    if not existing and not _is_replay(svc, incident_id, idempotency_key):
+        limits.check_start_run(user.username)  # only a genuinely new investigation counts against the limits
+    run, created = svc.start(incident_id, idempotency_key, started_by=user.username)
     if created:
         background.add_task(workflow.execute, run.id)
     else:
         response.status_code = status.HTTP_200_OK
     return run
+
+
+def _is_replay(svc: RunService, incident_id: str, key: str | None) -> bool:
+    """A repeated request with the same Idempotency-Key returns the old run and must not use up a limit."""
+    if key is None:
+        return False
+    return svc.has_idempotency_key(incident_id, key)

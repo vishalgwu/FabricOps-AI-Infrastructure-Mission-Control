@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ApiError, api } from '../api/client'
+import { can, useSession } from '../auth'
 import { Empty, ErrorBox, Loading, Section, StatusBadge, SyntheticTag } from '../components/Common'
 import { SCENARIO_LABELS, formatDuration, formatTime } from '../format'
 import { toApiError, useLoad } from '../hooks'
@@ -12,6 +13,7 @@ export default function IncidentPage({ incidentId }: { incidentId: string }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<ApiError | null>(null)
   const [existing, setExisting] = useState<string | null>(null)
+  const mayStart = can(useSession(), 'operator')
 
   if (incident.result.state === 'loading') return <Loading what="the incident" />
   if (incident.result.state === 'error') {
@@ -66,9 +68,13 @@ export default function IncidentPage({ incidentId }: { incidentId: string }) {
       <p className="incident-description">{i.description}</p>
 
       <Section id="start" title="Investigate" hint="Collects read-only telemetry and documentation, then asks for hypotheses. Stale or missing data ends in an abstention instead of a guess.">
-        <button type="button" disabled={busy} onClick={() => void start()}>
-          {busy ? 'Starting…' : 'Start investigation'}
-        </button>
+        {mayStart ? (
+          <button type="button" disabled={busy} onClick={() => void start()}>
+            {busy ? 'Starting…' : 'Start investigation'}
+          </button>
+        ) : (
+          <p className="hint" role="status">Starting an investigation needs an operator.</p>
+        )}
         {existing ? (
           <p className="callout callout-wait" role="status">
             An investigation is already in progress for this incident, so a new one was not started.{' '}

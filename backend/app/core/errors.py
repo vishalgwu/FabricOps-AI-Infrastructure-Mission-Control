@@ -19,6 +19,7 @@ class AppError(Exception):
         super().__init__(message)
         self.message = message
         self.details = details or []
+        self.headers: dict[str, str] = {}
 
 
 class NotFoundError(AppError):
@@ -38,6 +39,18 @@ class ConflictError(AppError):
     def __init__(self, code: str, message: str):
         super().__init__(message)
         self.code = code
+
+
+class TooManyRequestsError(AppError):
+    status_code = 429
+    code = "rate_limited"
+
+    def __init__(self, message: str, retry_after: int | None = None, code: str | None = None):
+        super().__init__(message)
+        if code:
+            self.code = code
+        if retry_after:
+            self.headers = {"Retry-After": str(max(1, int(retry_after)))}
 
 
 class UnauthenticatedError(AppError):
@@ -60,7 +73,9 @@ def _envelope(status: int, code: str, message: str, details: list[dict[str, Any]
 def install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(AppError)
     async def _app_error(_: Request, exc: AppError):
-        return _envelope(exc.status_code, exc.code, exc.message, exc.details)
+        response = _envelope(exc.status_code, exc.code, exc.message, exc.details)
+        response.headers.update(exc.headers)
+        return response
 
     @app.exception_handler(RequestValidationError)
     async def _validation(_: Request, exc: RequestValidationError):

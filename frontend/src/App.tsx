@@ -1,13 +1,26 @@
+import { api } from './api/client'
+import { clearSession, useSession } from './auth'
 import HealthStatus from './components/HealthStatus'
 import { SyntheticBanner } from './components/Common'
 import About from './pages/About'
 import HistoryPage from './pages/HistoryPage'
 import IncidentPage from './pages/IncidentPage'
 import IncidentsPage from './pages/IncidentsPage'
+import LoginPage from './pages/LoginPage'
 import RunPage from './pages/RunPage'
 import { links, useRoute } from './router'
 
+async function signOut() {
+  try {
+    await api.logout()
+  } catch {
+    /* the token may already be gone; signing out locally is what matters */
+  }
+  clearSession()
+}
+
 export default function App() {
+  const session = useSession()
   const route = useRoute()
   const current = route.page === 'incident' ? 'incidents' : route.page === 'run' ? 'history' : route.page
   const navItem = (page: string, href: string, label: string) => (
@@ -28,7 +41,22 @@ export default function App() {
         <div className="health">
           <HealthStatus />
         </div>
+        {session ? (
+          <div className="account">
+            <span>
+              {session.user.username} <span className="hint">({session.user.role})</span>
+            </span>
+            <button type="button" className="link-button" onClick={() => void signOut()}>
+              Sign out
+            </button>
+          </div>
+        ) : null}
       </header>
+      {!session ? (
+        <main>
+          <LoginPage />
+        </main>
+      ) : (
       <main>
         {route.page === 'incidents' ? <IncidentsPage /> : null}
         {route.page === 'incident' ? <IncidentPage key={route.id} incidentId={route.id} /> : null}
@@ -41,6 +69,7 @@ export default function App() {
           </p>
         ) : null}
       </main>
+      )}
     </>
   )
 }

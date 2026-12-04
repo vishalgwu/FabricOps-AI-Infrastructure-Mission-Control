@@ -71,7 +71,7 @@ sequenceDiagram
     P-->>W: read-only: done. Otherwise a pending proposal
     W-->>A: COMPLETE, ABSTAINED, WAITING_APPROVAL or FAILED
     U->>A: GET run, events, report, evidence, proposal (polling)
-    U->>A: POST decision (reviewer header + proposal hash)
+    U->>A: POST decision (reviewer's session token + proposal hash)
 ```
 
 ## Run states
@@ -140,10 +140,10 @@ quoted, labelled data. There is no execution adapter anywhere: approving a propo
 | Run states | Same seven. `WAITING_APPROVAL` ends `COMPLETE` when a human decides and `CANCELLED` if the window expires |
 | LLM provider adapter | OpenAI and Anthropic adapters, plus a scripted **demo** provider (not an AI) so the app and a fresh clone can be checked without a key, and a mock for tests |
 | Incident data | Matched to a synthetic fixture by `scenario_type`; there is no live connector by design |
-| Approver identity | A demo reviewer name in a request header; not authentication |
+| Approver identity | Signed-in accounts with roles (viewer, operator, reviewer), created by an admin command; the decision is recorded under the account. Per-person and daily usage limits guard the paid model calls |
 | Docker | Not provided. The project runs locally |
 
 ## Not in this design
 
-Authentication, rate limiting, multi-process deployment, TLS, real telemetry connectors, embeddings or a vector database
+Self sign-up and single sign-on, multi-process deployment, TLS, real telemetry connectors, embeddings or a vector database
 (not needed by the retrieval baseline), and any form of remediation. See [security/THREAT_REVIEW.md](security/THREAT_REVIEW.md).

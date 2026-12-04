@@ -12,7 +12,8 @@ export default function About() {
         <li>Hypotheses are suggestions for a human to review. They are not diagnoses.</li>
         <li>When evidence is stale or missing, FabricOps abstains and says what it needs.</li>
         <li>It only proposes next steps. It has no way to run them, and approving a proposal only records a decision.</li>
-        <li>The reviewer name used for approvals is a demo stand-in, not real authentication.</li>
+        <li>Everyone signs in. Viewers can read, operators can also start investigations, and only reviewers can approve or reject.</li>
+        <li>Investigations are limited per person and per day, because each one can call a paid model.</li>
       </ul>
     </section>
   )

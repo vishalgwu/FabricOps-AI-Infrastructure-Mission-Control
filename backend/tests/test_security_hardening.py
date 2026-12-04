@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
+from app.auth.bootstrap import signed_in_client
 from app.core.config import get_settings
 from app.core.logging import RedactingFormatter, configure_logging, redact, register_secrets
 from app.llm.anthropic_provider import AnthropicProvider
@@ -30,7 +31,7 @@ HEADERS = ("x-content-type-options", "cache-control", "x-frame-options", "referr
 
 @pytest.fixture
 def client(tmp_path):
-    return TestClient(create_app(str(tmp_path / "sec.db"), provider=MockProvider({})), raise_server_exceptions=False)
+    return signed_in_client(create_app(str(tmp_path / "sec.db"), provider=MockProvider({})), raise_server_exceptions=False)
 
 
 @pytest.fixture
@@ -104,7 +105,7 @@ def test_the_limit_is_configurable_and_a_normal_request_passes(tmp_path, monkeyp
     monkeypatch.setenv("FABRICOPS_MAX_REQUEST_BYTES", "400")
     get_settings.cache_clear()
     try:
-        c = TestClient(create_app(str(tmp_path / "s.db")))
+        c = signed_in_client(create_app(str(tmp_path / "s.db")))
         assert c.post("/api/incidents", json=BODY).status_code == 201
         assert c.post("/api/incidents", json={**BODY, "description": "d" * 500}).status_code == 413
     finally:
@@ -173,7 +174,7 @@ def test_a_database_error_is_a_503_not_a_500(client, monkeypatch):
 def test_known_errors_keep_their_own_envelopes(client):
     assert client.get("/api/incidents/inc_missing").json()["error"]["code"] == "not_found"
     assert client.get("/api/runs?limit=0").json()["error"]["code"] == "validation_error"
-    assert client.post("/api/proposals/p/decision", json={"decision": "approved", "proposal_hash": "a" * 64,
+    assert TestClient(client.app).post("/api/proposals/p/decision", json={"decision": "approved", "proposal_hash": "a" * 64,
                                                           "reason": "x"}).json()["error"]["code"] == "unauthenticated"
 
 
@@ -264,7 +265,7 @@ def test_runs_interrupted_by_a_restart_are_closed_and_say_why(tmp_path):
     path = str(tmp_path / "rec.db")
     made, _ = _make_runs(path)
     app = create_app(path, provider=MockProvider({}))
-    with TestClient(app) as client:  # entering the context runs the startup hook
+    with signed_in_client(app) as client:  # entering the context runs the startup hook
         status = {name: client.get(f"/api/runs/{rid}").json() for name, rid in made.items()}
         assert status["created"]["status"] == "FAILED" and status["created"]["error_code"] == "interrupted"
         assert status["running"]["status"] == "FAILED" and status["running"]["finished_at"]
@@ -379,7 +380,7 @@ def test_a_run_ends_failed_with_run_timeout_instead_of_retrying_past_its_limit(t
         return clock["t"]
 
     wf._monotonic = advancing
-    client = TestClient(app)
+    client = signed_in_client(app)
     inc = client.post("/api/incidents", json=BODY).json()
     started = client.post(f"/api/incidents/{inc['id']}/runs").json()
     run = client.get(f"/api/runs/{started['id']}").json()

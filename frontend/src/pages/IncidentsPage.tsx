@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ApiError, api } from '../api/client'
+import { can, useSession } from '../auth'
 import type { ScenarioInfo, Severity } from '../api/types'
 import { Empty, ErrorBox, Loading, Pager, Section, SyntheticTag } from '../components/Common'
 import { SCENARIO_LABELS, formatTime } from '../format'
@@ -12,10 +13,17 @@ const SEVERITIES: Severity[] = ['unknown', 'low', 'medium', 'high', 'critical']
 export default function IncidentsPage() {
   const [offset, setOffset] = useState(0)
   const { result, reload } = useLoad((signal) => api.listIncidents(PAGE, offset, signal), `incidents-${offset}`)
+  const mayCreate = can(useSession(), 'operator')
   return (
     <div>
       <h2>Incidents</h2>
-      <IncidentForm />
+      {mayCreate ? (
+        <IncidentForm />
+      ) : (
+        <p className="hint" role="status">
+          Your role can read incidents and runs. Creating incidents and starting investigations needs an operator.
+        </p>
+      )}
       <Section id="list" title="Existing incidents">
         {result.state === 'loading' ? <Loading what="incidents" /> : null}
         {result.state === 'error' ? <ErrorBox error={result.error} onRetry={reload} /> : null}

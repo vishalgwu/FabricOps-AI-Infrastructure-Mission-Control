@@ -28,11 +28,12 @@ describe('browser code carries no secrets', () => {
     expect([...used]).toEqual(['VITE_API_BASE_URL'])
   })
 
-  it('stores nothing sensitive in the browser (only the demo reviewer name)', () => {
+  it('stores only the sign-in session, and only in sessionStorage', () => {
     for (const text of Object.values(files)) {
-      for (const m of text.matchAll(/(?:localStorage|sessionStorage)\.(?:set|get)Item\(\s*([A-Za-z_'"`.]+)/g)) {
-        expect(m[1]).toMatch(/REVIEWER_KEY/)
+      for (const m of text.matchAll(/(?:localStorage|sessionStorage)\.(?:set|get|remove)Item\(\s*([A-Za-z_'"`.]+)/g)) {
+        expect(m[1]).toMatch(/SESSION_KEY/)
       }
+      expect(text).not.toMatch(/localStorage\.setItem/)
     }
   })
 

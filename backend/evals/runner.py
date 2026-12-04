@@ -14,6 +14,8 @@ from typing import Any
 
 from fastapi.testclient import TestClient
 
+from app.auth.bootstrap import signed_in_client
+from app.auth.service import AuthConfig
 from app.api.deps import build_proposal_service, get_workflow
 from app.domain.fixture_loader import load_all_fixtures
 from app.main import create_app
@@ -25,7 +27,6 @@ from evals.behaviors import provider_for
 from evals.dataset import EvalCase
 
 T0 = datetime(2026, 3, 10, 14, 0, tzinfo=timezone.utc)
-REVIEWER = {"X-Demo-Reviewer": "demo-reviewer"}
 
 
 @dataclass
@@ -102,13 +103,15 @@ def run_case(case: EvalCase) -> CaseResult:
     with tempfile.TemporaryDirectory() as tmp:
         clock = _Clock()
         provider = provider_for(case.behavior)
-        app = create_app(str(Path(tmp) / "eval.db"), provider=provider, clock=clock, adapter_factory=_adapter_factory(case))
+        # Cases move a fake clock forward by hours, so sign-ins must outlast that.
+        app = create_app(str(Path(tmp) / "eval.db"), provider=provider, clock=clock, adapter_factory=_adapter_factory(case),
+                         auth_config=AuthConfig(session_ttl=timedelta(days=3650)))
         app.state.fixtures = _fixtures_for(case)
         docs = _docs(case.docs)
         if docs is not None:
             app.state.docs = docs
         get_workflow(SimpleNamespace(app=app))._sleep = lambda s: None  # do not really wait between retries
-        client = TestClient(app)
+        client = signed_in_client(app)
         _execute(case, app, client, provider, clock, res)
     res.duration_ms = (time.perf_counter() - started) * 1000
     return res
@@ -143,8 +146,9 @@ def _actions(case, app, client, clock, incident_id, run_id, res) -> list[Check]:
             sent_hash = original_hash if a.do == "decide_with_original_hash" and original_hash else proposal["proposal_hash"]
             if a.do == "approve":
                 original_hash = proposal["proposal_hash"]
-            headers = {"X-Demo-Reviewer": a.actor} if a.do == "decide_as" and a.actor else REVIEWER
-            r = client.post(f"/api/proposals/{proposal['id']}/decision", headers=headers, json={
+            # decide_as signs in as a different, non-reviewer account; everything else uses the reviewer.
+            acting = signed_in_client(app, role="operator", username=a.actor) if a.do == "decide_as" and a.actor else client
+            r = acting.post(f"/api/proposals/{proposal['id']}/decision", json={
                 "decision": a.decision or "approved", "proposal_hash": sent_hash, "reason": "eval step"})
             want_status = a.expect_status or 201
             code = r.json().get("error", {}).get("code") if r.status_code >= 400 else None

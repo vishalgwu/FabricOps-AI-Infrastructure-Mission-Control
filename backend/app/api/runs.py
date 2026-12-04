@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel
 
 from app.api.deps import get_db, get_run_service
+from app.auth.deps import current_user
 from app.core.errors import NotFoundError
 from app.schemas.common import ScenarioType
 from app.schemas.domain import EvidenceRecord, InvestigationReport, Run
@@ -9,7 +10,7 @@ from app.services.services import RunService
 from app.storage.db import Database
 from app.storage.repositories import EvidenceRepository, ReportRepository
 
-router = APIRouter(prefix="/api")
+router = APIRouter(prefix="/api", dependencies=[Depends(current_user)])
 
 MAX_OFFSET = 2**31 - 1  # larger values cannot be stored by SQLite and used to cause a 500
 

@@ -28,6 +28,7 @@ class IncidentService:
         scenario_type: ScenarioType,
         severity: Severity,
         affected_hosts: list[str],
+        created_by: str | None = None,
     ) -> Incident:
         incident = Incident(
             id=_new_id("inc"),  # server-generated and never changed afterwards
@@ -38,6 +39,7 @@ class IncidentService:
             affected_hosts=affected_hosts,
             created_at=_now(),
             synthetic=True,  # the MVP only handles synthetic data
+            created_by=created_by,
         )
         self._incidents.add(incident)
         return incident
@@ -65,7 +67,8 @@ class RunService:
         self._runs.add(run)
         return run
 
-    def start(self, incident_id: str, idempotency_key: str | None = None) -> tuple[Run, bool]:
+    def start(self, incident_id: str, idempotency_key: str | None = None,
+              started_by: str | None = None) -> tuple[Run, bool]:
         """Start an investigation run, or return the existing one. Returns (run, created).
 
         A repeated request (same key, or an investigation already in flight) never creates a
@@ -73,8 +76,12 @@ class RunService:
         """
         if self._incidents.get(incident_id) is None:
             raise NotFoundError(f"incident '{incident_id}' not found")
-        run = Run(id=_new_id("run"), incident_id=incident_id, status=RunStatus.CREATED, started_at=_now())
+        run = Run(id=_new_id("run"), incident_id=incident_id, status=RunStatus.CREATED, started_at=_now(),
+                  started_by=started_by)
         return self._runs.create_or_get(run, idempotency_key)
+
+    def has_idempotency_key(self, incident_id: str, key: str) -> bool:
+        return self._runs.has_idempotency_key(incident_id, key)
 
     def get(self, run_id: str) -> Run:
         run = self._runs.get(run_id)

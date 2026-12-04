@@ -22,9 +22,10 @@ cd frontend
 npm run dev
 ```
 
-Open <http://localhost:5173>. To reset to an empty state, stop the backend and delete `backend/data/fabricops.db`.
+Create an account with the reviewer role once (`python -m app.admin create-user yourname --role reviewer` from `backend/`; see the README).
+Open <http://localhost:5173> and sign in with it. To reset to an empty state, stop the backend and delete `backend/data/fabricops.db` (this also deletes the accounts, so create yours again).
 
-Pre-flight: the top right says "Backend ok". The Incidents page opens with a "Create an incident" form already filled in.
+Pre-flight: the top right says "Backend ok" and shows your name with *(reviewer)*. The Incidents page opens with a "Create an incident" form already filled in.
 
 ## The script
 
@@ -38,7 +39,7 @@ Pre-flight: the top right says "Backend ok". The Incidents page opens with a "Cr
 | 2:30 | Look at **Proposed next step**. | "A bounded test on one host only. The backend, not the model, set this risk class. A change like this needs a human." | *Controlled test*, *Waiting for a decision*, target host `gpu-h07`, and "Nothing is executed". |
 | 3:00 | Go to **Incidents**, pick **Stale or missing telemetry** in the scenario box, **Create incident**, **Start investigation**. | "Now the same thing with data that is 4 hours old and a peer with none." | An *Abstained* run in about a second, "No model call was made". |
 | 3:30 | Read **What is missing**. | "It does not guess. It says which host is stale, and that there is no peer to compare against. The model was never even called." | The two missing-evidence lines; no hypotheses section. |
-| 3:45 | Back on the inference run (Run history). Type a reason, click **Approve**. | "Approval is tied to this exact proposal's fingerprint. Change anything and it no longer applies. And approving only records a decision." | *Approved by demo-reviewer*, the run becomes *Complete*, the form disappears. |
+| 3:45 | Back on the inference run (Run history). Type a reason, click **Approve**. | "Approval is tied to this exact proposal's fingerprint. Change anything and it no longer applies. And approving only records a decision." | *Approved by* your account name, the run becomes *Complete*, the form disappears. |
 | 4:15 | Press refresh. Then stop the backend, start it again, refresh again. | "Everything came back from the database, including the decision." | Same page, same decision, same history. (Runs that were mid-flight when a server stops are marked failed at startup rather than hanging.) |
 | 4:30 | Open **Run history**, then in a terminal run `cd backend && .venv/bin/python -m evals`. Show `docs/evaluation/EVAL_REPORT.md`. | "29 cases, each with its expected behaviour written down outside the model's input. All pass. This measures the safeguards, not a model. The sample is tiny and I wrote it, so read the counts, not a percentage." | `Cases where every check passed: 29/29`, and the report's "Read this first" section. |
 | 4:50 | Close. | "What it cannot do yet: it has not run against the real model here, nothing checks a cited passage is relevant, and there is no login. Those are in the README and the security review." | |

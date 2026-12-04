@@ -29,11 +29,12 @@ def _incident(row: sqlite3.Row) -> Incident:
         affected_hosts=json.loads(row["affected_hosts"]),
         created_at=row["created_at"],
         synthetic=bool(row["synthetic"]),
+        created_by=row["created_by"],
     )
 
 
 _RUN_FIELDS = ("id", "incident_id", "status", "started_at", "finished_at", "model_id",
-               "prompt_version", "error_code")
+               "prompt_version", "error_code", "started_by", "input_tokens", "output_tokens")
 ACTIVE_STATUSES = (RunStatus.CREATED.value, RunStatus.RUNNING.value, RunStatus.WAITING_APPROVAL.value)
 
 
@@ -49,7 +50,7 @@ class IncidentRepository:
         with self._db.connect() as conn:
             conn.execute(
                 "INSERT INTO incidents (id, title, description, scenario_type, severity,"
-                " affected_hosts, created_at, synthetic) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                " affected_hosts, created_at, synthetic, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (
                     incident.id,
                     incident.title,
@@ -59,6 +60,7 @@ class IncidentRepository:
                     json.dumps(incident.affected_hosts),
                     _iso(incident.created_at),
                     int(incident.synthetic),
+                    incident.created_by,
                 ),
             )
 
@@ -66,6 +68,11 @@ class IncidentRepository:
         with self._db.connect() as conn:
             row = conn.execute("SELECT * FROM incidents WHERE id = ?", (incident_id,)).fetchone()
         return _incident(row) if row else None
+
+    def count_since(self, since: datetime, created_by: str) -> int:
+        with self._db.connect() as conn:
+            return conn.execute("SELECT COUNT(*) FROM incidents WHERE created_at >= ? AND created_by = ?",
+                                (_iso(since), created_by)).fetchone()[0]
 
     def list(self, limit: int, offset: int) -> tuple[list[Incident], int]:
         with self._db.connect() as conn:
@@ -88,10 +95,10 @@ class RunRepository:
     def _insert(self, conn: sqlite3.Connection, run: Run, key: str | None) -> None:
         conn.execute(
             "INSERT INTO runs (id, incident_id, status, started_at, finished_at, model_id,"
-            " prompt_version, error_code, idempotency_key) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            " prompt_version, error_code, idempotency_key, started_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (run.id, run.incident_id, run.status.value, _iso(run.started_at),
              _iso(run.finished_at) if run.finished_at else None, run.model_id, run.prompt_version,
-             run.error_code, key),
+             run.error_code, key, run.started_by),
         )
         self._event(conn, run.id, "run_created", None, run.status.value, None, run.started_at)
 
@@ -185,11 +192,33 @@ class RunRepository:
                 self._event(conn, run_id, "status_changed", "RUNNING", RunStatus.FAILED.value, "interrupted", now)
         return ids
 
-    def record_model_metadata(self, run_id: str, model_id: str | None, prompt_version: str | None) -> None:
-        """Remember which model and prompt version produced this run's analysis."""
+    def record_model_metadata(self, run_id: str, model_id: str | None, prompt_version: str | None,
+                              usage: dict[str, int] | None = None) -> None:
+        """Remember which model and prompt version produced this run's analysis, and the tokens it used
+        (the daily token budget is counted from these)."""
+        usage = usage or {}
         with self._db.connect() as conn:
-            conn.execute("UPDATE runs SET model_id = ?, prompt_version = ? WHERE id = ?",
-                         (model_id, prompt_version, run_id))
+            conn.execute("UPDATE runs SET model_id = ?, prompt_version = ?, input_tokens = ?, output_tokens = ?"
+                         " WHERE id = ?",
+                         (model_id, prompt_version, usage.get("input_tokens"), usage.get("output_tokens"), run_id))
+
+    def has_idempotency_key(self, incident_id: str, key: str) -> bool:
+        with self._db.connect() as conn:
+            return conn.execute("SELECT 1 FROM runs WHERE incident_id = ? AND idempotency_key = ?",
+                                (incident_id, key)).fetchone() is not None
+
+    def usage_since(self, since: datetime, started_by: str | None = None) -> dict[str, int]:
+        """Counts for the usage limits: runs started, runs that called a model, and tokens used."""
+        sql = ("SELECT COUNT(*) AS runs, COUNT(model_id) AS model_runs,"
+               " COALESCE(SUM(COALESCE(input_tokens, 0) + COALESCE(output_tokens, 0)), 0) AS tokens"
+               " FROM runs WHERE started_at >= ?")
+        args: list = [_iso(since)]
+        if started_by is not None:
+            sql += " AND started_by = ?"
+            args.append(started_by)
+        with self._db.connect() as conn:
+            row = conn.execute(sql, args).fetchone()
+        return {"runs": row["runs"], "model_runs": row["model_runs"], "tokens": row["tokens"]}
 
     def add_event(self, run_id: str, event_type: str, detail: str | None = None) -> None:
         with self._db.connect() as conn:

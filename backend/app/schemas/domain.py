@@ -50,6 +50,7 @@ class Incident(StrictModel):
     affected_hosts: list[str] = Field(min_length=1)
     created_at: UtcDatetime
     synthetic: bool
+    created_by: str | None = None
 
 
 class MetricSample(StrictModel):
@@ -244,3 +245,6 @@ class Run(StrictModel):
     model_id: str | None = None
     prompt_version: str | None = None
     error_code: str | None = None
+    started_by: str | None = None
+    input_tokens: int | None = None
+    output_tokens: int | None = None

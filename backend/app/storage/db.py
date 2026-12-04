@@ -9,7 +9,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS incidents (
@@ -96,6 +96,29 @@ CREATE TABLE IF NOT EXISTS run_events (
     created_at  TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_events_run ON run_events (run_id, seq);
+
+CREATE TABLE IF NOT EXISTS users (                -- added in schema v4
+    username      TEXT PRIMARY KEY,
+    password_hash TEXT NOT NULL,                  -- scrypt, never the password
+    role          TEXT NOT NULL,                  -- viewer | operator | reviewer
+    disabled      INTEGER NOT NULL DEFAULT 0,
+    created_at    TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS sessions (
+    token_hash TEXT PRIMARY KEY,                  -- SHA-256 of the bearer token; the token itself is not stored
+    username   TEXT NOT NULL REFERENCES users (username),
+    created_at TEXT NOT NULL,
+    expires_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions (username);
+
+CREATE TABLE IF NOT EXISTS login_attempts (
+    key          TEXT PRIMARY KEY,                -- "user:<name>" or "ip:<address>"
+    failures     INTEGER NOT NULL,
+    window_start TEXT NOT NULL,
+    locked_until TEXT
+);
 """
 
 
@@ -134,6 +157,16 @@ class Database:
             conn.execute("ALTER TABLE proposals ADD COLUMN evidence_ids TEXT NOT NULL DEFAULT '[]'")
         if "policy_reasons" not in pcols:
             conn.execute("ALTER TABLE proposals ADD COLUMN policy_reasons TEXT NOT NULL DEFAULT '[]'")
+        if "started_by" not in columns:  # v3 -> v4: who started a run, and what its model call cost
+            conn.execute("ALTER TABLE runs ADD COLUMN started_by TEXT")
+        if "input_tokens" not in columns:
+            conn.execute("ALTER TABLE runs ADD COLUMN input_tokens INTEGER")
+        if "output_tokens" not in columns:
+            conn.execute("ALTER TABLE runs ADD COLUMN output_tokens INTEGER")
+        icols = {r[1] for r in conn.execute("PRAGMA table_info(incidents)")}
+        if "created_by" not in icols:
+            conn.execute("ALTER TABLE incidents ADD COLUMN created_by TEXT")
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_runs_started ON runs (started_at)")
         # A proposal version can be decided at most once: the database enforces it.
         conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_decisions_once"
                      " ON approval_decisions (proposal_id, proposal_hash)")

@@ -7,9 +7,9 @@ from types import SimpleNamespace
 import httpx
 import openai
 import pytest
-from fastapi.testclient import TestClient
 from pydantic import SecretStr
 
+from app.auth.bootstrap import signed_in_client
 from app.core.config import Settings, get_settings
 from app.core.logging import redact, register_secrets
 from app.llm.demo import _answer
@@ -234,7 +234,7 @@ def test_a_full_investigation_through_the_openai_adapter(tmp_path):
 
     fake = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
     app = create_app(str(tmp_path / "o.db"), provider=OpenAIProvider(Settings(llm_provider="openai"), client=fake))
-    c = TestClient(app)
+    c = signed_in_client(app)
     info = next(s for s in c.get("/api/scenarios").json() if s["scenario_type"] == "inference_slowdown")
     inc = c.post("/api/incidents", json={"title": info["title"], "description": info["description"],
                                          "scenario_type": "inference_slowdown", "severity": "high",

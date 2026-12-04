@@ -4,8 +4,8 @@ import threading
 from pathlib import Path
 
 import pytest
-from fastapi.testclient import TestClient
 
+from app.auth.bootstrap import signed_in_client
 from app.api.deps import build_proposal_service
 from app.domain.fixture_loader import load_all_fixtures
 from app.llm.mock import MockProvider
@@ -50,7 +50,7 @@ def answer(req):
 def make(tmp_path, *script, limits=None, **kw):
     provider = MockProvider(*(script or (answer,)))
     app = create_app(str(tmp_path / "wf.db"), provider=provider, workflow_limits=limits, **kw)
-    return TestClient(app), provider, app
+    return signed_in_client(app), provider, app
 
 
 def new_incident(client, scenario="inference_slowdown", hosts=None):
@@ -187,7 +187,7 @@ def test_unexpected_errors_are_hidden_from_the_user(tmp_path):
             raise RuntimeError("secret-connection-string://user:hunter2@db")
 
     app = create_app(str(tmp_path / "wf.db"))
-    client = TestClient(app)
+    client = signed_in_client(app)
     workflow_with(app, docs=ExplodingIndex())
     run = finished(client, start(client, new_incident(client)).json()["id"])
     assert run["status"] == "FAILED" and run["error_code"] == "internal_error"
@@ -201,7 +201,7 @@ def test_provider_that_cannot_be_created_is_a_clear_configuration_failure(tmp_pa
         raise RuntimeError("secret-connection-string://user:hunter2@db")
 
     app = create_app(str(tmp_path / "wf.db"))
-    client = TestClient(app)
+    client = signed_in_client(app)
     workflow_with(app, provider_factory=boom)
     run = finished(client, start(client, new_incident(client)).json()["id"])
     assert run["status"] == "FAILED" and run["error_code"] == "provider_not_configured"
@@ -212,7 +212,7 @@ def test_provider_that_cannot_be_created_is_a_clear_configuration_failure(tmp_pa
 def test_the_provider_is_never_built_for_a_run_that_abstains(tmp_path):
     built = []
     app = create_app(str(tmp_path / "wf.db"))
-    client = TestClient(app)
+    client = signed_in_client(app)
     workflow_with(app, provider_factory=lambda: built.append(1) or MockProvider(answer))
     stale = finished(client, start(client, new_incident(client, "stale_telemetry")).json()["id"])
     assert stale["status"] == "ABSTAINED" and built == []
@@ -376,7 +376,7 @@ def test_run_events_and_report_survive_a_restart(tmp_path):
     client, _, _ = make(tmp_path)
     run = finished(client, start(client, new_incident(client)).json()["id"])
     before = events(client, run["id"])
-    reopened = TestClient(create_app(str(tmp_path / "wf.db")))  # new app, same database file, no provider
+    reopened = signed_in_client(create_app(str(tmp_path / "wf.db")))  # new app, same database file, no provider
     assert events(reopened, run["id"]) == before
     assert finished(reopened, run["id"]) == run
     assert reopened.get(f"/api/runs/{run['id']}/report").status_code == 200
@@ -421,4 +421,4 @@ def test_schema_migration_from_v1_database(tmp_path):
     assert runs.create_or_get(new, "key-1") == (new, True)
     assert runs.create_or_get(new, "key-1")[1] is False
     with db.connect() as c:
-        assert c.execute("PRAGMA user_version").fetchone()[0] == 3
+        assert c.execute("PRAGMA user_version").fetchone()[0] == 4

@@ -3,12 +3,13 @@
 A local, synthetic-data demo of an evidence-grounded infrastructure investigation assistant. This release describes only
 what was verified, how it was verified, and what was not. For how to run it, see the [README](../README.md).
 
-**It is not safe to expose to a network** (no authentication, no rate limiting) and **the real Claude model has never been
-called by this project's author.**
+**It is not yet ready to put on the internet as it is** (sign-in and usage limits are in place since this release was
+first tagged, but there is no TLS, the database is a local file and the app assumes one process) and **no real model has
+been called by this project's author.**
 
 ## What is in the release
 
-- A FastAPI backend: incidents, background investigation runs, a fixed bounded workflow, read-only telemetry tools, versioned runbook retrieval with citations, a validated model investigator, deterministic risk policy, hashed and versioned proposals, demo approvals, replayable run events, SQLite persistence.
+- A FastAPI backend: incidents, background investigation runs, a fixed bounded workflow, read-only telemetry tools, versioned runbook retrieval with citations, a validated model investigator, deterministic risk policy, hashed and versioned proposals, approvals by signed-in reviewers, replayable run events, SQLite persistence.
 - A React UI: incident intake, run timeline, evidence and citation viewers, report (facts, hypotheses with counterevidence, limitations), proposal and approval panel, run history.
 - Three synthetic scenarios (inference slowdown, isolated link instability, stale telemetry) and five synthetic runbooks.
 - A **scripted demo model** (not an AI) so everything can be tried without an API key, labelled as such wherever it appears.
@@ -61,9 +62,18 @@ Not covered by this check: Linux and macOS, other Python or Node versions, and a
 - **Other platforms.** Developed and tested on Windows with Python 3.13 and Node 24. The Python lock file was generated there. Linux and macOS were not tried.
 - **Anything about scale:** large inputs, many concurrent users, long uptime.
 
+## Added after v0.1.0: sign-in and usage limits
+
+- Accounts with three roles (viewer, operator, reviewer), created on the server with `python -m app.admin`; no self sign-up.
+- Every API route except `/health` and sign-in needs a bearer token. Passwords are scrypt hashes; tokens are stored only as hashes and expire; repeated failed sign-ins lock the username and the client address.
+- Approvals are recorded under the signed-in reviewer. The old `X-Demo-Reviewer` header and `FABRICOPS_DEMO_REVIEWERS` setting are gone.
+- Usage limits: investigations per person per hour and per day, incidents per person per day, and daily caps on model calls and tokens for everyone (HTTP 429 with `Retry-After`). Token use is now recorded on each run.
+- The UI has a sign-in page, shows who is signed in, and hides actions the role cannot take (the backend still checks).
+- Verified by the backend and frontend test suites (see the README for counts). Not verified: running behind a reverse proxy or on a hosted platform.
+
 ## Known limitations and security limitations
 
-Listed in full in the README ([known limitations](../README.md#known-limitations), [security limitations](../README.md#security-limitations)) and in [security/THREAT_REVIEW.md](security/THREAT_REVIEW.md). The headline ones: no authentication, no rate limiting, keyword-based risk policy, citation relevance not machine-checked, single-process assumption.
+Listed in full in the README ([known limitations](../README.md#known-limitations), [security limitations](../README.md#security-limitations)) and in [security/THREAT_REVIEW.md](security/THREAT_REVIEW.md). The headline ones: basic sign-in only (no two-factor, no self sign-up), approximate usage limits, keyword-based risk policy, citation relevance not machine-checked, single-process assumption.
 
 ## History
 

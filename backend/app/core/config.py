@@ -57,15 +57,21 @@ class Settings(BaseSettings):
     llm_timeout_seconds: float = 120.0
     llm_max_attempts: int = 3                   # bounded retries for transient failures only
     llm_enable_fallbacks: bool = True           # server-side refusal fallbacks (Anthropic beta only)
-    # --- approvals (DEMO identity only: this is not production authentication) ---
-    demo_reviewers: str = "demo-reviewer"      # comma-separated names allowed to approve/reject
+    # --- sign-in (accounts are created with `python -m app.admin`; there is no self sign-up) ---
+    session_hours: int = 12                    # how long a sign-in lasts
+    login_max_failures: int = 5                # failed sign-ins allowed per 15 minutes, per username and per address
+    login_lockout_minutes: int = 15
+    # --- usage limits (they protect the model bill; 0 switches a limit off) ---
+    runs_per_user_per_hour: int = 10
+    runs_per_user_per_day: int = 30
+    incidents_per_user_per_day: int = 50
+    model_runs_per_day: int = 100              # all users together: investigations that called a real model
+    tokens_per_day: int = 1_000_000            # all users together: model input + output tokens
+    # Serve the interactive API docs at /docs and /openapi.json (switch off for a public deployment).
+    expose_api_docs: bool = True
     approval_ttl_minutes: int = 1440           # how long a pending proposal stays decidable
     # Comma-separated list of allowed browser origins for the local frontend.
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
-
-    @property
-    def reviewer_set(self) -> frozenset[str]:
-        return frozenset(r.strip() for r in self.demo_reviewers.split(",") if r.strip())
 
     @property
     def cors_origin_list(self) -> list[str]:

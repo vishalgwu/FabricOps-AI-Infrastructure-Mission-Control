@@ -133,5 +133,5 @@ Caveat: retrieval is a lexical baseline tested on a handful of curated queries. 
 - The real Anthropic path (live request shape, refusal fallbacks, real answers) has not been exercised.
 - No manual claim-support review has been done, so there is no statement about whether a real model's claims are supported.
 - Latency and token cost have never been measured on a real run.
-- No authentication or rate limiting (documented, out of scope for a local demo).
+- Sign-in and usage limits were added after the review (see the release notes); they are basic: no two-factor sign-in, no self sign-up, and limits can be passed by one under a race.
 - The Python lock file was generated and tested on Windows only.

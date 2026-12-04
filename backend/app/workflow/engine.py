@@ -216,7 +216,7 @@ class InvestigationWorkflow:
             m = outcome.metadata
             if outcome.status == RunStatus.FAILED:
                 if m.llm_called:  # still record which model/prompt produced the failed attempt
-                    self._runs.record_model_metadata(run.id, m.model_id, m.prompt_version)
+                    self._runs.record_model_metadata(run.id, m.model_id, m.prompt_version, m.usage)
                 detail = "; ".join(e[:200] for e in outcome.errors[:3])
                 raise WorkflowAbort(outcome.error_code or "investigation_failed",
                                     f"after {m.attempts} model attempt(s): {detail}")
@@ -248,7 +248,8 @@ class InvestigationWorkflow:
                 self._reports.save(outcome.report)
             used = outcome.metadata.llm_called
             self._runs.record_model_metadata(run.id, outcome.metadata.model_id if used else None,
-                                             outcome.metadata.prompt_version if used else None)
+                                             outcome.metadata.prompt_version if used else None,
+                                             outcome.metadata.usage if used else None)
             done({"report_saved": outcome.report is not None})
         return outcome, final_status
 

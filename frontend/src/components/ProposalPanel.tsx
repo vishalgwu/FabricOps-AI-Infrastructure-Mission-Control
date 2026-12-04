@@ -2,18 +2,9 @@ import { useState } from 'react'
 import { ApiError, api } from '../api/client'
 import type { ProposalView } from '../api/types'
 import { APPROVAL_LABELS, RISK_LABELS, formatTime, shortHash } from '../format'
+import { can, useSession } from '../auth'
 import { toApiError } from '../hooks'
 import { Section } from './Common'
-
-const REVIEWER_KEY = 'fabricops.demoReviewer'
-
-function savedReviewer(): string {
-  try {
-    return window.localStorage.getItem(REVIEWER_KEY) || 'demo-reviewer'
-  } catch {
-    return 'demo-reviewer'
-  }
-}
 
 interface Props {
   view: ProposalView
@@ -23,7 +14,7 @@ interface Props {
 
 export function ProposalPanel({ view, onChanged }: Props) {
   const p = view.proposal
-  const [reviewer, setReviewer] = useState(savedReviewer)
+  const session = useSession()
   const [reason, setReason] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<ApiError | null>(null)
@@ -32,12 +23,7 @@ export function ProposalPanel({ view, onChanged }: Props) {
     setBusy(true)
     setError(null)
     try {
-      window.localStorage.setItem(REVIEWER_KEY, reviewer)
-    } catch {
-      /* storage may be unavailable; the name is only a convenience */
-    }
-    try {
-      await api.decide(p.id, { decision, proposal_hash: p.proposal_hash, reason }, reviewer)
+      await api.decide(p.id, { decision, proposal_hash: p.proposal_hash, reason })
       setReason('')
       onChanged()
     } catch (err) {
@@ -49,7 +35,8 @@ export function ProposalPanel({ view, onChanged }: Props) {
   }
 
   const canDecide = p.approval_status === 'pending'
-  const ready = reason.trim().length > 0 && reviewer.trim().length > 0 && !busy
+  const ready = reason.trim().length > 0 && !busy
+  const mayDecide = can(session, 'reviewer')
 
   return (
     <Section id="proposal" title="Proposed next step" hint="A suggestion for a human to review. FabricOps never runs it.">
@@ -105,22 +92,22 @@ export function ProposalPanel({ view, onChanged }: Props) {
         </p>
       ) : null}
 
-      {canDecide ? (
+      {canDecide && !mayDecide ? (
+        <p className="hint" role="status">
+          Waiting for a reviewer. Your role ({session?.user.role ?? 'signed out'}) cannot approve or reject.
+        </p>
+      ) : null}
+      {canDecide && mayDecide ? (
         <form
           className="decision-form"
           onSubmit={(e) => {
             e.preventDefault()
           }}
         >
-          <h4>Review (demo)</h4>
+          <h4>Review</h4>
           <p className="hint">
-            The reviewer name is a demo stand-in sent as a request header. It is not real authentication; the backend
-            decides who may approve.
+            Your decision is recorded as <strong>{session?.user.username}</strong>. The backend checks your role again.
           </p>
-          <label>
-            Demo reviewer
-            <input value={reviewer} onChange={(e) => setReviewer(e.target.value)} />
-          </label>
           <label>
             Reason (required)
             <textarea value={reason} rows={2} onChange={(e) => setReason(e.target.value)} />

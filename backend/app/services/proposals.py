@@ -31,12 +31,12 @@ class ProposalService:
         proposals: ProposalRepository,
         evidence: EvidenceRepository,
         runs: RunRepository,
-        reviewers: frozenset[str],
+        can_review: Callable[[str], bool],
         approval_ttl: timedelta = timedelta(hours=24),
         clock: Callable[[], datetime] = _now,
     ):
         self._proposals, self._evidence, self._runs = proposals, evidence, runs
-        self._reviewers, self._ttl, self._clock = reviewers, approval_ttl, clock
+        self._can_review, self._ttl, self._clock = can_review, approval_ttl, clock
 
     # ---- creating proposals (called by the workflow, never by the model) ----
 
@@ -124,10 +124,11 @@ class ProposalService:
     # ---- deciding ----
 
     def authorize(self, actor: str | None) -> str:
+        # The route already requires a signed-in reviewer; this is a second check at the service.
         if not actor:
-            raise UnauthenticatedError("a reviewer identity is required (header X-Demo-Reviewer)")
-        if actor not in self._reviewers:
-            raise ForbiddenError(f"'{actor}' is not an authorised reviewer")
+            raise UnauthenticatedError("sign in as a reviewer to decide")
+        if not self._can_review(actor):
+            raise ForbiddenError(f"'{actor}' is not allowed to approve or reject proposals")
         return actor
 
     def decide(self, proposal_id: str, actor: str | None, decision: DecisionKind, proposal_hash: str,

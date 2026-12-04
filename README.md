@@ -89,7 +89,16 @@ cd frontend
 npm ci
 ```
 
-**3. Start the backend** with the scripted demo model, so no API key is needed:
+**3. Create an account.** Everyone signs in; there is no public sign-up. Create yourself a reviewer (the role that can do everything) from `backend/`; it asks for a password of at least 12 characters:
+
+```bash
+cd backend
+.venv/bin/python -m app.admin create-user yourname --role reviewer
+```
+
+Roles: **viewer** reads everything; **operator** can also create incidents and start investigations (which can cost money); **reviewer** can also approve or reject proposals. Other commands: `list-users`, `set-role NAME ROLE`, `set-password NAME`, `disable-user NAME` (signs them out everywhere), `enable-user NAME`.
+
+**4. Start the backend** with the scripted demo model, so no API key is needed:
 
 ```bash
 cd backend
@@ -104,14 +113,14 @@ $env:FABRICOPS_LLM_PROVIDER = "demo"
 .venv\Scripts\python -m uvicorn app.main:app --port 8000
 ```
 
-**4. Start the frontend** (a second terminal):
+**5. Start the frontend** (a second terminal):
 
 ```bash
 cd frontend
 npm run dev
 ```
 
-Open <http://localhost:5173>. Interactive API docs are at <http://localhost:8000/docs>. A data file is created at `backend/data/fabricops.db` on first use; delete it to start fresh.
+Open <http://localhost:5173> and sign in. Interactive API docs are at <http://localhost:8000/docs>. A data file is created at `backend/data/fabricops.db` on first use; delete it to start fresh.
 
 **With a real model instead (OpenAI):** create `backend/.env` containing
 
@@ -139,7 +148,13 @@ Copy the backend lines of [.env.example](.env.example) to `backend/.env` (or the
 | `FABRICOPS_DATABASE_PATH` | `backend/data/fabricops.db` | SQLite file |
 | `FABRICOPS_CORS_ORIGINS` | local Vite origins | Browser origins allowed to call the API |
 | `FABRICOPS_MAX_REQUEST_BYTES` | 65536 | Largest request body (larger gets HTTP 413) |
-| `FABRICOPS_DEMO_REVIEWERS` | `demo-reviewer` | Names allowed to approve or reject (a demo stand-in, not authentication) |
+| `FABRICOPS_SESSION_HOURS` | 12 | How long a sign-in lasts |
+| `FABRICOPS_LOGIN_MAX_FAILURES`, `_LOGIN_LOCKOUT_MINUTES` | 5, 15 | Failed sign-ins (per username and per client address) before a lockout, and its length |
+| `FABRICOPS_RUNS_PER_USER_PER_HOUR`, `_RUNS_PER_USER_PER_DAY` | 10, 30 | Investigations one person can start |
+| `FABRICOPS_INCIDENTS_PER_USER_PER_DAY` | 50 | Incidents one person can create |
+| `FABRICOPS_MODEL_RUNS_PER_DAY` | 100 | Investigations that reach the model, for everyone together |
+| `FABRICOPS_TOKENS_PER_DAY` | 1000000 | Model tokens (input + output), for everyone together. Any limit set to 0 is off |
+| `FABRICOPS_EXPOSE_API_DOCS` | `true` | Set `false` to hide `/docs` and `/openapi.json` |
 | `FABRICOPS_APPROVAL_TTL_MINUTES` | 1440 | How long a pending proposal can be decided |
 | `VITE_API_BASE_URL` (frontend) | `http://localhost:8000` | Where the UI finds the backend |
 
@@ -150,24 +165,27 @@ Workflow limits (tool calls, hosts, time range, evidence records, document chunk
 1. **Incidents:** pick a built-in scenario (the form fills itself in) and **Create incident**.
 2. **Start investigation.** The run page updates by itself.
 3. **Read the result:** facts, hypotheses with counterevidence, limitations, and what is missing are separate. Click any evidence or documentation ID to open the stored record or the exact runbook passage.
-4. **Review the proposal.** It shows the risk class the backend assigned and, when approval is needed, a form for the demo reviewer.
+4. **Review the proposal.** It shows the risk class the backend assigned and, when approval is needed and you are a reviewer, the approve and reject form. The decision is recorded under your account.
 5. **Run history** lists everything; a refresh reloads it all from the server.
 
 A guided five-minute walkthrough is in [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md). The three built-in scenarios are *inference slowdown* (one host, healthy peers; ends waiting for approval), *isolated link instability* (one host, healthy peers; read-only proposal) and *stale or missing telemetry* (abstains).
 
-From the command line (no model needed for this scenario; use `python3` if `python` is not found):
+From the command line (no model needed for this scenario; use `python3` if `python` is not found). Sign in first and send the token with every request:
 
 ```bash
 API=http://localhost:8000
-INC=$(curl -s -X POST $API/api/incidents -H "Content-Type: application/json" -d '{
+TOKEN=$(curl -s -X POST $API/api/auth/login -H "Content-Type: application/json" \
+  -d '{"username": "yourname", "password": "your password"}' | python -c "import sys,json;print(json.load(sys.stdin)['token'])")
+AUTH="Authorization: Bearer $TOKEN"
+INC=$(curl -s -X POST $API/api/incidents -H "$AUTH" -H "Content-Type: application/json" -d '{
   "title": "Slow responses on gpu-h21",
   "description": "Users report slow responses on gpu-h21. The dashboard shows no recent data.",
   "scenario_type": "stale_telemetry", "severity": "unknown", "affected_hosts": ["gpu-h21"]}' | python -c "import sys,json;print(json.load(sys.stdin)['id'])")
-RUN=$(curl -s -X POST $API/api/incidents/$INC/runs -H "Idempotency-Key: demo-1" | python -c "import sys,json;print(json.load(sys.stdin)['id'])")
+RUN=$(curl -s -X POST $API/api/incidents/$INC/runs -H "$AUTH" -H "Idempotency-Key: demo-1" | python -c "import sys,json;print(json.load(sys.stdin)['id'])")
 sleep 2
-curl -s $API/api/runs/$RUN            # status: ABSTAINED
-curl -s $API/api/runs/$RUN/report     # lists exactly what evidence is missing
-curl -s $API/api/runs/$RUN/events     # every stage, in order
+curl -s -H "$AUTH" $API/api/runs/$RUN            # status: ABSTAINED
+curl -s -H "$AUTH" $API/api/runs/$RUN/report     # lists exactly what evidence is missing
+curl -s -H "$AUTH" $API/api/runs/$RUN/events     # every stage, in order
 ```
 
 | | |
@@ -176,34 +194,35 @@ curl -s $API/api/runs/$RUN/events     # every stage, in order
 
 ## API overview
 
-Errors share one shape: `{"error": {"code", "message", "details": [{"field", "message"}]}}`. There are no update or delete routes.
+Errors share one shape: `{"error": {"code", "message", "details": [{"field", "message"}]}}`. There are no update or delete routes. Everything except `/health` and sign-in needs `Authorization: Bearer <token>` (401 without it, 403 when the role is too low). Hitting a usage limit gives 429 with code `rate_limited` or `budget_exhausted` and a `Retry-After` header; a repeated start with the same `Idempotency-Key` does not count.
 
 | Method and path | Purpose |
 |---|---|
-| `GET /health` | Service status |
+| `GET /health` | Service status (no sign-in needed) |
+| `POST /api/auth/login`, `GET /api/auth/me`, `POST /api/auth/logout` | Exchange username and password for a token (repeated failures lock out with 429); who am I; end this session |
 | `GET /api/scenarios` | The built-in synthetic scenarios |
-| `POST /api/incidents`, `GET /api/incidents`, `GET /api/incidents/{id}` | Create (server sets `id` and `created_at`), list, read |
+| `POST /api/incidents`, `GET /api/incidents`, `GET /api/incidents/{id}` | Create (operator; server sets `id`, `created_at` and `created_by`), list, read |
 | `GET /api/incidents/{id}/runs` | Runs for an incident |
-| `POST /api/incidents/{id}/runs` | Start an investigation (202). Optional `Idempotency-Key`. A repeat, or one already in flight, returns the existing run (200) |
+| `POST /api/incidents/{id}/runs` | Start an investigation (operator; 202). Optional `Idempotency-Key`. A repeat, or one already in flight, returns the existing run (200) |
 | `GET /api/runs`, `GET /api/runs/{id}` | Run history; one run |
 | `GET /api/runs/{id}/events?after_seq=` | Ordered events; resume after a refresh |
 | `GET /api/runs/{id}/report` | The validated report (404 until one exists) |
 | `GET /api/runs/{id}/evidence[/{evidence_id}]` | Evidence collected for the run; another run's IDs do not resolve |
 | `GET /api/documents/chunks/{chunk_id}` | Resolve a citation to its passage, source and version |
 | `GET /api/runs/{id}/proposal`, `GET /api/proposals/{id}` | The suggested next step: risk class, hash, status, decision. `execution_enabled` is always `false` |
-| `POST /api/proposals/{id}/decision` | Approve or reject (needs `X-Demo-Reviewer` and the proposal hash the reviewer saw) |
+| `POST /api/proposals/{id}/decision` | Approve or reject (reviewer; needs the proposal hash the reviewer saw; recorded under the signed-in account) |
 
 ## Tests and evaluation
 
 ```bash
 cd backend
-.venv/bin/python -m pytest -q                  # 453 backend tests (includes the evaluation and security regression tests)
+.venv/bin/python -m pytest -q                  # 493 backend tests (includes the evaluation and security regression tests)
 .venv/bin/python -m evals                      # the 29-case evaluation and its metrics
 .venv/bin/python -m evals --write-report       # regenerate docs/evaluation/EVAL_REPORT.md
 .venv/bin/python -m evals.live                 # OPTIONAL: real model, real (billed) requests, needs a key; --check is a free key-and-model test; not run by the author
 
 cd ../frontend
-npm test                                       # 70 frontend tests
+npm test                                       # 79 frontend tests
 npm run build                                  # type-check and production build
 npm run lint
 ```
@@ -222,23 +241,23 @@ Phases 00 to 12 of the [build guide](docs/guide/phases) are complete. Each phase
 - **The risk policy is keyword-based.** It errs toward requiring approval but can misjudge unusual wording. The real backstop is that nothing is ever executed.
 - **Retrieval is a lexical baseline** tested on a handful of curated queries; very short queries can match weakly.
 - **Data is synthetic and clean.** Noisy, very large or real telemetry is untested. Incidents take their data from the fixture matching their scenario type, and host IDs are checked against the scenario's inventory when a run starts.
-- **UI scope:** it polls rather than streams, uses hash routing, and has no sign-in. The page layout was checked by measuring it at desktop and phone widths and by screenshots in one browser engine.
+- **UI scope:** it polls rather than streams and uses hash routing. The sign-in token lives in the tab's sessionStorage, so closing the tab signs you out. The page layout was checked by measuring it at desktop and phone widths and by screenshots in one browser engine.
 - **The Python lock file** was generated on one platform (Windows, Python 3.13); other platforms may resolve platform-specific extras differently. The frontend lock file is `package-lock.json`.
 
 ## Security limitations
 
-The full review, with the 10 issues it fixed and the checklist of threats and the tests that guard them, is [docs/security/THREAT_REVIEW.md](docs/security/THREAT_REVIEW.md). In short, **not safe to expose to a network**:
+The full review, with the 10 issues it fixed and the checklist of threats and the tests that guard them, is [docs/security/THREAT_REVIEW.md](docs/security/THREAT_REVIEW.md). In short, **sign-in and usage limits are in place, but it is still not ready to put on the internet as it is**:
 
-- **No authentication.** Anyone who can reach the API can create runs and, by sending the `X-Demo-Reviewer` header, approve or reject proposals. The reviewer list is a demo stand-in.
-- **No rate limiting or quotas**, so a client can create unlimited incidents and runs (and, with a real key, billed model calls).
+- **Accounts and roles.** Every API route except `/health` and sign-in needs a bearer token. Passwords are scrypt hashes; tokens are random and stored only as SHA-256 hashes; sessions expire; failed sign-ins lock the username and the client address for a while. There is no self sign-up, no password reset by email, and no two-factor sign-in. Behind a proxy every client may share one address, so the per-address lockout then applies to all of them together.
+- **Usage limits** cap investigations per person (per hour and per day), incidents per person per day, and model calls and tokens per day for everyone. They are checked before a run starts, from the database; two starts at the same moment can both take the last free slot, so a limit can be passed by one.
 - **No TLS, CSP or HSTS** from the app; the API sends `nosniff`, `no-store`, `X-Frame-Options` and `Referrer-Policy` headers. Use a reverse proxy for anything beyond localhost.
 - **Prompt injection cannot expand what the system does** (tools, hosts, actions are fixed and checked in code), **but it can still sway what the model writes.** Labelling, evidence links and human review are the defence there.
-- **Single process.** Startup closes interrupted runs, which is right for one local server and wrong for several workers.
+- **Single process.** Startup closes interrupted runs, which is right for one local server and wrong for several workers. The database is a local SQLite file, so hosts with a temporary disk (Vercel and other serverless platforms) lose accounts and history.
 - **Log redaction is pattern-based**; the database is an unencrypted local file (synthetic data only).
 
 ## Future work
 
-Real login and per-user authorisation for approvals; rate limiting; a run of the evaluation and the claim-support review against the live model, with latency and cost; a relevance check for citations; a larger, independently written evaluation set; streaming updates instead of polling; a live, read-only telemetry connector (the tools already take an adapter); embeddings only if the lexical baseline is shown to fail on measured cases; packaging (Docker) and a deployment guide with TLS.
+A run of the evaluation and the claim-support review against the live model, with latency and cost; a relevance check for citations; a larger, independently written evaluation set; streaming updates instead of polling; a live, read-only telemetry connector (the tools already take an adapter); embeddings only if the lexical baseline is shown to fail on measured cases; packaging (Docker) and a deployment guide with TLS.
 
 ## Repository layout
 
@@ -247,7 +266,7 @@ backend/
   app/            api, services, storage, schemas, tools, retrieval, llm, policy, workflow, domain, core
   data/           fixtures (3 scenarios), docs (synthetic runbooks), evals (answer keys + dataset)
   evals/          evaluation runner, scripted behaviours, metrics, report, optional live smoke test
-  tests/          453 tests
+  tests/          493 tests
   requirements-lock.txt   pinned Python versions
 frontend/         React + TypeScript + Vite UI, with tests beside the code
 docs/             ARCHITECTURE, DEMO_SCRIPT, RELEASE_NOTES, ACCEPTANCE_REVIEW, evaluation/, security/, guide/, images/

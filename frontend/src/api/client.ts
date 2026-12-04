@@ -12,6 +12,7 @@ import type {
   RunList,
   ScenarioInfo,
 } from './types'
+import { clearSession, getSession, type Session } from '../auth'
 
 // The only configuration the browser gets. It is a public URL: no keys or secrets live here.
 export const API_BASE_URL: string =
@@ -38,10 +39,21 @@ export class ApiError extends Error {
   }
 }
 
+function retryHint(res: Response): string {
+  const seconds = Number(res.headers.get('Retry-After'))
+  if (!Number.isFinite(seconds) || seconds <= 0) return ''
+  if (seconds < 90) return ` Try again in ${Math.ceil(seconds)} seconds.`
+  if (seconds < 5400) return ` Try again in ${Math.ceil(seconds / 60)} minutes.`
+  return ` Try again in about ${Math.round(seconds / 3600)} hours.`
+}
+
 async function request<T>(path: string, init: RequestInit = {}): Promise<{ data: T; status: number }> {
+  const session = getSession()
+  const headers: Record<string, string> = { ...((init.headers ?? {}) as Record<string, string>) }
+  if (session) headers.Authorization = `Bearer ${session.token}`
   let res: Response
   try {
-    res = await fetch(`${API_BASE_URL}${path}`, init)
+    res = await fetch(`${API_BASE_URL}${path}`, { ...init, headers })
   } catch (err) {
     if (err instanceof DOMException && err.name === 'AbortError') throw err
     throw new ApiError(0, 'network_error', 'Cannot reach the FabricOps backend. Is it running?')
@@ -60,8 +72,13 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<{ data:
     } catch {
       /* not JSON: keep the generic message */
     }
+    const hint = res.status === 429 ? retryHint(res) : ''
+    if (hint) message = `${message.replace(/\.$/, '')}.${hint}`
+    // A rejected token means the session is over (expired, signed out elsewhere, or disabled): back to sign-in.
+    if (res.status === 401 && session) clearSession()
     throw new ApiError(res.status, code, message, details)
   }
+  if (res.status === 204) return { data: undefined as T, status: res.status }
   return { data: (await res.json()) as T, status: res.status }
 }
 
@@ -84,6 +101,13 @@ const jsonInit = (method: string, body: unknown, headers: Record<string, string>
 })
 
 export const api = {
+  login: async (username: string, password: string) =>
+    (await request<Session>('/api/auth/login', jsonInit('POST', { username, password }))).data,
+  logout: async () => {
+    await request<void>('/api/auth/logout', { method: 'POST' })
+  },
+  me: (signal?: AbortSignal) => get<Session['user']>('/api/auth/me', signal),
+
   health: (signal?: AbortSignal) => get<HealthResponse>('/health', signal),
   scenarios: (signal?: AbortSignal) => get<ScenarioInfo[]>('/api/scenarios', signal),
 
@@ -119,14 +143,10 @@ export const api = {
   getChunk: (chunkId: string, signal?: AbortSignal) =>
     get<DocumentChunk>(`/api/documents/chunks/${encodeURIComponent(chunkId)}`, signal),
 
-  /** Approve or reject. `reviewer` is the DEMO identity header, not real authentication. */
-  decide: async (proposalId: string, body: DecisionRequest, reviewer: string) =>
-    (
-      await request<ProposalView>(
-        `/api/proposals/${encodeURIComponent(proposalId)}/decision`,
-        jsonInit('POST', body, { 'X-Demo-Reviewer': reviewer }),
-      )
-    ).data,
+  /** Approve or reject as the signed-in user (the backend records who, from the session). */
+  decide: async (proposalId: string, body: DecisionRequest) =>
+    (await request<ProposalView>(`/api/proposals/${encodeURIComponent(proposalId)}/decision`, jsonInit('POST', body)))
+      .data,
 }
 
 export const fetchHealth = api.health

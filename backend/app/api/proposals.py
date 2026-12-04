@@ -1,15 +1,17 @@
 from typing import Literal
 
-from fastapi import APIRouter, Depends, Header, Response, status
+from fastapi import APIRouter, Depends, Response, status
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.api.deps import get_proposal_service, get_run_service
+from app.auth.deps import current_user, require_reviewer
+from app.auth.service import User
 from app.core.errors import NotFoundError
 from app.schemas.domain import ApprovalDecision, DecisionKind, Proposal
 from app.services.proposals import ProposalService
 from app.services.services import RunService
 
-router = APIRouter(prefix="/api")
+router = APIRouter(prefix="/api", dependencies=[Depends(current_user)])
 
 
 class ProposalView(BaseModel):
@@ -53,15 +55,15 @@ def decide(
     proposal_id: str,
     body: DecisionRequest,
     response: Response,
-    x_demo_reviewer: str | None = Header(default=None, max_length=100),
+    user: User = Depends(require_reviewer),
     svc: ProposalService = Depends(get_proposal_service),
 ):
-    """Approve or reject a proposal. DEMO identity: the `X-Demo-Reviewer` header must name an authorised
-    demo reviewer. This is not production authentication. Nothing is executed either way.
+    """Approve or reject a proposal as the signed-in reviewer. The decision is recorded against your
+    account. Nothing is executed either way.
 
     Idempotent: repeating the same decision returns it again (200); the first one is 201.
     """
-    proposal, decision, created = svc.decide(proposal_id, x_demo_reviewer, body.decision, body.proposal_hash,
+    proposal, decision, created = svc.decide(proposal_id, user.username, body.decision, body.proposal_hash,
                                              body.reason)
     response.status_code = status.HTTP_201_CREATED if created else status.HTTP_200_OK
     return ProposalView(proposal=proposal, decision=decision)

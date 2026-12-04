@@ -5,6 +5,7 @@ import {
   apiError, chunk, decision, event, evidence, incident, installFetch, proposalView, report, run, stageEvents,
   type Call, type Handler, type Reply,
 } from '../test/fakeApi'
+import { setSession } from '../auth'
 import RunPage from './RunPage'
 
 const STAGES = ['load_incident', 'validate_scope', 'collect_telemetry', 'check_freshness', 'persist_evidence',
@@ -280,7 +281,7 @@ describe('RunPage: proposal and approval', () => {
     expect(screen.getByText('Waiting for a decision')).toBeTruthy()
     expect(screen.getByText(/Nothing is executed/).textContent).toMatch(/only records a human decision/)
     expect(screen.getByText(/Waiting for a human decision/)).toBeTruthy()
-    expect(screen.getByText(/not real authentication/)).toBeTruthy()
+    expect(screen.getByText(/recorded as/).textContent).toMatch(/demo-reviewer/)
   })
 
   it('needs a reason before a decision can be sent', async () => {
@@ -292,7 +293,7 @@ describe('RunPage: proposal and approval', () => {
     expect(approve.disabled).toBe(false)
   })
 
-  it('sends the proposal hash and demo reviewer, then shows the state the backend now holds', async () => {
+  it('sends the proposal hash as the signed-in reviewer, then shows the state the backend now holds', async () => {
     const { calls } = waiting()
     render(<RunPage runId="run_1" />)
     fireEvent.change(await screen.findByLabelText(/Reason/), { target: { value: 'Safe on one host.' } })
@@ -301,7 +302,7 @@ describe('RunPage: proposal and approval', () => {
     const post = calls.find((c) => c.method === 'POST')!
     expect(post.path).toBe('/api/proposals/prop_1/decision')
     expect(post.body).toEqual({ decision: 'approved', proposal_hash: 'a'.repeat(64), reason: 'Safe on one host.' })
-    expect(post.headers['X-Demo-Reviewer']).toBe('demo-reviewer')
+    expect(post.headers.Authorization).toBe('Bearer test-token')
     const decisionBox = screen.getByLabelText('Recorded decision')
     expect(decisionBox.textContent).toMatch(/Approved by demo-reviewer/)
     expect(screen.getByText('Complete.')).toBeTruthy()
@@ -318,16 +319,23 @@ describe('RunPage: proposal and approval', () => {
     expect(calls.find((c) => c.method === 'POST')!.body).toMatchObject({ decision: 'rejected' })
   })
 
-  it('shows the backend refusing an unauthorised reviewer and does not pretend it worked', async () => {
+  it('shows the backend refusing a decision and does not pretend it worked', async () => {
     const { s } = waiting()
-    s.onDecision = () => apiError(403, 'forbidden', "'mallory' is not an authorised reviewer")
+    s.onDecision = () => apiError(403, 'forbidden', "this needs the 'reviewer' role")
     render(<RunPage runId="run_1" />)
-    fireEvent.change(await screen.findByLabelText(/Demo reviewer/), { target: { value: 'mallory' } })
-    fireEvent.change(screen.getByLabelText(/Reason/), { target: { value: 'let me in' } })
+    fireEvent.change(await screen.findByLabelText(/Reason/), { target: { value: 'let me in' } })
     fireEvent.click(screen.getByRole('button', { name: 'Approve' }))
-    expect((await screen.findByText(/backend refused this decision/)).textContent).toMatch(/not an authorised reviewer/)
+    expect((await screen.findByText(/backend refused this decision/)).textContent).toMatch(/needs the 'reviewer' role/)
     expect(screen.getByText('Waiting for a decision')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Approve' })).toBeTruthy()
+  })
+
+  it('does not offer approve or reject to someone who is not a reviewer', async () => {
+    setSession({ token: 't', expires_at: '2999-01-01T00:00:00Z', user: { username: 'olga', role: 'operator' } })
+    waiting()
+    render(<RunPage runId="run_1" />)
+    expect((await screen.findByText(/cannot approve or reject/)).textContent).toMatch(/operator/)
+    expect(screen.queryByRole('button', { name: 'Approve' })).toBeNull()
   })
 
   it('tells the reviewer when the proposal changed underneath them', async () => {

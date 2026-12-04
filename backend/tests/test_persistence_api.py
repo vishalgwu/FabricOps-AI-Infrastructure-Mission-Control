@@ -1,6 +1,6 @@
 import pytest
-from fastapi.testclient import TestClient
 
+from app.auth.bootstrap import signed_in_client
 from app.core.errors import InvalidTransitionError
 from app.domain.run_state import ALLOWED_TRANSITIONS, check_transition
 from app.main import create_app
@@ -25,7 +25,7 @@ def db_path(tmp_path):
 
 @pytest.fixture
 def client(db_path):
-    return TestClient(create_app(db_path))
+    return signed_in_client(create_app(db_path))
 
 
 def run_service(db_path: str) -> RunService:
@@ -119,13 +119,13 @@ def test_incident_with_no_runs_returns_empty_list(client):
 # ---- restart persistence ----
 
 def test_records_survive_closing_and_reopening_the_database(db_path):
-    first = TestClient(create_app(db_path))
+    first = signed_in_client(create_app(db_path))
     inc = first.post("/api/incidents", json=BODY).json()
     run = run_service(db_path).create(inc["id"])
     run_service(db_path).transition(run.id, RunStatus.RUNNING)
     del first  # "restart": drop the app and every connection
 
-    second = TestClient(create_app(db_path))  # a brand new app object on the same file
+    second = signed_in_client(create_app(db_path))  # a brand new app object on the same file
     assert second.get(f"/api/incidents/{inc['id']}").json() == inc
     assert second.get("/api/incidents").json()["total"] == 1
     runs = second.get(f"/api/incidents/{inc['id']}/runs").json()
@@ -153,7 +153,7 @@ def test_database_file_not_created_until_used(tmp_path):
 # ---- run state machine ----
 
 def test_valid_lifecycle_and_finished_at(db_path):
-    inc = TestClient(create_app(db_path)).post("/api/incidents", json=BODY).json()
+    inc = signed_in_client(create_app(db_path)).post("/api/incidents", json=BODY).json()
     svc = run_service(db_path)
     run = svc.create(inc["id"])
     assert run.status == RunStatus.CREATED and run.finished_at is None
@@ -164,7 +164,7 @@ def test_valid_lifecycle_and_finished_at(db_path):
 
 
 def test_invalid_transitions_rejected(db_path):
-    inc = TestClient(create_app(db_path)).post("/api/incidents", json=BODY).json()
+    inc = signed_in_client(create_app(db_path)).post("/api/incidents", json=BODY).json()
     svc = run_service(db_path)
     run = svc.create(inc["id"])
     with pytest.raises(InvalidTransitionError, match="CREATED to COMPLETE"):
@@ -188,7 +188,7 @@ def test_every_status_is_in_the_transition_table():
 
 
 def test_stale_transition_is_rejected_not_overwritten(db_path):
-    inc = TestClient(create_app(db_path)).post("/api/incidents", json=BODY).json()
+    inc = signed_in_client(create_app(db_path)).post("/api/incidents", json=BODY).json()
     svc = run_service(db_path)
     run = svc.create(inc["id"])
     svc.transition(run.id, RunStatus.RUNNING)

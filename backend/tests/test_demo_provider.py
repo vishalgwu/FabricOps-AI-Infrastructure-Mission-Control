@@ -1,8 +1,8 @@
 import json
 
 import pytest
-from fastapi.testclient import TestClient
 
+from app.auth.bootstrap import signed_in_client
 from app.core.config import Settings, get_settings
 from app.llm.demo import DEMO_MODEL_ID, ScriptedDemoProvider, _answer
 from app.llm.factory import create_provider
@@ -16,7 +16,7 @@ def demo_client(tmp_path, monkeypatch):
     monkeypatch.setenv("FABRICOPS_LLM_PROVIDER", "demo")
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     get_settings.cache_clear()
-    yield TestClient(create_app(str(tmp_path / "demo.db")))
+    yield signed_in_client(create_app(str(tmp_path / "demo.db")))
     monkeypatch.undo()
     get_settings.cache_clear()
 
