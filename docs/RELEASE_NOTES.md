@@ -71,6 +71,13 @@ Not covered by this check: Linux and macOS, other Python or Node versions, and a
 - The UI has a sign-in page, shows who is signed in, and hides actions the role cannot take (the backend still checks).
 - Verified by the backend and frontend test suites (see the README for counts). Not verified: running behind a reverse proxy or on a hosted platform.
 
+## Added after v0.1.0: deployment on Vercel
+
+- Postgres support beside SQLite (`FABRICOPS_DATABASE_URL`, or `DATABASE_URL` / `POSTGRES_URL` as Vercel sets them).
+- Request execution (`FABRICOPS_RUN_EXECUTION=request`): each investigation runs in its own `POST /api/runs/{id}/execute` request, and runs whose worker died are closed when next looked at, which is safe with many processes.
+- `vercel.json`, `requirements.txt` and `api/index.py` for one Vercel project serving the frontend and the backend, with a strict CSP and HSTS; the sign-in lockout can read the real client address from the proxy.
+- Verified: the full backend suite on both SQLite and Postgres; the Vercel entry point loaded as Vercel would and driven through a whole investigation and approval on Postgres; the sign-in, start, execute and approve flow in a browser; the built frontend under the CSP. **Not verified: an actual deployment on Vercel.**
+
 ## Known limitations and security limitations
 
 Listed in full in the README ([known limitations](../README.md#known-limitations), [security limitations](../README.md#security-limitations)) and in [security/THREAT_REVIEW.md](security/THREAT_REVIEW.md). The headline ones: basic sign-in only (no two-factor, no self sign-up), approximate usage limits, keyword-based risk policy, citation relevance not machine-checked, single-process assumption.

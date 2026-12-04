@@ -1,8 +1,8 @@
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Request
 from pydantic import BaseModel
 
-from app.api.deps import get_db, get_run_service
-from app.auth.deps import current_user
+from app.api.deps import get_db, get_run_service, get_workflow
+from app.auth.deps import current_user, require_operator
 from app.core.errors import NotFoundError
 from app.schemas.common import ScenarioType
 from app.schemas.domain import EvidenceRecord, InvestigationReport, Run
@@ -41,8 +41,20 @@ def list_runs(
 
 
 @router.get("/runs/{run_id}", response_model=Run)
-def get_run(run_id: str, svc: RunService = Depends(get_run_service)):
+def get_run(run_id: str, request: Request, svc: RunService = Depends(get_run_service)):
+    svc.close_stale_runs(request.app.state.workflow_limits, run_id)  # one whose worker died shows as failed
     return svc.get(run_id)
+
+
+@router.post("/runs/{run_id}/execute", response_model=Run, dependencies=[Depends(require_operator)])
+def execute_run(run_id: str, svc: RunService = Depends(get_run_service), workflow=Depends(get_workflow)):
+    """Do the investigation work for a queued run, in this request, and return the run when it ends.
+
+    Used with request execution (serverless hosts). Safe to repeat or race: exactly one caller does the
+    work, and any other gets the run as it is now. The request can last as long as the run's time limit.
+    """
+    svc.get(run_id)  # 404 for an unknown run
+    return workflow.execute(run_id)
 
 
 @router.get("/runs/{run_id}/events")

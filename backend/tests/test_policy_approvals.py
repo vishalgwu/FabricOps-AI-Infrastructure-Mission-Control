@@ -446,6 +446,7 @@ def test_proposals_and_decisions_survive_a_restart(tmp_path):
     assert replay.status_code == 200 and replay.json()["decision"]["id"] == decided["decision"]["id"]
 
 
+@pytest.mark.sqlite_only
 def test_schema_migration_from_v2_database(tmp_path):
     path = tmp_path / "v2.db"
     conn = sqlite3.connect(path)

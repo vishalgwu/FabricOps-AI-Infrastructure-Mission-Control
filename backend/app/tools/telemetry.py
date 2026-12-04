@@ -271,7 +271,7 @@ class TelemetryTools:
     def _result(self, name: str, o: _Outcome, params: dict, scope: list[str], collected_at: datetime,
                 as_of: datetime, error_code: str | None) -> ToolResult:
         if o.records and self._repo is not None:
-            self._repo.add_many(o.records)  # idempotent: INSERT OR IGNORE on the stable ID
+            self._repo.add_many(o.records)  # idempotent: a repeated ID is ignored
         failed = o.status in (ToolStatus.TIMEOUT, ToolStatus.ERROR, ToolStatus.REJECTED, ToolStatus.MALFORMED)
         freshness = None
         if o.status in (ToolStatus.OK, ToolStatus.STALE, ToolStatus.NO_DATA) and o.newest_observed is not None:

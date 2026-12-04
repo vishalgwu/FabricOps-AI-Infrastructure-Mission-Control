@@ -110,6 +110,17 @@ describe('IncidentPage', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Start investigation' }))
     await waitFor(() => expect(window.location.hash).toBe('#/runs/run_new'))
     expect(calls.find((c) => c.method === 'POST')!.headers['Idempotency-Key']).toBe('uuid-1')
+    // ...and asks the backend to do the work (needed on serverless hosts; harmless elsewhere)
+    await waitFor(() => expect(calls.some((c) => c.method === 'POST' && c.path === '/api/runs/run_new/execute')).toBe(true))
+  })
+
+  it('does not ask for execution when the start returned an existing run', async () => {
+    vi.stubGlobal('crypto', { randomUUID: () => 'uuid-4' })
+    const calls = installFetch([...base, [/POST \/api\/incidents\/inc_1\/runs$/, { status: 200, body: run({ id: 'run_busy', status: 'RUNNING' }) }]])
+    render(<IncidentPage incidentId="inc_1" />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Start investigation' }))
+    await screen.findByText(/already in progress/)
+    expect(calls.some((c) => c.path.endsWith('/execute'))).toBe(false)
   })
 
   it('does not navigate away when the backend says an investigation is already running', async () => {
@@ -279,5 +290,17 @@ describe('signing in', () => {
     render(<IncidentPage incidentId="inc_1" />)
     expect(await screen.findByText(/Starting an investigation needs an operator/)).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Start investigation' })).toBeNull()
+  })
+})
+
+describe('signed out', () => {
+  it('offers only sign-in and About', async () => {
+    clearSession()
+    installFetch([[/GET \/health/, { body: { status: 'ok', service: 'FabricOps', environment: 'local' } }]])
+    render(<App />)
+    expect(screen.queryByRole('link', { name: 'Incidents' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Run history' })).toBeNull()
+    window.location.hash = '#/about'
+    expect(await screen.findByText(/About FabricOps/)).toBeTruthy()
   })
 })

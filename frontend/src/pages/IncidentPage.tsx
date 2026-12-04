@@ -4,6 +4,7 @@ import { can, useSession } from '../auth'
 import { Empty, ErrorBox, Loading, Section, StatusBadge, SyntheticTag } from '../components/Common'
 import { SCENARIO_LABELS, formatDuration, formatTime } from '../format'
 import { toApiError, useLoad } from '../hooks'
+import { executeInBackground } from '../execution'
 import { newIdempotencyKey } from '../idempotency'
 import { links, navigate } from '../router'
 
@@ -36,8 +37,10 @@ export default function IncidentPage({ incidentId }: { incidentId: string }) {
       // A fresh key per click. A double click or a refresh cannot start two investigations: the
       // backend returns the run already in flight instead.
       const { run, created } = await api.startRun(i.id, newIdempotencyKey())
-      if (created) navigate(links.run(run.id))
-      else {
+      if (created) {
+        executeInBackground(run.id)
+        navigate(links.run(run.id))
+      } else {
         setExisting(run.id)
         runs.reload()
       }

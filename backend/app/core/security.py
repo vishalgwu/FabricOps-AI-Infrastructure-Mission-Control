@@ -4,7 +4,8 @@ Both pieces are plain ASGI middleware so they apply to every route, including on
 """
 import json
 import logging
-import sqlite3
+
+from app.storage.db import OPERATIONAL_ERRORS
 
 log = logging.getLogger("fabricops.http")
 
@@ -100,6 +101,10 @@ class SafeResponseMiddleware:
         if scope["type"] != "http":
             await self.app(scope, receive, send)
             return
+        if "\x00" in scope.get("path", ""):
+            # No ID contains a NUL byte, and Postgres refuses to even compare one: answer before any lookup.
+            await _respond(send, 404, "not_found", "No such resource.")
+            return
         started = False
 
         async def send_with_headers(message):
@@ -115,7 +120,7 @@ class SafeResponseMiddleware:
             await self.app(scope, receive, send_with_headers)
         except _TooLarge:
             raise  # handled by BodySizeLimitMiddleware, which sits outside this one
-        except sqlite3.OperationalError:
+        except OPERATIONAL_ERRORS:
             log.exception("database error while handling %s %s", scope.get("method"), scope.get("path"))
             if not started:
                 await _respond(send, 503, "database_unavailable", "The database is busy or unavailable. Try again shortly.")

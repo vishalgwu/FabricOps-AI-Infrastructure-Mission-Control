@@ -1,6 +1,9 @@
 """Application settings, loaded from environment variables and an optional .env file."""
+import os
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
+from urllib.parse import urlsplit
 
 from pydantic import AliasChoices, Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -69,6 +72,19 @@ class Settings(BaseSettings):
     tokens_per_day: int = 1_000_000            # all users together: model input + output tokens
     # Serve the interactive API docs at /docs and /openapi.json (switch off for a public deployment).
     expose_api_docs: bool = True
+    # How an investigation runs after it is started:
+    #   "background": in the server process, after the start request returns (one long-running local server).
+    #   "request":    in its own request, POST /api/runs/{id}/execute, which the UI sends right after starting.
+    #                 Needed on serverless hosts (Vercel), where nothing may run after a response is sent.
+    run_execution: Literal["background", "request"] = "background"
+    # The request header holding the real client address, set by a trusted proxy (on Vercel: x-real-ip).
+    # Used for the sign-in lockout. Leave unset when clients connect directly, or they could fake it.
+    client_ip_header: str | None = None
+    # Postgres connection URL for hosted deployments. When set, it is used instead of database_path.
+    # Also read from DATABASE_URL or POSTGRES_URL, which Vercel's Postgres integrations (Neon, Supabase) set.
+    database_url: SecretStr | None = Field(
+        default=None,
+        validation_alias=AliasChoices("FABRICOPS_DATABASE_URL", "DATABASE_URL", "POSTGRES_URL"))
     approval_ttl_minutes: int = 1440           # how long a pending proposal stays decidable
     # Comma-separated list of allowed browser origins for the local frontend.
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
@@ -91,9 +107,27 @@ class Settings(BaseSettings):
                 return value
         return None
 
+    def database_target(self) -> str:
+        """The Postgres URL when one is configured, otherwise the SQLite file path."""
+        url = self.database_url.get_secret_value().strip() if self.database_url else ""
+        if url:
+            return url
+        if os.environ.get("VERCEL"):
+            # A serverless disk is temporary and not shared: accounts and runs would vanish at random.
+            raise RuntimeError("FabricOps on Vercel needs a Postgres database: add one (for example Neon from the"
+                               " Vercel Marketplace) so DATABASE_URL is set, or set FABRICOPS_DATABASE_URL.")
+        return self.database_path
+
     def all_secret_values(self) -> list[str]:
-        return [k.get_secret_value().strip() for k in (self.llm_api_key, self.openai_api_key, self.anthropic_api_key)
-                if k and k.get_secret_value().strip()]
+        values = [k.get_secret_value().strip() for k in (self.llm_api_key, self.openai_api_key, self.anthropic_api_key)
+                  if k and k.get_secret_value().strip()]
+        url = self.database_url.get_secret_value().strip() if self.database_url else ""
+        if url:
+            values.append(url)
+            password = urlsplit(url).password
+            if password:
+                values.append(password)
+        return values
 
 
 @lru_cache

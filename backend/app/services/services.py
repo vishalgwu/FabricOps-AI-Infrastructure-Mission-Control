@@ -17,6 +17,9 @@ def _new_id(prefix: str) -> str:
     return f"{prefix}_{uuid.uuid4().hex[:12]}"
 
 
+# A queued or running run older than its time limit plus this margin can no longer be alive.
+STALE_GRACE_SECONDS = 60
+
 class IncidentService:
     def __init__(self, incidents: IncidentRepository):
         self._incidents = incidents
@@ -82,6 +85,13 @@ class RunService:
 
     def has_idempotency_key(self, incident_id: str, key: str) -> bool:
         return self._runs.has_idempotency_key(incident_id, key)
+
+    def close_stale_runs(self, limits, run_id: str | None = None) -> list[str]:
+        """Fail queued or running runs older than any run can live (their worker stopped or never came)."""
+        from datetime import timedelta
+
+        cutoff = _now() - timedelta(seconds=limits.max_run_seconds + STALE_GRACE_SECONDS)
+        return self._runs.fail_interrupted(started_before=cutoff, run_id=run_id)
 
     def get(self, run_id: str) -> Run:
         run = self._runs.get(run_id)

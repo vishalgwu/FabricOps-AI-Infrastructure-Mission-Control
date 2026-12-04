@@ -384,3 +384,31 @@ describe('RunPage: scripted demo model', () => {
     expect(screen.queryByText('Scripted demo model.')).toBeNull()
   })
 })
+
+describe('RunPage: a run that is still queued', () => {
+  const executes = (calls: Call[]) => calls.filter((c) => c.method === 'POST' && c.path === '/api/runs/run_1/execute')
+
+  it('asks the backend to execute it once, for an operator', async () => {
+    const { calls } = server({ status: 'CREATED', events: [] })
+    render(<RunPage runId="run_1" pollActiveMs={20} />)
+    await waitFor(() => expect(executes(calls).length).toBe(1))
+    await new Promise((r) => setTimeout(r, 80)) // several polls later, still only once
+    expect(executes(calls).length).toBe(1)
+  })
+
+  it('leaves it alone for a viewer, who may not start work', async () => {
+    setSession({ token: 't', expires_at: '2999-01-01T00:00:00Z', user: { username: 'vic', role: 'viewer' } })
+    const { calls } = server({ status: 'CREATED', events: [] })
+    render(<RunPage runId="run_1" pollActiveMs={20} />)
+    await screen.findAllByText(/Queued|queued/)
+    await new Promise((r) => setTimeout(r, 60))
+    expect(executes(calls).length).toBe(0)
+  })
+
+  it('does not ask for a run that is already running or finished', async () => {
+    const { calls } = server({ status: 'RUNNING', events: stageEvents(['load_incident']) })
+    render(<RunPage runId="run_1" pollActiveMs={20} />)
+    await screen.findByText(/load_incident|Load incident|Loading the incident/i)
+    expect(executes(calls).length).toBe(0)
+  })
+})

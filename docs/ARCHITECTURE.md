@@ -141,9 +141,11 @@ quoted, labelled data. There is no execution adapter anywhere: approving a propo
 | LLM provider adapter | OpenAI and Anthropic adapters, plus a scripted **demo** provider (not an AI) so the app and a fresh clone can be checked without a key, and a mock for tests |
 | Incident data | Matched to a synthetic fixture by `scenario_type`; there is no live connector by design |
 | Approver identity | Signed-in accounts with roles (viewer, operator, reviewer), created by an admin command; the decision is recorded under the account. Per-person and daily usage limits guard the paid model calls |
-| Docker | Not provided. The project runs locally |
+| Docker | Not provided. The project runs locally, or on Vercel with Postgres ([DEPLOY_VERCEL.md](DEPLOY_VERCEL.md)) |
+| Database | SQLite locally; Postgres when a URL is configured. Repositories write one SQL dialect and `app/storage/db.py` adapts it (placeholders, and SQLite's write lock becomes a Postgres advisory lock) |
+| Background runs | In-process after the start request (local), or in their own execute request (serverless, `FABRICOPS_RUN_EXECUTION=request`) |
 
 ## Not in this design
 
-Self sign-up and single sign-on, multi-process deployment, TLS, real telemetry connectors, embeddings or a vector database
+Self sign-up and single sign-on, TLS, real telemetry connectors, embeddings or a vector database
 (not needed by the retrieval baseline), and any form of remediation. See [security/THREAT_REVIEW.md](security/THREAT_REVIEW.md).

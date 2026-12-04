@@ -1,6 +1,7 @@
 import { cleanup } from '@testing-library/react'
 import { afterEach, beforeEach } from 'vitest'
 import { clearSession, setSession } from '../auth'
+import { resetExecutionTracking } from '../execution'
 
 // Most tests act as a signed-in reviewer; tests about signing in clear this first.
 beforeEach(() => {
@@ -10,6 +11,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup()
   clearSession()
+  resetExecutionTracking()
   window.location.hash = ''
   try {
     window.localStorage.clear()

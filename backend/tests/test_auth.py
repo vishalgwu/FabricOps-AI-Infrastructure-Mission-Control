@@ -1,7 +1,6 @@
 """Sign-in, roles, login throttling, usage limits and the admin CLI."""
 import io
 import json
-import sqlite3
 import time
 from datetime import datetime, timedelta, timezone
 
@@ -99,9 +98,15 @@ def test_login_me_and_logout(app):
 def test_the_token_is_stored_only_as_a_hash(app):
     add_user(app)
     token = login(TestClient(app)).json()["token"]
-    with sqlite3.connect(app.state.db.path) as conn:
-        dump = "\n".join(conn.iterdump())
-    assert token not in dump and PASSWORD not in dump
+    with app.state.db.connect() as conn:  # works on SQLite and Postgres
+        rows = [*conn.execute("SELECT * FROM sessions").fetchall(), *conn.execute("SELECT * FROM users").fetchall()]
+    dump = repr([list(dict(r).values()) for r in rows])
+    assert len(rows) == 2 and token not in dump and PASSWORD not in dump
+
+
+def test_control_characters_in_the_username_are_refused_before_any_lookup(app):
+    r = TestClient(app).post("/api/auth/login", json={"username": "ali\u0000ce", "password": PASSWORD})
+    assert r.status_code == 422
 
 
 def test_wrong_password_unknown_user_and_disabled_account_look_the_same(app):

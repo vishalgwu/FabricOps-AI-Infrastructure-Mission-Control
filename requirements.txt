@@ -1,0 +1,10 @@
+# Runtime dependencies of the backend when it is deployed on Vercel (api/index.py).
+# Local development uses backend/requirements-lock.txt instead. Versions match that lock file.
+fastapi==0.165.0
+starlette==1.10.0
+pydantic==2.14.3
+pydantic-settings==2.16.3
+openai==3.55.1
+anthropic==1.17.0
+psycopg[binary]==3.3.9
+psycopg-pool==3.3.3

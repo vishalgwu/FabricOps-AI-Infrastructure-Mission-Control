@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { api } from '../api/client'
 import type { Run } from '../api/types'
+import { can, useSession } from '../auth'
 import { ErrorBox, Loading, Section, StatusBadge } from '../components/Common'
 import { EvidenceTable } from '../components/EvidenceTable'
 import { Inspector, type Selection } from '../components/Inspector'
@@ -9,11 +10,19 @@ import { ReportView } from '../components/ReportView'
 import { Timeline } from '../components/Timeline'
 import { failureReason, formatDuration, formatTime, isActive, isScriptedDemo } from '../format'
 import { useLoad, useRunData, type RunData } from '../hooks'
+import { executeInBackground } from '../execution'
 import { links } from '../router'
 
 export default function RunPage({ runId, pollActiveMs, pollWaitingMs }: { runId: string; pollActiveMs?: number; pollWaitingMs?: number }) {
   const { result, reload } = useRunData(runId, pollActiveMs, pollWaitingMs)
   const [selection, setSelection] = useState<Selection>(null)
+  const mayExecute = can(useSession(), 'operator')
+  const queued = result.state === 'ready' && result.data.run.status === 'CREATED'
+  // A run still queued when its page opens (for example after a refresh right after starting) is sent for
+  // execution again; the backend makes a repeat harmless.
+  useEffect(() => {
+    if (queued && mayExecute) executeInBackground(runId)
+  }, [queued, mayExecute, runId])
 
   if (result.state === 'loading') return <Loading what="the run" />
   if (result.state === 'error') {

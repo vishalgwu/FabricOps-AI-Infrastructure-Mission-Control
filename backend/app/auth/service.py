@@ -189,8 +189,10 @@ class AuthService:
                 else:
                     failures, start = row["failures"] + 1, _parse(row["window_start"])
                 locked = _iso(now + cfg.lockout) if failures >= cfg.max_failures else None
-                conn.execute("INSERT OR REPLACE INTO login_attempts (key, failures, window_start, locked_until)"
-                             " VALUES (?, ?, ?, ?)", (key, failures, _iso(start), locked))
+                conn.execute("INSERT INTO login_attempts (key, failures, window_start, locked_until)"
+                             " VALUES (?, ?, ?, ?) ON CONFLICT (key) DO UPDATE SET failures = excluded.failures,"
+                             " window_start = excluded.window_start, locked_until = excluded.locked_until",
+                             (key, failures, _iso(start), locked))
 
     def _clear_failures(self, keys: list[str]) -> None:
         with self._db.connect() as conn:

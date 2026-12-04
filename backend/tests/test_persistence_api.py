@@ -135,6 +135,7 @@ def test_records_survive_closing_and_reopening_the_database(db_path):
     assert [e["to_status"] for e in events] == ["CREATED", "RUNNING"]
 
 
+@pytest.mark.sqlite_only
 def test_schema_init_is_repeatable(db_path):
     for _ in range(3):
         db = Database(db_path)
@@ -144,6 +145,7 @@ def test_schema_init_is_repeatable(db_path):
             "approval_decisions", "run_events"} <= tables
 
 
+@pytest.mark.sqlite_only
 def test_database_file_not_created_until_used(tmp_path):
     path = tmp_path / "lazy.db"
     create_app(str(path))

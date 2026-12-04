@@ -10,15 +10,27 @@
 Roles: viewer (read only), operator (also create incidents and start investigations, which can cost money),
 reviewer (also approve or reject proposals). Passwords are at least 12 characters and are stored as scrypt
 hashes. Add --password-stdin to read the password from standard input instead of prompting.
+
+For a hosted deployment, run it on your own computer with the deployment's Postgres URL set, for example
+DATABASE_URL=postgresql://... python -m app.admin create-user alice --role reviewer
 """
 import argparse
 import getpass
 import sys
+from urllib.parse import urlsplit
 
 from app.auth.passwords import PasswordPolicyError
 from app.auth.service import AuthService, Role
 from app.core.config import get_settings
 from app.storage.db import Database
+
+
+def describe(db: Database) -> str:
+    """Where accounts are being written, without the password in a Postgres URL."""
+    if db.dialect == "postgres":
+        parts = urlsplit(db.path)
+        return f"Postgres at {parts.hostname}{parts.path}"
+    return f"SQLite file {db.path}"
 
 
 def _password(args) -> str:
@@ -48,7 +60,9 @@ def main(argv: list[str] | None = None, db: Database | None = None) -> int:
         sub.add_parser(name).add_argument("username")
     args = parser.parse_args(argv)
 
-    auth = AuthService(db or Database(get_settings().database_path))
+    db = db or Database(get_settings().database_target())
+    print(f"Database: {describe(db)}", file=sys.stderr)  # so it is clear which deployment is being changed
+    auth = AuthService(db)
     try:
         if args.command == "create-user":
             user = auth.create_user(args.username, _password(args), Role(args.role))

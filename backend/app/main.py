@@ -18,17 +18,20 @@ from app.workflow.engine import WorkflowLimits
 
 
 def create_app(database_path: str | None = None, provider=None, workflow_limits=None, clock=None,
-               adapter_factory=None, usage_limits=None, auth_config=None) -> FastAPI:
+               adapter_factory=None, usage_limits=None, auth_config=None, run_execution=None) -> FastAPI:
     settings = get_settings()
     configure_logging(settings.log_level,
                       secrets=settings.all_secret_values())
-    db = Database(database_path or settings.database_path)
+    db = Database(database_path or settings.database_target())
+    execution = run_execution or settings.run_execution
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
         # A run that was queued or running when the previous server stopped will never finish.
         AuthService(db).purge_expired()  # forget sign-ins that have run out
-        recovered = RunRepository(db).fail_interrupted()
+        # Only a single long-running server may assume every unfinished run is its own. With request-mode
+        # execution there may be many processes; runs that are too old are closed when someone looks instead.
+        recovered = RunRepository(db).fail_interrupted() if execution == "background" else []
         if recovered:
             logging.getLogger("fabricops.startup").warning(
                 "marked %d interrupted run(s) as failed: %s", len(recovered), ", ".join(recovered))
@@ -56,6 +59,8 @@ def create_app(database_path: str | None = None, provider=None, workflow_limits=
     app.state.auth_config = auth_config or AuthConfig(
         session_ttl=timedelta(hours=settings.session_hours), max_failures=settings.login_max_failures,
         lockout=timedelta(minutes=settings.login_lockout_minutes))
+    app.state.run_execution = execution
+    app.state.client_ip_header = settings.client_ip_header
     app.state.adapter_factory = adapter_factory  # test/eval hook: swap the telemetry data source
     app.state.fixtures = None                # loaded lazily
     app.state.docs = None                    # loaded lazily

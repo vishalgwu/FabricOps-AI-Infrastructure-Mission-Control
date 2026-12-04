@@ -34,8 +34,8 @@ export default function App() {
       <header className="topbar">
         <h1>FabricOps</h1>
         <nav aria-label="Main">
-          {navItem('incidents', links.incidents(), 'Incidents')}
-          {navItem('history', links.history(), 'Run history')}
+          {session ? navItem('incidents', links.incidents(), 'Incidents') : null}
+          {session ? navItem('history', links.history(), 'Run history') : null}
           {navItem('about', links.about(), 'About')}
         </nav>
         <div className="health">
@@ -53,9 +53,7 @@ export default function App() {
         ) : null}
       </header>
       {!session ? (
-        <main>
-          <LoginPage />
-        </main>
+        <main>{route.page === 'about' ? <About /> : <LoginPage />}</main>
       ) : (
       <main>
         {route.page === 'incidents' ? <IncidentsPage /> : null}

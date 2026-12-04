@@ -399,6 +399,7 @@ def test_workflow_has_no_execution_or_agent_loop():
     assert text.count("investigator.investigate(") == 1  # one model call site, no loop around it
 
 
+@pytest.mark.sqlite_only
 def test_schema_migration_from_v1_database(tmp_path):
     path = tmp_path / "old.db"
     conn = sqlite3.connect(path)

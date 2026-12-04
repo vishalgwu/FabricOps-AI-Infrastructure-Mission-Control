@@ -133,6 +133,13 @@ OPENAI_API_KEY=sk-...your key...
 
 Both real adapters are covered by unit tests against fake clients but **have never been run against the live APIs** by the project's author. Without either a key or the demo model, the stale-telemetry scenario still works (it abstains before a model is needed) and the other two end in a clear "no API credentials" failure.
 
+## Deploy online (Vercel)
+
+The whole app (frontend, backend and a hosted Postgres database) can run in one Vercel project. Step-by-step
+instructions, including creating the first account and what it costs: [docs/DEPLOY_VERCEL.md](docs/DEPLOY_VERCEL.md).
+The deployment configuration is `vercel.json`, `requirements.txt` and `api/index.py` at the repository root. It was
+checked locally against Postgres but has not yet been deployed by the author.
+
 ## Environment variables
 
 Copy the backend lines of [.env.example](.env.example) to `backend/.env` (or the repository root `.env`; both are read) and the frontend line to `frontend/.env`. Never put a provider key in `frontend/.env`. Real `.env` files are git-ignored. Everything has a default.
@@ -146,6 +153,9 @@ Copy the backend lines of [.env.example](.env.example) to `backend/.env` (or the
 | `FABRICOPS_LLM_MODEL` | provider default: `gpt-4.1` (openai), `claude-opus-5-5` (anthropic) | Model for real investigations |
 | `FABRICOPS_LLM_EFFORT`, `_MAX_TOKENS`, `_TIMEOUT_SECONDS`, `_MAX_ATTEMPTS`, `_ENABLE_FALLBACKS` | `high`, 8000, 120, 3, `true` | Model request settings; retries are for transient errors only. Effort is sent only to OpenAI reasoning models; fallbacks apply to Anthropic only |
 | `FABRICOPS_DATABASE_PATH` | `backend/data/fabricops.db` | SQLite file |
+| `FABRICOPS_DATABASE_URL` (or `DATABASE_URL`, `POSTGRES_URL`) | unset | A Postgres URL; when set it is used instead of SQLite. Needs `pip install -e ".[postgres]"` |
+| `FABRICOPS_RUN_EXECUTION` | `background` | `request` runs each investigation in its own `POST /api/runs/{id}/execute` request (serverless hosts) |
+| `FABRICOPS_CLIENT_IP_HEADER` | unset | Header a trusted proxy puts the real client address in (`x-real-ip` on Vercel), for the sign-in lockout |
 | `FABRICOPS_CORS_ORIGINS` | local Vite origins | Browser origins allowed to call the API |
 | `FABRICOPS_MAX_REQUEST_BYTES` | 65536 | Largest request body (larger gets HTTP 413) |
 | `FABRICOPS_SESSION_HOURS` | 12 | How long a sign-in lasts |
@@ -203,6 +213,7 @@ Errors share one shape: `{"error": {"code", "message", "details": [{"field", "me
 | `GET /api/scenarios` | The built-in synthetic scenarios |
 | `POST /api/incidents`, `GET /api/incidents`, `GET /api/incidents/{id}` | Create (operator; server sets `id`, `created_at` and `created_by`), list, read |
 | `GET /api/incidents/{id}/runs` | Runs for an incident |
+| `POST /api/runs/{id}/execute` | Do a queued run's work in this request and return the finished run (operator; used with `FABRICOPS_RUN_EXECUTION=request`; safe to repeat) |
 | `POST /api/incidents/{id}/runs` | Start an investigation (operator; 202). Optional `Idempotency-Key`. A repeat, or one already in flight, returns the existing run (200) |
 | `GET /api/runs`, `GET /api/runs/{id}` | Run history; one run |
 | `GET /api/runs/{id}/events?after_seq=` | Ordered events; resume after a refresh |
@@ -216,13 +227,13 @@ Errors share one shape: `{"error": {"code", "message", "details": [{"field", "me
 
 ```bash
 cd backend
-.venv/bin/python -m pytest -q                  # 493 backend tests (includes the evaluation and security regression tests)
+.venv/bin/python -m pytest -q                  # 512 backend tests (includes the evaluation and security regression tests)
 .venv/bin/python -m evals                      # the 29-case evaluation and its metrics
 .venv/bin/python -m evals --write-report       # regenerate docs/evaluation/EVAL_REPORT.md
 .venv/bin/python -m evals.live                 # OPTIONAL: real model, real (billed) requests, needs a key; --check is a free key-and-model test; not run by the author
 
 cd ../frontend
-npm test                                       # 79 frontend tests
+npm test                                       # 84 frontend tests
 npm run build                                  # type-check and production build
 npm run lint
 ```
@@ -248,16 +259,16 @@ Phases 00 to 12 of the [build guide](docs/guide/phases) are complete. Each phase
 
 The full review, with the 10 issues it fixed and the checklist of threats and the tests that guard them, is [docs/security/THREAT_REVIEW.md](docs/security/THREAT_REVIEW.md). In short, **sign-in and usage limits are in place, but it is still not ready to put on the internet as it is**:
 
-- **Accounts and roles.** Every API route except `/health` and sign-in needs a bearer token. Passwords are scrypt hashes; tokens are random and stored only as SHA-256 hashes; sessions expire; failed sign-ins lock the username and the client address for a while. There is no self sign-up, no password reset by email, and no two-factor sign-in. Behind a proxy every client may share one address, so the per-address lockout then applies to all of them together.
+- **Accounts and roles.** Every API route except `/health` and sign-in needs a bearer token. Passwords are scrypt hashes; tokens are random and stored only as SHA-256 hashes; sessions expire; failed sign-ins lock the username and the client address for a while. There is no self sign-up, no password reset by email, and no two-factor sign-in. Behind a proxy, set `FABRICOPS_CLIENT_IP_HEADER` so the per-address lockout sees each client's own address.
 - **Usage limits** cap investigations per person (per hour and per day), incidents per person per day, and model calls and tokens per day for everyone. They are checked before a run starts, from the database; two starts at the same moment can both take the last free slot, so a limit can be passed by one.
-- **No TLS, CSP or HSTS** from the app; the API sends `nosniff`, `no-store`, `X-Frame-Options` and `Referrer-Policy` headers. Use a reverse proxy for anything beyond localhost.
+- **No TLS, CSP or HSTS** from the app itself; the API sends `nosniff`, `no-store`, `X-Frame-Options` and `Referrer-Policy` headers. On Vercel, the platform provides HTTPS and `vercel.json` adds a strict CSP and HSTS. Elsewhere, use a reverse proxy.
 - **Prompt injection cannot expand what the system does** (tools, hosts, actions are fixed and checked in code), **but it can still sway what the model writes.** Labelling, evidence links and human review are the defence there.
-- **Single process.** Startup closes interrupted runs, which is right for one local server and wrong for several workers. The database is a local SQLite file, so hosts with a temporary disk (Vercel and other serverless platforms) lose accounts and history.
-- **Log redaction is pattern-based**; the database is an unencrypted local file (synthetic data only).
+- **Process model.** With the default background execution, startup closes interrupted runs, which is right for one local server and wrong for several workers. With `FABRICOPS_RUN_EXECUTION=request` and Postgres (the Vercel setup), several processes are fine: a run is closed as interrupted only once it is older than any run can live.
+- **Log redaction is pattern-based**; the local database is an unencrypted file (synthetic data only).
 
 ## Future work
 
-A run of the evaluation and the claim-support review against the live model, with latency and cost; a relevance check for citations; a larger, independently written evaluation set; streaming updates instead of polling; a live, read-only telemetry connector (the tools already take an adapter); embeddings only if the lexical baseline is shown to fail on measured cases; packaging (Docker) and a deployment guide with TLS.
+A run of the evaluation and the claim-support review against the live model, with latency and cost; a relevance check for citations; a larger, independently written evaluation set; streaming updates instead of polling; a live, read-only telemetry connector (the tools already take an adapter); embeddings only if the lexical baseline is shown to fail on measured cases; a first real Vercel deployment, and a scheduled clean-up of runs left queued when nobody looks at them again.
 
 ## Repository layout
 
@@ -266,12 +277,13 @@ backend/
   app/            api, services, storage, schemas, tools, retrieval, llm, policy, workflow, domain, core
   data/           fixtures (3 scenarios), docs (synthetic runbooks), evals (answer keys + dataset)
   evals/          evaluation runner, scripted behaviours, metrics, report, optional live smoke test
-  tests/          493 tests
+  tests/          512 tests
   requirements-lock.txt   pinned Python versions
 frontend/         React + TypeScript + Vite UI, with tests beside the code
-docs/             ARCHITECTURE, DEMO_SCRIPT, RELEASE_NOTES, ACCEPTANCE_REVIEW, evaluation/, security/, guide/, images/
+api/index.py      Vercel entry point for the backend; with vercel.json and requirements.txt (see docs/DEPLOY_VERCEL.md)
+docs/             DEPLOY_VERCEL, ARCHITECTURE, DEMO_SCRIPT, RELEASE_NOTES, ACCEPTANCE_REVIEW, evaluation/, security/, guide/, images/
 ```
 
 ## Documentation
 
-[Architecture](docs/ARCHITECTURE.md) · [Demo script](docs/DEMO_SCRIPT.md) · [Release notes](docs/RELEASE_NOTES.md) · [Acceptance review](docs/ACCEPTANCE_REVIEW.md) · [Security review](docs/security/THREAT_REVIEW.md) · [Evaluation report](docs/evaluation/EVAL_REPORT.md) · [Claim-support rubric](docs/evaluation/CLAIM_SUPPORT_RUBRIC.md) · [MVP specification](docs/mvp.md) · [Build guide](docs/guide) · [Phase 00 baseline audit](docs/project/BASELINE_AUDIT.md) · [Original roadmap (PDF, an earlier 14-step plan)](docs/FabricOps_Complete_Project_and_GenAI_Roadmap.pdf)
+[Deploy on Vercel](docs/DEPLOY_VERCEL.md) · [Architecture](docs/ARCHITECTURE.md) · [Demo script](docs/DEMO_SCRIPT.md) · [Release notes](docs/RELEASE_NOTES.md) · [Acceptance review](docs/ACCEPTANCE_REVIEW.md) · [Security review](docs/security/THREAT_REVIEW.md) · [Evaluation report](docs/evaluation/EVAL_REPORT.md) · [Claim-support rubric](docs/evaluation/CLAIM_SUPPORT_RUBRIC.md) · [MVP specification](docs/mvp.md) · [Build guide](docs/guide) · [Phase 00 baseline audit](docs/project/BASELINE_AUDIT.md) · [Original roadmap (PDF, an earlier 14-step plan)](docs/FabricOps_Complete_Project_and_GenAI_Roadmap.pdf)

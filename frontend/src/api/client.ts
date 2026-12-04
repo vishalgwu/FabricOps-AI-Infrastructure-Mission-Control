@@ -128,6 +128,10 @@ export const api = {
     return { run: data, created: status === 202 }
   },
 
+  /** Do a queued run's work now (serverless hosts). Returns when the run has ended. */
+  executeRun: async (runId: string) =>
+    (await request<Run>(`/api/runs/${encodeURIComponent(runId)}/execute`, { method: 'POST' })).data,
+
   listRuns: (limit = 20, offset = 0, signal?: AbortSignal) =>
     get<RunList>(`/api/runs?limit=${limit}&offset=${offset}`, signal),
   getRun: (id: string, signal?: AbortSignal) => get<Run>(`/api/runs/${encodeURIComponent(id)}`, signal),

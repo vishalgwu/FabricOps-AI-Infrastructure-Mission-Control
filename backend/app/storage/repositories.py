@@ -1,6 +1,5 @@
 """Repositories: the only code that writes SQL for incidents, runs and run events."""
 import json
-import sqlite3
 from datetime import datetime, timezone
 
 from app.schemas.common import ApprovalStatus, RunStatus
@@ -14,12 +13,14 @@ from app.schemas.domain import (
 )
 from app.storage.db import Database
 
+Row = Connection = object  # a sqlite3 or Postgres row / connection (see app.storage.db)
+
 
 def _iso(dt: datetime) -> str:
     return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
 
 
-def _incident(row: sqlite3.Row) -> Incident:
+def _incident(row: Row) -> Incident:
     return Incident(
         id=row["id"],
         title=row["title"],
@@ -38,7 +39,7 @@ _RUN_FIELDS = ("id", "incident_id", "status", "started_at", "finished_at", "mode
 ACTIVE_STATUSES = (RunStatus.CREATED.value, RunStatus.RUNNING.value, RunStatus.WAITING_APPROVAL.value)
 
 
-def _run(row: sqlite3.Row) -> Run:
+def _run(row: Row) -> Run:
     return Run(**{k: row[k] for k in _RUN_FIELDS})
 
 
@@ -92,7 +93,7 @@ class RunRepository:
         with self._db.connect() as conn:
             self._insert(conn, run, None)
 
-    def _insert(self, conn: sqlite3.Connection, run: Run, key: str | None) -> None:
+    def _insert(self, conn: Connection, run: Run, key: str | None) -> None:
         conn.execute(
             "INSERT INTO runs (id, incident_id, status, started_at, finished_at, model_id,"
             " prompt_version, error_code, idempotency_key, started_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
@@ -171,20 +172,31 @@ class RunRepository:
             self._event(conn, run_id, "status_changed", expected.value, target.value, error_code, now)
             return True
 
-    def fail_interrupted(self) -> list[str]:
-        """Close runs that were queued or running when the server stopped (they can never finish).
+    def fail_interrupted(self, started_before: datetime | None = None, run_id: str | None = None) -> list[str]:
+        """Close runs that were queued or running but can never finish, and return their IDs.
 
+        With no arguments: every queued or running run (used at startup by a single local server, whose
+        previous process has stopped). With `started_before`: only runs started before then, i.e. older than
+        any run can live; this is safe with many server processes (a hosted deployment), because a run that
+        old has passed its own time limit. `run_id` limits the check to one run.
         Waiting-for-approval runs are left alone: their state is fully stored and a human can still decide.
-        Returns the IDs that were closed. Safe to call when nothing needs closing.
         """
         now = datetime.now(timezone.utc)
         message = json.dumps({"code": "interrupted", "message":
                               "The server stopped while this investigation was running. Start a new one."})
+        sql = "SELECT id FROM runs WHERE status IN (?, ?)"
+        args: list = [RunStatus.CREATED.value, RunStatus.RUNNING.value]
+        if started_before is not None:
+            sql += " AND started_at < ?"
+            args.append(_iso(started_before))
+        if run_id is not None:
+            sql += " AND id = ?"
+            args.append(run_id)
         with self._db.connect() as conn:
+            if not conn.execute(sql, args).fetchall():  # the common case: nothing to do, and no lock taken
+                return []
             conn.execute("BEGIN IMMEDIATE")
-            rows = conn.execute("SELECT id FROM runs WHERE status IN (?, ?)",
-                                (RunStatus.CREATED.value, RunStatus.RUNNING.value)).fetchall()
-            ids = [r["id"] for r in rows]
+            ids = [r["id"] for r in conn.execute(sql, args).fetchall()]
             for run_id in ids:
                 conn.execute("UPDATE runs SET status = ?, finished_at = ?, error_code = ? WHERE id = ?",
                              (RunStatus.FAILED.value, _iso(now), "interrupted", run_id))
@@ -252,8 +264,9 @@ class EvidenceRepository:
     def add_many(self, records: list[EvidenceRecord]) -> None:
         with self._db.connect() as conn:
             conn.executemany(
-                "INSERT OR IGNORE INTO evidence (id, run_id, source_type, host_id, tool_name,"
-                " observed_at, ingested_at, payload, synthetic) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                "INSERT INTO evidence (id, run_id, source_type, host_id, tool_name,"
+                " observed_at, ingested_at, payload, synthetic) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
+                " ON CONFLICT (id) DO NOTHING",
                 [
                     (r.id, r.run_id, r.source_type, r.host_id, r.tool_name, _iso(r.observed_at),
                      _iso(r.ingested_at), json.dumps(r.payload), int(r.synthetic))
@@ -274,7 +287,7 @@ class EvidenceRepository:
         return [_evidence(r) for r in rows]
 
 
-def _evidence(row: sqlite3.Row) -> EvidenceRecord:
+def _evidence(row: Row) -> EvidenceRecord:
     data = {k: row[k] for k in row.keys()}
     data["payload"] = json.loads(data["payload"])
     data["synthetic"] = bool(data["synthetic"])
@@ -290,7 +303,8 @@ class ReportRepository:
     def save(self, report: InvestigationReport) -> None:
         with self._db.connect() as conn:
             conn.execute(
-                "INSERT OR REPLACE INTO investigation_reports (run_id, report, created_at) VALUES (?, ?, ?)",
+                "INSERT INTO investigation_reports (run_id, report, created_at) VALUES (?, ?, ?)"
+                " ON CONFLICT (run_id) DO UPDATE SET report = excluded.report, created_at = excluded.created_at",
                 (report.run_id, report.model_dump_json(), _iso(datetime.now(timezone.utc))),
             )
 
@@ -300,7 +314,7 @@ class ReportRepository:
         return InvestigationReport.model_validate_json(row["report"]) if row else None
 
 
-def _proposal(row: sqlite3.Row) -> Proposal:
+def _proposal(row: Row) -> Proposal:
     data = {k: row[k] for k in ("id", "version", "run_id", "description", "risk_class", "approval_status",
                                 "proposal_hash", "expires_at")}
     data["parameters"] = json.loads(row["parameters"])
@@ -310,7 +324,7 @@ def _proposal(row: sqlite3.Row) -> Proposal:
     return Proposal(**data)
 
 
-def _decision(row: sqlite3.Row) -> ApprovalDecision:
+def _decision(row: Row) -> ApprovalDecision:
     return ApprovalDecision(**{k: row[k] for k in row.keys()})
 
 
@@ -325,7 +339,7 @@ class ProposalRepository:
             self._insert(conn, p, created_at)
 
     @staticmethod
-    def _insert(conn: sqlite3.Connection, p: Proposal, created_at: datetime) -> None:
+    def _insert(conn: Connection, p: Proposal, created_at: datetime) -> None:
         conn.execute(
             "INSERT INTO proposals (id, version, run_id, description, parameters, target_scope, risk_class,"
             " approval_status, proposal_hash, expires_at, created_at, evidence_ids, policy_reasons)"

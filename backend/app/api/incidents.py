@@ -1,6 +1,6 @@
 import re
 
-from fastapi import APIRouter, BackgroundTasks, Depends, Header, Query, Response, status
+from fastapi import APIRouter, BackgroundTasks, Depends, Header, Query, Request, Response, status
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.api.deps import get_incident_service, get_limit_checker, get_proposal_service, get_run_service, get_workflow
@@ -92,6 +92,7 @@ def list_incident_runs(incident_id: str, svc: RunService = Depends(get_run_servi
 @router.post("/incidents/{incident_id}/runs", response_model=Run, status_code=status.HTTP_202_ACCEPTED)
 def start_investigation(
     incident_id: str,
+    request: Request,
     background: BackgroundTasks,
     response: Response,
     idempotency_key: str | None = Header(default=None, alias="Idempotency-Key", min_length=1, max_length=64,
@@ -102,12 +103,14 @@ def start_investigation(
     user: User = Depends(require_operator),
     limits: LimitChecker = Depends(get_limit_checker),
 ):
-    """Start an investigation and return immediately (202). The work runs in the background;
-    poll `GET /api/runs/{id}` and `GET /api/runs/{id}/events`.
+    """Start an investigation and return immediately (202). Poll `GET /api/runs/{id}` and
+    `GET /api/runs/{id}/events`. With the default background execution the work starts by itself; with
+    request execution (serverless hosts), send `POST /api/runs/{id}/execute` next, which does the work.
 
     Repeating the request does not start a second investigation: the same Idempotency-Key, or
     an investigation already in flight for this incident, returns the existing run with 200.
     """
+    svc.close_stale_runs(request.app.state.workflow_limits)
     # Expiry is applied when a proposal is read. Read the ones still waiting, so a run whose approval
     # window has closed is cancelled now and does not block this new start.
     for waiting in svc.list_for_incident(incident_id):
@@ -118,10 +121,10 @@ def start_investigation(
     if not existing and not _is_replay(svc, incident_id, idempotency_key):
         limits.check_start_run(user.username)  # only a genuinely new investigation counts against the limits
     run, created = svc.start(incident_id, idempotency_key, started_by=user.username)
-    if created:
-        background.add_task(workflow.execute, run.id)
-    else:
+    if not created:
         response.status_code = status.HTTP_200_OK
+    elif request.app.state.run_execution == "background":
+        background.add_task(workflow.execute, run.id)
     return run
 
 
