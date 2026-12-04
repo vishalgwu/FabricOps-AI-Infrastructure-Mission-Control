@@ -4,8 +4,9 @@ Automated checks can tell whether an evidence ID *exists*. They cannot tell whet
 *supports* the claim it is attached to. A model can cite a real record that says nothing relevant, and
 the system would accept it. This rubric is how a person checks that, on a small sample.
 
-**Status: no review has been done yet.** It needs real model output, which needs an API key. Until a
-review sheet is filled in, FabricOps makes no claim about whether its model's claims are supported.
+**Status: one review, of one run, done by an AI and not yet confirmed by a person** ([2026-12-04-real-trace-run_bd705daa3e25.md](reviews/2026-12-04-real-trace-run_bd705daa3e25.md)).
+That is far too small to say how often the model's claims are supported; it is the first worked example on real
+output. The synthetic scenarios have not been reviewed.
 
 ## When to do it
 
@@ -74,7 +75,7 @@ Fill in after each review. Leave blank until a review has actually been done.
 
 | Date | Model ID | Prompt version | Runs reviewed | Claims | S | P | U | N | Reviewer | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| | | | | | | | | | | |
+| 2026-12-04 | gpt-4.1-2025-04-14 | investigator-v3 | 1 (real GPU trace, `run_bd705daa3e25`, live site) | 10 | 8 | 2 | 0 | 0 | Claude (AI), at the author's request; not yet confirmed by a person | Facts all matched the records; one cited a true detail not in its evidence. Both hypotheses hedged, but neither named evidence against it, and one missed a clear counter-signal in its own data. [Sheet](reviews/2026-12-04-real-trace-run_bd705daa3e25.md) |
 
 Do not summarise this table as an accuracy rate in the README without also stating the number of claims
 reviewed; with a few dozen claims, one rating changes the percentage a lot.

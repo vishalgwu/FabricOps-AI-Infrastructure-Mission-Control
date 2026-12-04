@@ -57,7 +57,7 @@ Not covered by this check: Linux and macOS, other Python or Node versions, and a
 ## Not verified (read this)
 
 - **The real model, beyond single runs.** On 2026-12-04 the OpenAI adapter answered on the live deployment (see *Checked on the live deployment* below). The Anthropic adapter, refusal fallbacks and answer quality in general are still unexercised, and the optional live smoke test (`python -m evals.live`) has not been run.
-- **Claim support.** No manual review of whether a model's claims are supported by the evidence has been done. The rubric exists; its results log is empty.
+- **Claim support, beyond one run.** One real-data run (`run_bd705daa3e25`) was reviewed claim by claim on 2026-12-04, by an AI at the author's request: 10 claims, 8 supported, 2 partly supported, none unsupported ([the sheet](evaluation/reviews/2026-12-04-real-trace-run_bd705daa3e25.md)). No person has confirmed those ratings, and no synthetic-scenario run has been reviewed.
 - **Latency and token cost** of real runs, beyond the one run noted below.
 - **Other platforms.** Developed and tested on Windows with Python 3.13 and Node 24. The Python lock file was generated there. Linux and macOS were not tried.
 - **Anything about scale:** large inputs, many concurrent users, long uptime.
