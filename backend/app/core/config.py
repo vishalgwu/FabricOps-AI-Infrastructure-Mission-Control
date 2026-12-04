@@ -7,9 +7,34 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 DEFAULT_MODELS = {"anthropic": "claude-opus-5-5", "openai": "gpt-4.1"}
 
+_BACKEND_DIR = Path(__file__).resolve().parents[2]
+# Read in this order, later files winning: the repository root, the backend folder, then the folder the
+# command runs in. So a key in either FabricOps/.env or FabricOps/backend/.env works wherever you start
+# the server from. All of them are git-ignored.
+ENV_FILES = (_BACKEND_DIR.parent / ".env", _BACKEND_DIR / ".env", Path(".env"))
+
+
+class EnvFileError(RuntimeError):
+    """A .env file exists but cannot be read (for example it was saved as UTF-16)."""
+
+
+def check_env_files(files=ENV_FILES) -> None:
+    """Fail with a clear message instead of a UnicodeDecodeError deep inside the settings loader.
+    Windows PowerShell 5.1 writes UTF-16 for `echo ... > .env`, which is the usual cause."""
+    for f in files:
+        try:
+            head = Path(f).read_bytes()[:2]
+        except OSError:
+            continue
+        if head in (b"\xff\xfe", b"\xfe\xff"):
+            raise EnvFileError(f"{Path(f).resolve()} is saved as UTF-16. Save it as UTF-8 (in Notepad: "
+                               "File > Save as > Encoding: UTF-8), or create it with a text editor rather "
+                               "than PowerShell's `echo ... > .env`.")
+
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_prefix="FABRICOPS_", env_file=".env", extra="ignore", populate_by_name=True)
+    model_config = SettingsConfigDict(env_prefix="FABRICOPS_", env_file=ENV_FILES, env_file_encoding="utf-8-sig",
+                                      extra="ignore", populate_by_name=True)
 
     app_name: str = "FabricOps"
     max_request_bytes: int = 65536             # request bodies larger than this get HTTP 413
@@ -62,4 +87,5 @@ class Settings(BaseSettings):
 
 @lru_cache
 def get_settings() -> Settings:
+    check_env_files()
     return Settings()

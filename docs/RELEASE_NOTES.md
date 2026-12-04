@@ -51,6 +51,8 @@ Not covered by this check: Linux and macOS, other Python or Node versions, and a
 
 - **OpenAI provider added** (`FABRICOPS_LLM_PROVIDER=openai`, key from `OPENAI_API_KEY` in `backend/.env`, default model `gpt-4.1`), with a free key-and-model check (`python -m evals.live --check`). Verified only against a fake client: 38 new tests, 441 backend tests in total. **Not run against the live OpenAI API.** The default model name was chosen from the installed SDK's list of model names and has not been confirmed to be available to any particular account.
 
+- **Review on 2026-12-03** found and fixed: (1) the OpenAI commit added fake keys to a test file that the repository's own key scanner then flagged, so `main` briefly had one failing test; (2) the tests read the developer's own `backend/.env`, so adding a real key would have changed test results (now isolated in `tests/conftest.py`, and checked by running the whole suite with a real-looking `.env` present); (3) a `.env` saved as UTF-16 crashed the backend with a decode error (now a clear message); (4) a key in the repository-root `.env` was ignored (both the root and `backend/.env` are now read); (5) after an approval window expired, "Start investigation" kept returning the old run until someone opened it (expired runs are now cancelled before a new start). The backend suite was also run on Python 3.11 (passes). 450 backend tests now.
+
 ## Not verified (read this)
 
 - **The real model.** The OpenAI and Anthropic adapters, their request shapes (structured output, effort, refusal fallbacks) and the quality of real answers were never exercised. The adapter is tested only against a fake client. The optional live smoke test (`python -m evals.live`) exists and was not run.

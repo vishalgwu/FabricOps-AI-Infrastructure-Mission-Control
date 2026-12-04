@@ -189,9 +189,9 @@ def test_the_real_environment_variable_works_too(monkeypatch, tmp_path):
 
 def test_each_provider_uses_its_own_key_unless_one_generic_key_is_set(monkeypatch, tmp_path):
     monkeypatch.chdir(tmp_path)
-    s = Settings(OPENAI_API_KEY="sk-openai-0123456789", ANTHROPIC_API_KEY="sk-ant-anthropic-0123456789")
+    s = Settings(OPENAI_API_KEY="sk-openai-0123456789", ANTHROPIC_API_KEY="sk-ant-fake-anthropic-0123456789")
     assert s.api_key_for("openai") == "sk-openai-0123456789"        # never the other vendor's key
-    assert s.api_key_for("anthropic") == "sk-ant-anthropic-0123456789"
+    assert s.api_key_for("anthropic") == "sk-ant-fake-anthropic-0123456789"
     generic = Settings(llm_api_key=SecretStr("generic-key-0123456789"), OPENAI_API_KEY="sk-openai-0123456789")
     assert generic.api_key_for("openai") == "generic-key-0123456789"
     assert Settings().api_key_for("openai") is None  # nothing set: the SDK may still look in its own environment

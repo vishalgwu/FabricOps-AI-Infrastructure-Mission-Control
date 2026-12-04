@@ -5,7 +5,7 @@ A review of the application against every gate in
 Each line says **Met**, **Met with a caveat**, or **Not met**, and points at the evidence. Nothing is marked Met without
 something that was actually run.
 
-The one caveat that touches many lines: **the real Claude model has never been called.** Wherever a line depends on model
+The one caveat that touches many lines: **no real model (OpenAI or Anthropic) has ever been called.** Wherever a line depends on model
 behaviour, it was verified with a scripted model, a mock, or a fake client. That is said in each place.
 
 ## Gate 0: repository understood

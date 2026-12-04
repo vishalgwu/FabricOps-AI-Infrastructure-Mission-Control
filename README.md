@@ -65,7 +65,7 @@ Python 3.11+ with FastAPI, Pydantic and SQLite; React, TypeScript and Vite; pyte
 
 ## Prerequisites
 
-Python 3.11 or newer, Node 20 or newer, and git. Developed and tested with Python 3.13 and Node 24 on Windows.
+Python 3.11 or newer, Node 20.19+ or 22.12+ (what Vite requires), and git. Developed on Windows with Python 3.13 and Node 24; the backend test suite also passes on Python 3.11.
 An OpenAI or Anthropic API key is **optional**: the demo model needs none.
 
 ## Install and run
@@ -120,13 +120,13 @@ FABRICOPS_LLM_PROVIDER=openai
 OPENAI_API_KEY=sk-...your key...
 ```
 
-(optionally `FABRICOPS_LLM_MODEL=` to pick a model; the default for OpenAI is `gpt-4.1`). The file is git-ignored. Restart the backend from the `backend/` folder (it reads `.env` from the folder it runs in) **without** `FABRICOPS_LLM_PROVIDER=demo` in the shell. Before spending anything, run the free check `python -m evals.live --check`, which asks only whether the key works and the model is available to it. For Anthropic use `FABRICOPS_LLM_PROVIDER=anthropic` and `ANTHROPIC_API_KEY`.
+(optionally `FABRICOPS_LLM_MODEL=` to pick a model; the default for OpenAI is `gpt-4.1`). The file is git-ignored. The backend reads `FabricOps/.env` and `FabricOps/backend/.env` wherever you start it from (the backend one wins if both set something). Save the file as UTF-8 (a text editor does this; PowerShell's `echo ... > .env` writes UTF-16, which the backend refuses with a clear message). Restart the backend **without** `FABRICOPS_LLM_PROVIDER=demo` in the shell. Before spending anything, run the free check `python -m evals.live --check`, which asks only whether the key works and the model is available to it. For Anthropic use `FABRICOPS_LLM_PROVIDER=anthropic` and `ANTHROPIC_API_KEY`.
 
 Both real adapters are covered by unit tests against fake clients but **have never been run against the live APIs** by the project's author. Without either a key or the demo model, the stale-telemetry scenario still works (it abstains before a model is needed) and the other two end in a clear "no API credentials" failure.
 
 ## Environment variables
 
-Copy the backend lines of [.env.example](.env.example) to `backend/.env` (run the backend from `backend/` so it finds it) and the frontend line to `frontend/.env`. Real `.env` files are git-ignored. Everything has a default.
+Copy the backend lines of [.env.example](.env.example) to `backend/.env` (or the repository root `.env`; both are read) and the frontend line to `frontend/.env`. Never put a provider key in `frontend/.env`. Real `.env` files are git-ignored. Everything has a default.
 
 | Variable | Default | Purpose |
 |---|---|---|
@@ -197,7 +197,7 @@ Errors share one shape: `{"error": {"code", "message", "details": [{"field", "me
 
 ```bash
 cd backend
-.venv/bin/python -m pytest -q                  # 441 backend tests (includes the evaluation and security regression tests)
+.venv/bin/python -m pytest -q                  # 450 backend tests (includes the evaluation and security regression tests)
 .venv/bin/python -m evals                      # the 29-case evaluation and its metrics
 .venv/bin/python -m evals --write-report       # regenerate docs/evaluation/EVAL_REPORT.md
 .venv/bin/python -m evals.live                 # OPTIONAL: real model, real (billed) requests, needs a key; --check is a free key-and-model test; not run by the author
@@ -247,7 +247,7 @@ backend/
   app/            api, services, storage, schemas, tools, retrieval, llm, policy, workflow, domain, core
   data/           fixtures (3 scenarios), docs (synthetic runbooks), evals (answer keys + dataset)
   evals/          evaluation runner, scripted behaviours, metrics, report, optional live smoke test
-  tests/          441 tests
+  tests/          450 tests
   requirements-lock.txt   pinned Python versions
 frontend/         React + TypeScript + Vite UI, with tests beside the code
 docs/             ARCHITECTURE, DEMO_SCRIPT, RELEASE_NOTES, ACCEPTANCE_REVIEW, evaluation/, security/, guide/, images/

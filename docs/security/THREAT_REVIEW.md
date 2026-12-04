@@ -30,6 +30,13 @@ unresolved risks at the end.
 | 9 | In the browser, `crypto.randomUUID` is missing on plain http (for example opening the app from another machine), so "Start investigation" failed. | A key generator that falls back to random bytes and always satisfies the backend's key format. | `frontend/src/idempotency.test.ts` (4 tests) |
 | 10 | The dev dependency `pytest` 8.4.2 had a published advisory (fixed in 9.0.3). | The constraint is now `pytest>=9.0.3,<10`; the full suite passes on 9.2. | `pip-audit`: no known vulnerabilities after the change |
 
+### Found later (2026-12-03 review)
+
+| Finding | Fix | Regression tests |
+|---|---|---|
+| The test suite read the developer's own `.env`, so a real key on the machine could change results or reach a test. | `tests/conftest.py` switches `.env` loading off and clears provider variables for every test. | `tests/test_config.py::test_the_suite_ignores_a_developers_own_env_file` |
+| A `.env` saved as UTF-16 crashed startup with an unhelpful decode error. | A clear error naming the file and the fix. | `tests/test_config.py::test_a_utf16_file_gets_a_clear_message_instead_of_a_decode_crash` |
+
 ## Threat checklist (the Phase 11 list)
 
 | Threat | Control | Status | Evidence |

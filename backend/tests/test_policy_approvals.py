@@ -482,3 +482,23 @@ def test_openapi_schema_builds_and_lists_every_documented_route(tmp_path):
             "/api/runs/{run_id}/proposal", "/api/proposals/{proposal_id}",
             "/api/proposals/{proposal_id}/decision"} <= paths
     assert client.get("/docs").status_code == 200
+
+
+def test_an_expired_approval_does_not_block_a_new_investigation(tmp_path):
+    """Found in the 2026-12-03 review: expiry was only applied when someone read the proposal, so after the
+    window closed, 'Start investigation' kept returning the old run instead of starting a new one."""
+    client, _, clock = make(tmp_path, answer_with(CONTROLLED_TEXT))
+    inc, run = run_incident(client)
+    assert run["status"] == "WAITING_APPROVAL"
+    clock.now += timedelta(hours=25)
+    r = client.post(f"/api/incidents/{inc['id']}/runs")  # nobody has opened the old run since it expired
+    assert r.status_code == 202 and r.json()["id"] != run["id"]
+    assert client.get(f"/api/runs/{run['id']}").json()["status"] == "CANCELLED"
+
+
+def test_a_run_still_inside_its_approval_window_keeps_blocking_new_starts(tmp_path):
+    client, _, clock = make(tmp_path, answer_with(CONTROLLED_TEXT))
+    inc, run = run_incident(client)
+    clock.now += timedelta(hours=23)
+    r = client.post(f"/api/incidents/{inc['id']}/runs")
+    assert r.status_code == 200 and r.json()["id"] == run["id"]

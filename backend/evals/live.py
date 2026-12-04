@@ -19,7 +19,7 @@ from typing import Any
 
 from fastapi.testclient import TestClient
 
-from app.core.config import get_settings
+from app.core.config import EnvFileError, get_settings
 from app.domain.fixture_loader import load_all_fixtures
 from app.main import create_app
 
@@ -124,7 +124,11 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m evals.live")
     parser.add_argument("--check", action="store_true", help="only verify the key and model (a free request), then stop")
     args = parser.parse_args(argv)
-    settings = get_settings()
+    try:
+        settings = get_settings()
+    except EnvFileError as exc:
+        print(f"Cannot read the settings: {exc}")
+        return 2
     if not have_credentials():
         print(f"No API credentials are configured for provider '{settings.llm_provider}', so the live smoke test was skipped.\n"
               "Put the key in backend/.env (for OpenAI: FABRICOPS_LLM_PROVIDER=openai and OPENAI_API_KEY=...; "
