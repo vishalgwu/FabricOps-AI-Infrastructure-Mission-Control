@@ -197,7 +197,7 @@ Errors share one shape: `{"error": {"code", "message", "details": [{"field", "me
 
 ```bash
 cd backend
-.venv/bin/python -m pytest -q                  # 450 backend tests (includes the evaluation and security regression tests)
+.venv/bin/python -m pytest -q                  # 453 backend tests (includes the evaluation and security regression tests)
 .venv/bin/python -m evals                      # the 29-case evaluation and its metrics
 .venv/bin/python -m evals --write-report       # regenerate docs/evaluation/EVAL_REPORT.md
 .venv/bin/python -m evals.live                 # OPTIONAL: real model, real (billed) requests, needs a key; --check is a free key-and-model test; not run by the author
@@ -247,7 +247,7 @@ backend/
   app/            api, services, storage, schemas, tools, retrieval, llm, policy, workflow, domain, core
   data/           fixtures (3 scenarios), docs (synthetic runbooks), evals (answer keys + dataset)
   evals/          evaluation runner, scripted behaviours, metrics, report, optional live smoke test
-  tests/          450 tests
+  tests/          453 tests
   requirements-lock.txt   pinned Python versions
 frontend/         React + TypeScript + Vite UI, with tests beside the code
 docs/             ARCHITECTURE, DEMO_SCRIPT, RELEASE_NOTES, ACCEPTANCE_REVIEW, evaluation/, security/, guide/, images/

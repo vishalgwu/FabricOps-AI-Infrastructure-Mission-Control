@@ -78,11 +78,16 @@ class Settings(BaseSettings):
     def api_key_for(self, provider: str) -> str | None:
         """The key for this provider from settings (None means: let the SDK look in its own environment)."""
         own = {"openai": self.openai_api_key, "anthropic": self.anthropic_api_key}.get(provider)
-        chosen = self.llm_api_key or own
-        return chosen.get_secret_value() if chosen else None
+        for candidate in (self.llm_api_key, own):
+            # A blank line such as `OPENAI_API_KEY=` (or stray spaces around a pasted key) counts as "not set".
+            value = candidate.get_secret_value().strip() if candidate else ""
+            if value:
+                return value
+        return None
 
     def all_secret_values(self) -> list[str]:
-        return [k.get_secret_value() for k in (self.llm_api_key, self.openai_api_key, self.anthropic_api_key) if k]
+        return [k.get_secret_value().strip() for k in (self.llm_api_key, self.openai_api_key, self.anthropic_api_key)
+                if k and k.get_secret_value().strip()]
 
 
 @lru_cache

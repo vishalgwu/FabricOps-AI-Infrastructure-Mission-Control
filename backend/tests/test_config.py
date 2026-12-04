@@ -56,3 +56,22 @@ def test_the_suite_ignores_a_developers_own_env_file():
     """conftest.py switches .env loading off, so a real key on this machine never reaches a test."""
     assert Settings.model_config["env_file"] is None
     assert Settings().llm_provider == "anthropic" and Settings().api_key_for("openai") is None
+
+
+def test_a_blank_key_line_counts_as_not_set(tmp_path):
+    env = tmp_path / ".env"
+    env.write_text("FABRICOPS_LLM_PROVIDER=openai\nOPENAI_API_KEY=\n", encoding="utf-8")
+    s = Settings(_env_file=env)
+    assert s.api_key_for("openai") is None and s.all_secret_values() == []
+
+
+def test_spaces_around_a_pasted_key_are_ignored(tmp_path):
+    env = tmp_path / ".env"
+    env.write_text("OPENAI_API_KEY=   sk-fake-padded-0123456789   \n", encoding="utf-8")
+    assert Settings(_env_file=env).api_key_for("openai") == "sk-fake-padded-0123456789"
+
+
+def test_a_blank_generic_key_does_not_hide_the_providers_own_key(tmp_path):
+    env = tmp_path / ".env"
+    env.write_text("FABRICOPS_LLM_API_KEY=\nOPENAI_API_KEY=sk-fake-own-0123456789\n", encoding="utf-8")
+    assert Settings(_env_file=env).api_key_for("openai") == "sk-fake-own-0123456789"
