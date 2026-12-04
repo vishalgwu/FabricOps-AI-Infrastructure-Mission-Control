@@ -1,4 +1,5 @@
 import json
+import re
 import sqlite3
 import threading
 from datetime import datetime, timedelta, timezone
@@ -7,10 +8,9 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from app.auth.bootstrap import signed_in_client
-from app.auth.service import AuthConfig, AuthService, Role
+from app.access import visitor_client
 from app.api.deps import build_proposal_service
-from app.core.errors import ConflictError, ForbiddenError, UnauthenticatedError
+from app.core.errors import ConflictError, ForbiddenError
 from app.llm.mock import MockProvider
 from app.main import create_app
 from app.policy.policy import PolicyViolation, check_scope, classify, compute_proposal_hash
@@ -54,10 +54,8 @@ def answer_with(description, risk="controlled_test", scope=None, next_test=True)
 
 def make(tmp_path, answer, clock=None):
     clock = clock or FakeClock()
-    # These tests move a fake clock forward by days, so sign-ins must outlast that.
-    app = create_app(str(tmp_path / "p.db"), provider=MockProvider(answer), clock=clock,
-                     auth_config=AuthConfig(session_ttl=timedelta(days=3650)))
-    return signed_in_client(app), app, clock
+    app = create_app(str(tmp_path / "p.db"), provider=MockProvider(answer), clock=clock)
+    return visitor_client(app), app, clock
 
 
 def run_incident(client, scenario="inference_slowdown", hosts=("gpu-h07",)):
@@ -215,14 +213,10 @@ def test_no_proposal_when_the_model_suggests_none_or_abstains(tmp_path):
 
 # ---------------- authorisation ----------------
 
-def test_decisions_need_a_signed_in_reviewer(waiting):
+def test_decisions_need_a_visitor_name(waiting):
     client, app, _, _, view = waiting
-    anonymous = TestClient(app)
-    r = decide(anonymous, view)
-    assert r.status_code == 401 and r.json()["error"]["code"] == "unauthenticated"
-    for role in ("viewer", "operator"):
-        other = signed_in_client(app, role=role, username=f"mallory-{role}")
-        r = decide(other, view)
+    for nameless in (TestClient(app), visitor_client(app, name="mallory")):  # no name, or not owner/reviewer
+        r = decide(nameless, view)
         assert r.status_code == 403 and r.json()["error"]["code"] == "forbidden"
     assert proposal_of(client, view["proposal"]["run_id"])["proposal"]["approval_status"] == "pending"
 
@@ -233,26 +227,12 @@ def test_the_actor_cannot_be_claimed_in_the_request_body(waiting):
     assert proposal_of(client, view["proposal"]["run_id"])["decision"] is None
 
 
-def test_the_decision_is_recorded_against_the_signed_in_account(waiting):
+@pytest.mark.parametrize("name", ["owner", "reviewer"])
+def test_the_decision_is_recorded_under_the_chosen_name_and_a_hashed_address(waiting, name):
     _, app, _, _, view = waiting
-    alice = signed_in_client(app, role="reviewer", username="alice")
-    d = decide(alice, view).json()["decision"]
-    assert d["actor"] == "alice"
-
-
-def test_a_role_change_takes_effect_on_the_next_request(waiting):
-    _, app, _, _, view = waiting
-    bob = signed_in_client(app, role="operator", username="bob")
-    assert decide(bob, view).status_code == 403
-    AuthService(app.state.db).set_role("bob", Role.REVIEWER)
-    assert decide(bob, view).status_code == 201
-
-
-def test_a_disabled_reviewer_is_signed_out_at_once(waiting):
-    _, app, _, _, view = waiting
-    carol = signed_in_client(app, role="reviewer", username="carol")
-    AuthService(app.state.db).set_disabled("carol", True)
-    assert decide(carol, view).status_code == 401
+    d = decide(visitor_client(app, name=name), view).json()["decision"]
+    assert re.fullmatch(rf"{name} \(visitor-[0-9a-f]{{10}}\)", d["actor"])
+    assert "testclient" not in d["actor"]  # the raw address is never stored
 
 
 # ---------------- approve / reject ----------------
@@ -265,7 +245,8 @@ def test_approval_is_recorded_bound_to_the_hash_and_executes_nothing(waiting):
     body = r.json()
     d, p = body["decision"], body["proposal"]
     assert p["approval_status"] == "approved" and body["execution_enabled"] is False
-    assert (d["actor"], d["decision"], d["reason"]) == ("demo-reviewer", "approved", "Safe to try on one host.")
+    assert (d["decision"], d["reason"]) == ("approved", "Safe to try on one host.")
+    assert d["actor"].startswith("reviewer (visitor-")
     assert d["proposal_hash"] == view["proposal"]["proposal_hash"] and d["proposal_id"] == p["id"]
     assert datetime.fromisoformat(d["created_at"].replace("Z", "+00:00")) == clock.now
     assert client.get(f"/api/runs/{run['id']}").json()["status"] == "COMPLETE"
@@ -422,12 +403,11 @@ def test_authorisation_checks_in_the_service():
     class Dummy:
         pass
 
-    svc = build_proposal_service.__globals__["ProposalService"](Dummy(), Dummy(), Dummy(), lambda name: name == "a")
-    assert svc.authorize("a") == "a"
-    with pytest.raises(UnauthenticatedError):
-        svc.authorize(None)
-    with pytest.raises(ForbiddenError):
-        svc.authorize("b")
+    svc = build_proposal_service.__globals__["ProposalService"](Dummy(), Dummy(), Dummy())
+    assert svc.authorize("owner (visitor-0123456789)") == "owner (visitor-0123456789)"
+    for nameless in (None, ""):
+        with pytest.raises(ForbiddenError):
+            svc.authorize(nameless)
 
 
 # ---------------- persistence ----------------
@@ -437,8 +417,7 @@ def test_proposals_and_decisions_survive_a_restart(tmp_path):
     _, run = run_incident(client)
     view = proposal_of(client, run["id"])
     decided = decide(client, view, "rejected", reason="not now").json()
-    reopened = signed_in_client(create_app(str(tmp_path / "p.db"), clock=clock,
-                                           auth_config=AuthConfig(session_ttl=timedelta(days=3650))))  # new app, same file, no provider
+    reopened = visitor_client(create_app(str(tmp_path / "p.db"), clock=clock))  # new app, same file, no provider
     again = reopened.get(f"/api/proposals/{view['proposal']['id']}").json()
     assert again["proposal"] == decided["proposal"] and again["decision"] == decided["decision"]
     assert reopened.get(f"/api/runs/{run['id']}/proposal").json() == again

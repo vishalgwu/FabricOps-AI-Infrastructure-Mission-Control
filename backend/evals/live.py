@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Any
 
 
-from app.auth.bootstrap import signed_in_client
+from app.access import visitor_client
 from app.core.config import EnvFileError, get_settings
 from app.domain.fixture_loader import load_all_fixtures
 from app.main import create_app
@@ -71,7 +71,7 @@ def run_live(provider: Any = None, out_dir: Path = OUT) -> list[dict]:
     """Run each scenario once. `provider` is for testing the plumbing; leave it None for the real model."""
     results = []
     with tempfile.TemporaryDirectory() as tmp:
-        client = signed_in_client(create_app(str(Path(tmp) / "live.db"), provider=provider))
+        client = visitor_client(create_app(str(Path(tmp) / "live.db"), provider=provider))
         for fx in sorted(load_all_fixtures().values(), key=lambda f: f.scenario_id):
             inc = client.post("/api/incidents", json={
                 "title": fx.incident.title, "description": fx.incident.description,

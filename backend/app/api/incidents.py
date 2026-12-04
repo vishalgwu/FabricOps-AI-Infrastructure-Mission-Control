@@ -11,9 +11,8 @@ from app.api.deps import (
     get_run_service,
     get_workflow,
 )
-from app.auth.deps import current_user, require_operator
-from app.auth.limits import LimitChecker
-from app.auth.service import User
+from app.access import Visitor, named_visitor
+from app.limits import LimitChecker
 from app.schemas.common import ScenarioType, Severity
 from app.schemas.domain import Incident, Run
 from app.schemas.common import RunStatus
@@ -21,7 +20,7 @@ from app.services.proposals import ProposalService
 from app.services.services import IncidentService, RunService
 from app.workflow.engine import InvestigationWorkflow
 
-router = APIRouter(prefix="/api", dependencies=[Depends(current_user)])
+router = APIRouter(prefix="/api")
 
 _HOST_ID = r"^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
 # C0 control characters except tab, line feed and carriage return, and DEL.
@@ -71,12 +70,12 @@ class IncidentList(BaseModel):
 
 @router.post("/incidents", response_model=Incident, status_code=status.HTTP_201_CREATED)
 def create_incident(body: IncidentCreate, svc: IncidentService = Depends(get_incident_service),
-                    user: User = Depends(require_operator), limits: LimitChecker = Depends(get_limit_checker),
+                    visitor: Visitor = Depends(named_visitor), limits: LimitChecker = Depends(get_limit_checker),
                     fixtures: dict = Depends(get_fixtures)):
-    limits.check_create_incident(user.username)
+    limits.check_create_incident(visitor.key)
     fixture = fixtures.get(body.scenario_type)
     synthetic = True if fixture is None else fixture.synthetic  # the label follows the scenario's data
-    return svc.create(**body.model_dump(), created_by=user.username, synthetic=synthetic)
+    return svc.create(**body.model_dump(), created_by=visitor.key, synthetic=synthetic)
 
 
 @router.get("/incidents", response_model=IncidentList)
@@ -110,7 +109,7 @@ def start_investigation(
     svc: RunService = Depends(get_run_service),
     workflow: InvestigationWorkflow = Depends(get_workflow),
     proposals: ProposalService = Depends(get_proposal_service),
-    user: User = Depends(require_operator),
+    visitor: Visitor = Depends(named_visitor),
     limits: LimitChecker = Depends(get_limit_checker),
 ):
     """Start an investigation and return immediately (202). Poll `GET /api/runs/{id}` and
@@ -129,8 +128,8 @@ def start_investigation(
     existing = [r for r in svc.list_for_incident(incident_id)
                 if r.status in (RunStatus.CREATED, RunStatus.RUNNING, RunStatus.WAITING_APPROVAL)]
     if not existing and not _is_replay(svc, incident_id, idempotency_key):
-        limits.check_start_run(user.username)  # only a genuinely new investigation counts against the limits
-    run, created = svc.start(incident_id, idempotency_key, started_by=user.username)
+        limits.check_start_run(visitor.key)  # only a genuinely new investigation counts against the limits
+    run, created = svc.start(incident_id, idempotency_key, started_by=visitor.key)
     if not created:
         response.status_code = status.HTTP_200_OK
     elif request.app.state.run_execution == "background":

@@ -13,11 +13,12 @@ or missing, it says so and stops instead of guessing.
 > labelled *real data* everywhere ([docs/REAL_DATA.md](docs/REAL_DATA.md)). No customer data is used, and there is
 > no connector to live systems.
 >
-> **Sign-in required.** Every account is created by the person who runs the server, and usage is limited per person
-> and per day. See [Security limitations](#security-limitations) before putting your own copy online.
+> **No sign-in.** The home page offers two ways in, *Reviewer* and *Owner*; both can do everything, and the name only
+> records who did what. Usage is limited per visitor and per day. See [Security limitations](#security-limitations)
+> before putting your own copy online.
 
-**Live demo:** <https://fabric-ops-ai-infrastructure-missio.vercel.app/> (Vercel; sign-in needed, accounts are not
-public). How it is deployed: [docs/DEPLOY_VERCEL.md](docs/DEPLOY_VERCEL.md).
+**Live demo:** <https://fabric-ops-ai-infrastructure-missio.vercel.app/> (Vercel; open to anyone: choose *Enter as
+Reviewer* on the home page). How it is deployed: [docs/DEPLOY_VERCEL.md](docs/DEPLOY_VERCEL.md).
 
 ![A run waiting for approval: stages, proposed next step, facts, hypotheses and limitations](docs/images/02-run-waiting-approval.png)
 
@@ -44,7 +45,7 @@ inside a controlled process so that what it says is checkable and what it can do
 - Execute anything. There is no execution code; approving a proposal records a decision and nothing else.
 - Connect to real infrastructure, train a model, or use multiple agents.
 - Claim to find a real root cause. Hypotheses are suggestions for a human to review.
-- Allow self sign-up or two-factor sign-in, or claim production accuracy.
+- Have user accounts: the visitor name is attribution, not identity. Nor does it claim production accuracy.
 
 ## How it works
 
@@ -95,16 +96,7 @@ cd frontend
 npm ci
 ```
 
-**3. Create an account.** Everyone signs in; there is no public sign-up. Create yourself a reviewer (the role that can do everything) from `backend/`; it asks for a password of at least 12 characters:
-
-```bash
-cd backend
-.venv/bin/python -m app.admin create-user yourname --role reviewer
-```
-
-Roles: **viewer** reads everything; **operator** can also create incidents and start investigations (which can cost money); **reviewer** can also approve or reject proposals. Other commands: `list-users`, `set-role NAME ROLE`, `set-password NAME`, `disable-user NAME` (signs them out everywhere), `enable-user NAME`.
-
-**4. Start the backend** with the scripted demo model, so no API key is needed:
+**3. Start the backend** with the scripted demo model, so no API key is needed:
 
 ```bash
 cd backend
@@ -119,14 +111,14 @@ $env:FABRICOPS_LLM_PROVIDER = "demo"
 .venv\Scripts\python -m uvicorn app.main:app --port 8000
 ```
 
-**5. Start the frontend** (a second terminal):
+**4. Start the frontend** (a second terminal):
 
 ```bash
 cd frontend
 npm run dev
 ```
 
-Open <http://localhost:5173> and sign in. Interactive API docs are at <http://localhost:8000/docs>. A data file is created at `backend/data/fabricops.db` on first use; delete it to start fresh.
+Open <http://localhost:5173> and choose *Enter as Reviewer* or *Enter as Owner*. Interactive API docs are at <http://localhost:8000/docs>. A data file is created at `backend/data/fabricops.db` on first use; delete it to start fresh.
 
 **With a real model instead (OpenAI):** create `backend/.env` containing
 
@@ -142,9 +134,9 @@ Both real adapters are covered by unit tests against fake clients but **have nev
 ## Deploy online (Vercel)
 
 The whole app (frontend, backend and a hosted Postgres database) can run in one Vercel project. Step-by-step
-instructions, including creating the first account and what it costs: [docs/DEPLOY_VERCEL.md](docs/DEPLOY_VERCEL.md).
+instructions, including what it costs: [docs/DEPLOY_VERCEL.md](docs/DEPLOY_VERCEL.md).
 The deployment configuration is `vercel.json`, `requirements.txt` and `api/index.py` at the repository root. The
-live demo runs this way, with Neon Postgres and OpenAI `gpt-4.1` (checked on 2026-12-04: sign-in, a free abstaining
+live demo runs this way, with Neon Postgres and OpenAI `gpt-4.1` (checked on 2026-12-04: a free abstaining
 run, and one paid model run that ended waiting for approval).
 
 ## Environment variables
@@ -162,15 +154,14 @@ Copy the backend lines of [.env.example](.env.example) to `backend/.env` (or the
 | `FABRICOPS_DATABASE_PATH` | `backend/data/fabricops.db` | SQLite file |
 | `FABRICOPS_DATABASE_URL` (or `DATABASE_URL`, `POSTGRES_URL`) | unset | A Postgres URL; when set it is used instead of SQLite. Needs `pip install -e ".[postgres]"` |
 | `FABRICOPS_RUN_EXECUTION` | `background` | `request` runs each investigation in its own `POST /api/runs/{id}/execute` request (serverless hosts) |
-| `FABRICOPS_CLIENT_IP_HEADER` | unset | Header a trusted proxy puts the real client address in (`x-real-ip` on Vercel), for the sign-in lockout |
+| `FABRICOPS_CLIENT_IP_HEADER` | unset | Header a trusted proxy puts the real client address in (`x-real-ip` on Vercel), so the per-visitor limits see each visitor's own address |
 | `FABRICOPS_CORS_ORIGINS` | local Vite origins | Browser origins allowed to call the API |
 | `FABRICOPS_MAX_REQUEST_BYTES` | 65536 | Largest request body (larger gets HTTP 413) |
-| `FABRICOPS_SESSION_HOURS` | 12 | How long a sign-in lasts |
-| `FABRICOPS_LOGIN_MAX_FAILURES`, `_LOGIN_LOCKOUT_MINUTES` | 5, 15 | Failed sign-ins (per username and per client address) before a lockout, and its length |
-| `FABRICOPS_RUNS_PER_USER_PER_HOUR`, `_RUNS_PER_USER_PER_DAY` | 10, 30 | Investigations one person can start |
-| `FABRICOPS_INCIDENTS_PER_USER_PER_DAY` | 50 | Incidents one person can create |
-| `FABRICOPS_MODEL_RUNS_PER_DAY` | 100 | Investigations that reach the model, for everyone together |
-| `FABRICOPS_TOKENS_PER_DAY` | 1000000 | Model tokens (input + output), for everyone together. Any limit set to 0 is off |
+| `FABRICOPS_RUNS_PER_USER_PER_HOUR`, `_RUNS_PER_USER_PER_DAY` | 5, 15 | Investigations one visitor (one network address) can start |
+| `FABRICOPS_INCIDENTS_PER_USER_PER_DAY` | 20 | Incidents one visitor can create |
+| `FABRICOPS_MODEL_RUNS_PER_DAY` | 20 | Investigations that reach the model, for everyone together |
+| `FABRICOPS_VISITOR_SALT` | derived from the database location | Secret key for hashing visitors' addresses (only the hash is stored) |
+| `FABRICOPS_TOKENS_PER_DAY` | 200000 | Model tokens (input + output), for everyone together. Any limit set to 0 is off |
 | `FABRICOPS_EXPOSE_API_DOCS` | `true` | Set `false` to hide `/docs` and `/openapi.json` |
 | `FABRICOPS_APPROVAL_TTL_MINUTES` | 1440 | How long a pending proposal can be decided |
 | `VITE_API_BASE_URL` (frontend) | `http://localhost:8000` | Where the UI finds the backend |
@@ -187,13 +178,11 @@ Workflow limits (tool calls, hosts, time range, evidence records, document chunk
 
 A guided five-minute walkthrough is in [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md). The four built-in scenarios are *inference slowdown* (one host, healthy peers; ends waiting for approval), *isolated link instability* (one host, healthy peers; read-only proposal), *stale or missing telemetry* (abstains) and *real GPU trace* (real data from a public trace: high CPU load with mostly idle GPUs on one machine, compared with three peers; the scripted demo model abstains on it because it only knows the synthetic scenarios).
 
-From the command line (no model needed for this scenario; use `python3` if `python` is not found). Sign in first and send the token with every request:
+From the command line (no model needed for this scenario; use `python3` if `python` is not found). Send a visitor name (`owner` or `reviewer`) with every change:
 
 ```bash
 API=http://localhost:8000
-TOKEN=$(curl -s -X POST $API/api/auth/login -H "Content-Type: application/json" \
-  -d '{"username": "yourname", "password": "your password"}' | python -c "import sys,json;print(json.load(sys.stdin)['token'])")
-AUTH="Authorization: Bearer $TOKEN"
+AUTH="X-FabricOps-Visitor: reviewer"
 INC=$(curl -s -X POST $API/api/incidents -H "$AUTH" -H "Content-Type: application/json" -d '{
   "title": "Slow responses on gpu-h21",
   "description": "Users report slow responses on gpu-h21. The dashboard shows no recent data.",
@@ -211,36 +200,35 @@ curl -s -H "$AUTH" $API/api/runs/$RUN/events     # every stage, in order
 
 ## API overview
 
-Errors share one shape: `{"error": {"code", "message", "details": [{"field", "message"}]}}`. There are no update or delete routes. Everything except `/health` and sign-in needs `Authorization: Bearer <token>` (401 without it, 403 when the role is too low). Hitting a usage limit gives 429 with code `rate_limited` or `budget_exhausted` and a `Retry-After` header; a repeated start with the same `Idempotency-Key` does not count.
+Errors share one shape: `{"error": {"code", "message", "details": [{"field", "message"}]}}`. There are no update or delete routes. There is no sign-in: reading is open, and every change (creating, starting, executing, deciding) needs the header `X-FabricOps-Visitor: owner` or `reviewer` (403 `forbidden` without one), which only says whom the change is attributed to. Hitting a usage limit gives 429 with code `rate_limited` or `budget_exhausted` and a `Retry-After` header; a repeated start with the same `Idempotency-Key` does not count.
 
 | Method and path | Purpose |
 |---|---|
-| `GET /health` | Service status (no sign-in needed) |
-| `POST /api/auth/login`, `GET /api/auth/me`, `POST /api/auth/logout` | Exchange username and password for a token (repeated failures lock out with 429); who am I; end this session |
+| `GET /health` | Service status |
 | `GET /api/scenarios` | The built-in scenarios, each labelled synthetic or real, with the data source and license for real data |
-| `POST /api/incidents`, `GET /api/incidents`, `GET /api/incidents/{id}` | Create (operator; server sets `id`, `created_at` and `created_by`), list, read |
+| `POST /api/incidents`, `GET /api/incidents`, `GET /api/incidents/{id}` | Create (needs a visitor name; server sets `id`, `created_at` and `created_by`), list, read |
 | `GET /api/incidents/{id}/runs` | Runs for an incident |
-| `POST /api/runs/{id}/execute` | Do a queued run's work in this request and return the finished run (operator; used with `FABRICOPS_RUN_EXECUTION=request`; safe to repeat) |
-| `POST /api/incidents/{id}/runs` | Start an investigation (operator; 202). Optional `Idempotency-Key`. A repeat, or one already in flight, returns the existing run (200) |
+| `POST /api/runs/{id}/execute` | Do a queued run's work in this request and return the finished run (needs a visitor name; used with `FABRICOPS_RUN_EXECUTION=request`; safe to repeat) |
+| `POST /api/incidents/{id}/runs` | Start an investigation (needs a visitor name; 202). Optional `Idempotency-Key`. A repeat, or one already in flight, returns the existing run (200) |
 | `GET /api/runs`, `GET /api/runs/{id}` | Run history; one run |
 | `GET /api/runs/{id}/events?after_seq=` | Ordered events; resume after a refresh |
 | `GET /api/runs/{id}/report` | The validated report (404 until one exists) |
 | `GET /api/runs/{id}/evidence[/{evidence_id}]` | Evidence collected for the run; another run's IDs do not resolve |
 | `GET /api/documents/chunks/{chunk_id}` | Resolve a citation to its passage, source and version |
 | `GET /api/runs/{id}/proposal`, `GET /api/proposals/{id}` | The suggested next step: risk class, hash, status, decision. `execution_enabled` is always `false` |
-| `POST /api/proposals/{id}/decision` | Approve or reject (reviewer; needs the proposal hash the reviewer saw; recorded under the signed-in account) |
+| `POST /api/proposals/{id}/decision` | Approve or reject (needs a visitor name and the proposal hash that was shown; recorded as the name plus a hash of the visitor's address) |
 
 ## Tests and evaluation
 
 ```bash
 cd backend
-.venv/bin/python -m pytest -q                  # 531 backend tests (includes the evaluation and security regression tests)
+.venv/bin/python -m pytest -q                  # 504 backend tests (includes the evaluation and security regression tests)
 .venv/bin/python -m evals                      # the 29-case evaluation and its metrics
 .venv/bin/python -m evals --write-report       # regenerate docs/evaluation/EVAL_REPORT.md
 .venv/bin/python -m evals.live                 # OPTIONAL: real model, real (billed) requests, needs a key; --check is a free key-and-model test; not run by the author
 
 cd ../frontend
-npm test                                       # 86 frontend tests
+npm test                                       # 83 frontend tests
 npm run build                                  # type-check and production build
 npm run lint
 ```
@@ -259,15 +247,15 @@ Phases 00 to 12 of the [build guide](docs/guide/phases) are complete. Each phase
 - **The risk policy is keyword-based.** It errs toward requiring approval but can misjudge unusual wording. The real backstop is that nothing is ever executed.
 - **Retrieval is a lexical baseline** tested on a handful of curated queries; very short queries can match weakly.
 - **Data is mostly synthetic and clean.** The one real slice is small, historical and made of per-job averages with no logs ([docs/REAL_DATA.md](docs/REAL_DATA.md)); noisy, very large or live telemetry is untested. Incidents take their data from the fixture matching their scenario type, and host IDs are checked against the scenario's inventory when a run starts.
-- **UI scope:** it polls rather than streams and uses hash routing. The sign-in token lives in the tab's sessionStorage, so closing the tab signs you out. The page layout was checked by measuring it at desktop and phone widths and by screenshots in one browser engine.
+- **UI scope:** it polls rather than streams and uses hash routing. The chosen visitor name is kept in localStorage; no token or secret is stored in the browser. The page layout was checked by measuring it at desktop and phone widths and by screenshots in one browser engine.
 - **The Python lock file** was generated on one platform (Windows, Python 3.13); other platforms may resolve platform-specific extras differently. The frontend lock file is `package-lock.json`.
 
 ## Security limitations
 
-The full review, with the 10 issues it fixed and the checklist of threats and the tests that guard them, is [docs/security/THREAT_REVIEW.md](docs/security/THREAT_REVIEW.md). In short, **sign-in and usage limits are in place, and the live demo runs behind them, but they are basic** (no two-factor sign-in, approximate limits):
+The full review, with the 10 issues it fixed and the checklist of threats and the tests that guard them, is [docs/security/THREAT_REVIEW.md](docs/security/THREAT_REVIEW.md). In short, **there is no sign-in, on purpose: the live demo is open so anyone can try it. Usage limits protect the model bill, and they are approximate**:
 
-- **Accounts and roles.** Every API route except `/health` and sign-in needs a bearer token. Passwords are scrypt hashes; tokens are random and stored only as SHA-256 hashes; sessions expire; failed sign-ins lock the username and the client address for a while. There is no self sign-up, no password reset by email, and no two-factor sign-in. Behind a proxy, set `FABRICOPS_CLIENT_IP_HEADER` so the per-address lockout sees each client's own address.
-- **Usage limits** cap investigations per person (per hour and per day), incidents per person per day, and model calls and tokens per day for everyone. They are checked before a run starts, from the database; two starts at the same moment can both take the last free slot, so a limit can be passed by one.
+- **Open access.** Anyone can read everything and make changes; choosing *Owner* or *Reviewer* is attribution, not identity, so anyone can pick either name. The data is synthetic or a public, anonymised trace, and approving a proposal executes nothing, so the risk is cost and clutter, not exposure. Do not put private data in an open copy. Behind a proxy, set `FABRICOPS_CLIENT_IP_HEADER` so the per-visitor limits see each visitor's own address.
+- **Usage limits** cap investigations per visitor (per hour and per day), incidents per visitor per day, and model calls and tokens per day for everyone. They are checked before a run starts, from the database; two starts at the same moment can both take the last free slot, so a limit can be passed by one. A visitor is a network address (stored only as a keyed hash), so people behind one shared address share a limit, and someone with many addresses gets more; the daily site-wide caps are the real bound on cost.
 - **No TLS, CSP or HSTS** from the app itself; the API sends `nosniff`, `no-store`, `X-Frame-Options` and `Referrer-Policy` headers. On Vercel, the platform provides HTTPS and `vercel.json` adds a strict CSP and HSTS. Elsewhere, use a reverse proxy.
 - **Prompt injection cannot expand what the system does** (tools, hosts, actions are fixed and checked in code), **but it can still sway what the model writes.** Labelling, evidence links and human review are the defence there.
 - **Process model.** With the default background execution, startup closes interrupted runs, which is right for one local server and wrong for several workers. With `FABRICOPS_RUN_EXECUTION=request` and Postgres (the Vercel setup), several processes are fine: a run is closed as interrupted only once it is older than any run can live.
@@ -284,7 +272,7 @@ backend/
   app/            api, services, storage, schemas, tools, retrieval, llm, policy, workflow, domain, core
   data/           fixtures (3 synthetic scenarios + 1 real trace slice), docs (synthetic runbooks + notes on the trace), evals
   evals/          evaluation runner, scripted behaviours, metrics, report, optional live smoke test
-  tests/          531 tests
+  tests/          504 tests
   app/importers/  converts a slice of Alibaba's public GPU trace into a fixture (docs/REAL_DATA.md)
   requirements-lock.txt   pinned Python versions
 frontend/         React + TypeScript + Vite UI, with tests beside the code

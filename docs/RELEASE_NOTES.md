@@ -62,7 +62,7 @@ Not covered by this check: Linux and macOS, other Python or Node versions, and a
 - **Other platforms.** Developed and tested on Windows with Python 3.13 and Node 24. The Python lock file was generated there. Linux and macOS were not tried.
 - **Anything about scale:** large inputs, many concurrent users, long uptime.
 
-## Added after v0.1.0: sign-in and usage limits
+## Added after v0.1.0: sign-in and usage limits (sign-in later removed, see below)
 
 - Accounts with three roles (viewer, operator, reviewer), created on the server with `python -m app.admin`; no self sign-up.
 - Every API route except `/health` and sign-in needs a bearer token. Passwords are scrypt hashes; tokens are stored only as hashes and expire; repeated failed sign-ins lock the username and the client address.
@@ -95,9 +95,30 @@ Not covered by this check: Linux and macOS, other Python or Node versions, and a
 - **Response to that run** (prompt `investigator-v3`): the prompt now says to copy IDs character for character, including a document ID's final number, and to report absences (no logs, no configuration) as missing evidence, never as observations. The validator corrects exactly one slip: a document ID cited without its final chunk number, when exactly one passage retrieved for that run matches. The correction is written into the report's limitations; any other unknown ID, and any observation without evidence, is still rejected (`tests/test_real_data.py`). A second run on `investigator-v2` (started in the browser before the deploy) failed in the same way.
 - **First accepted real-data analysis (live site, 2026-12-04, `investigator-v3`): Complete in 7.7 seconds.** Every observation cites evidence; the hypotheses (CPU-bound jobs starving the GPUs; CPU oversubscription from about 9 co-located workers against 2.5 to 6 on the peers) are worded as possibilities with medium, uncalibrated confidence and say what is unknown; missing evidence lists job configuration, logs, allocation policy and profiling; the next step is a read-only diagnostic, so no approval was needed. All three document IDs were copied correctly, so the new correction was not used. One accepted run out of three on this slice: no rate can be read from that, and no person has yet reviewed whether each claim is supported.
 
+## Changed after v0.1.0: sign-in removed, open visitor access
+
+The live demo is meant to be opened from a link (for example by someone reading the author's resume), so a sign-in
+page was in the way. It was removed on 2026-12-04.
+
+- The home page offers **Enter as Reviewer** and **Enter as Owner**. Both can do everything: create incidents, start
+  investigations, approve or reject. The choice is kept in the browser (localStorage) and sent as the
+  `X-FabricOps-Visitor` header; *Switch* in the header goes back to the home page.
+- Reading needs nothing. Every change needs one of the two names (403 `forbidden` otherwise), so each change is
+  attributed. A decision is recorded as the name plus a keyed hash of the visitor's address, for example
+  `reviewer (visitor-1a2b3c4d5e)`. **The name is attribution, not identity:** anyone can pick either.
+- Removed: accounts, passwords, tokens, roles, the sign-in lockout, the `python -m app.admin` command and the
+  users, sessions and login-attempts tables (an existing database keeps the old tables; nothing reads them). The
+  `FABRICOPS_SESSION_HOURS` and `FABRICOPS_LOGIN_*` settings are ignored.
+- Usage limits stay, now per visitor (a keyed hash of the network address; the address itself is never stored), and
+  the defaults are lower because the site is open: 5 investigations per visitor per hour and 15 per day, 20 incidents
+  per visitor per day, and for everyone together 20 model runs and 200,000 tokens per day. Switching between Owner
+  and Reviewer does not reset a limit. New optional setting: `FABRICOPS_VISITOR_SALT`.
+- Verified by the test suites (see the README for counts): the limit tests moved to `tests/test_limits.py`, and the
+  frontend tests cover the home page, the header switch and the visitor header.
+
 ## Known limitations and security limitations
 
-Listed in full in the README ([known limitations](../README.md#known-limitations), [security limitations](../README.md#security-limitations)) and in [security/THREAT_REVIEW.md](security/THREAT_REVIEW.md). The headline ones: basic sign-in only (no two-factor, no self sign-up), approximate usage limits, keyword-based risk policy, citation relevance not machine-checked, single-process assumption.
+Listed in full in the README ([known limitations](../README.md#known-limitations), [security limitations](../README.md#security-limitations)) and in [security/THREAT_REVIEW.md](security/THREAT_REVIEW.md). The headline ones: no sign-in at all (an open demo; the visitor name is attribution only), approximate usage limits, keyword-based risk policy, citation relevance not machine-checked, single-process assumption.
 
 ## History
 

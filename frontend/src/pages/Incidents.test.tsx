@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import App from '../App'
-import { clearSession, getSession, setSession } from '../auth'
+import { clearVisitor, getVisitor } from '../visitor'
 import { apiError, incident, installFetch, run, scenarios } from '../test/fakeApi'
 import HistoryPage from './HistoryPage'
 import IncidentPage from './IncidentPage'
@@ -252,73 +252,55 @@ describe('App shell', () => {
   })
 })
 
-describe('signing in', () => {
-  it('shows only the sign-in page when signed out, then the app after a successful sign-in', async () => {
-    clearSession()
+describe('home page', () => {
+  it('shows only the home page until a name is chosen, then the app, sending that name', async () => {
+    clearVisitor()
     const calls = installFetch([
       [/GET \/health/, { body: { status: 'ok', service: 'FabricOps', environment: 'local' } }],
-      [/POST \/api\/auth\/login/, { body: { token: 'tok-1', token_type: 'bearer', expires_at: '2999-01-01T00:00:00Z', user: { username: 'alice', role: 'reviewer' } } }],
       [/GET \/api\/scenarios/, { body: scenarios() }],
       [/GET \/api\/incidents\?/, list([])],
     ])
     render(<App />)
-    expect(screen.getByRole('heading', { name: 'Sign in' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /Enter as Reviewer/ })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /Enter as Owner/ })).toBeTruthy()
+    expect(screen.queryByLabelText('Password')).toBeNull()
     expect(calls.some((c) => c.path.startsWith('/api/incidents'))).toBe(false)
-    fireEvent.change(screen.getByLabelText('Username'), { target: { value: 'alice' } })
-    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'a long password' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+    fireEvent.click(screen.getByRole('button', { name: /Enter as Reviewer/ }))
     expect(await screen.findByText(/No incidents yet/)).toBeTruthy()
-    expect(screen.getByText('alice')).toBeTruthy()
-    expect(calls.find((c) => c.path.startsWith('/api/incidents'))!.headers.Authorization).toBe('Bearer tok-1')
+    expect(getVisitor()).toBe('reviewer')
+    expect(calls.find((c) => c.path.startsWith('/api/incidents'))!.headers['X-FabricOps-Visitor']).toBe('reviewer')
   })
 
-  it('shows the backend message when sign-in fails and clears the password', async () => {
-    clearSession()
+  it('switches back to the home page from the header', async () => {
     installFetch([
       [/GET \/health/, { body: { status: 'ok', service: 'FabricOps', environment: 'local' } }],
-      [/POST \/api\/auth\/login/, apiError(401, 'unauthenticated', 'the username or password is wrong, or the account is disabled')],
-    ])
-    render(<App />)
-    fireEvent.change(screen.getByLabelText('Username'), { target: { value: 'alice' } })
-    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'wrong one' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
-    expect((await screen.findByRole('alert')).textContent).toMatch(/username or password is wrong/)
-    expect((screen.getByLabelText('Password') as HTMLInputElement).value).toBe('')
-  })
-
-  it('signs out from the header', async () => {
-    installFetch([
-      [/GET \/health/, { body: { status: 'ok', service: 'FabricOps', environment: 'local' } }],
-      [/POST \/api\/auth\/logout/, { status: 204 }],
       [/GET \/api\/scenarios/, { body: scenarios() }],
       [/GET \/api\/incidents\?/, list([])],
     ])
     render(<App />)
-    fireEvent.click(await screen.findByRole('button', { name: 'Sign out' }))
-    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeTruthy()
-    expect(getSession()).toBeNull()
+    fireEvent.click(await screen.findByRole('button', { name: 'Switch' }))
+    expect(await screen.findByRole('button', { name: /Enter as Owner/ })).toBeTruthy()
+    expect(getVisitor()).toBeNull()
   })
 
-  it('hides creating and starting from a viewer', async () => {
-    setSession({ token: 't', expires_at: '2999-01-01T00:00:00Z', user: { username: 'vic', role: 'viewer' } })
+  it('hides creating and starting until a name is chosen', async () => {
+    clearVisitor()
     installFetch([
       [/GET \/api\/incidents\/inc_1\/runs/, { body: [] }],
       [/GET \/api\/incidents\/inc_1$/, { body: incident() }],
       [/GET \/api\/incidents\?/, list([])],
     ])
     render(<IncidentsPage />)
-    expect((await screen.findByText(/needs an operator/)).textContent).toMatch(/read incidents/)
+    expect((await screen.findByText(/choose Owner or Reviewer/)).textContent).toMatch(/read incidents/)
     expect(screen.queryByRole('button', { name: 'Create incident' })).toBeNull()
     cleanup()
     render(<IncidentPage incidentId="inc_1" />)
-    expect(await screen.findByText(/Starting an investigation needs an operator/)).toBeTruthy()
+    expect(await screen.findByText(/To start an investigation, choose Owner or Reviewer/)).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Start investigation' })).toBeNull()
   })
-})
 
-describe('signed out', () => {
-  it('offers only sign-in and About', async () => {
-    clearSession()
+  it('keeps About reachable before a name is chosen', async () => {
+    clearVisitor()
     installFetch([[/GET \/health/, { body: { status: 'ok', service: 'FabricOps', environment: 'local' } }]])
     render(<App />)
     expect(screen.queryByRole('link', { name: 'Incidents' })).toBeNull()

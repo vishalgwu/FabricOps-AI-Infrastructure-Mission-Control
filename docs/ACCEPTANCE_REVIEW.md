@@ -133,5 +133,5 @@ Caveat: retrieval is a lexical baseline tested on a handful of curated queries. 
 - The real OpenAI path was exercised on 2026-12-04, on the live Vercel deployment: one *inference slowdown* run with `gpt-4.1` answered in about 10 seconds, passed validation and ended waiting for approval. That is one run, not a measurement. The Anthropic path has still not been exercised.
 - Only one claim-support review exists: one real-data run, rated by an AI and not yet confirmed by a person (10 claims: 8 supported, 2 partly). There is no general statement about whether a real model's claims are supported.
 - Latency and token cost have not been measured beyond that single run.
-- Sign-in and usage limits were added after the review (see the release notes); they are basic: no two-factor sign-in, no self sign-up, and limits can be passed by one under a race.
+- Usage limits were added after the review, and sign-in was added and later removed so the demo can be opened from a link (see the release notes). Anyone can make changes; the visitor name is attribution only, and limits can be passed by one under a race.
 - The Python lock file was generated and tested on Windows only.

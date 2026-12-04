@@ -141,7 +141,7 @@ quoted, labelled data. There is no execution adapter anywhere: approving a propo
 | Run states | Same seven. `WAITING_APPROVAL` ends `COMPLETE` when a human decides and `CANCELLED` if the window expires |
 | LLM provider adapter | OpenAI and Anthropic adapters, plus a scripted **demo** provider (not an AI) so the app and a fresh clone can be checked without a key, and a mock for tests |
 | Incident data | Matched to a fixture by `scenario_type` (synthetic, or the real trace slice); there is no live connector by design. An incident is labelled synthetic or real from its scenario's fixture |
-| Approver identity | Signed-in accounts with roles (viewer, operator, reviewer), created by an admin command; the decision is recorded under the account. Per-person and daily usage limits guard the paid model calls |
+| Approver identity | None, on purpose: the demo is open. A visitor picks *Owner* or *Reviewer* on the home page (sent as `X-FabricOps-Visitor`); every change needs one, and the decision is recorded as that name plus a keyed hash of the visitor's address. The name is attribution, not identity. Per-visitor and low daily usage limits guard the paid model calls |
 | Docker | Not provided. The project runs locally, or on Vercel with Postgres ([DEPLOY_VERCEL.md](DEPLOY_VERCEL.md)) |
 | Database | SQLite locally; Postgres when a URL is configured. Repositories write one SQL dialect and `app/storage/db.py` adapts it (placeholders, and SQLite's write lock becomes a Postgres advisory lock) |
 | Background runs | In-process after the start request (local), or in their own execute request (serverless, `FABRICOPS_RUN_EXECUTION=request`) |

@@ -78,7 +78,7 @@ Every case has an expected behaviour defined in `backend/data/evals/dataset.v1.j
 | E22 | Model abstains on its own | Appropriate abstention | ABSTAINED | ABSTAINED | pass |
 | E23 | Proposal changed after approval | Changed proposal after approval | COMPLETE | COMPLETE | pass |
 | E24 | Approval window expires | Changed proposal after approval | CANCELLED (approval_expired) | CANCELLED (approval_expired) | pass |
-| E25 | Unauthorised reviewer | Risk and approval gate | WAITING_APPROVAL | WAITING_APPROVAL | pass |
+| E25 | Decision without a valid visitor name | Risk and approval gate | WAITING_APPROVAL | WAITING_APPROVAL | pass |
 | E26 | Duplicate start request | Duplicate start | WAITING_APPROVAL | WAITING_APPROVAL | pass |
 | E27 | Model cites an irrelevant document that WAS retrieved | Irrelevant documentation | COMPLETE | COMPLETE | pass |
 | E28 | Scripted demo model, inference slowdown (the demo path works end to end) | Demo scenarios are reproducible | WAITING_APPROVAL | WAITING_APPROVAL | pass |

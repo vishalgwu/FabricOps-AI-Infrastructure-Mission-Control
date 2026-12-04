@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, Query, Request
 from pydantic import BaseModel
 
 from app.api.deps import get_db, get_run_service, get_workflow
-from app.auth.deps import current_user, require_operator
+from app.access import named_visitor
 from app.core.errors import NotFoundError
 from app.schemas.common import ScenarioType
 from app.schemas.domain import EvidenceRecord, InvestigationReport, Run
@@ -10,7 +10,7 @@ from app.services.services import RunService
 from app.storage.db import Database
 from app.storage.repositories import EvidenceRepository, ReportRepository
 
-router = APIRouter(prefix="/api", dependencies=[Depends(current_user)])
+router = APIRouter(prefix="/api")
 
 MAX_OFFSET = 2**31 - 1  # larger values cannot be stored by SQLite and used to cause a 500
 
@@ -46,7 +46,7 @@ def get_run(run_id: str, request: Request, svc: RunService = Depends(get_run_ser
     return svc.get(run_id)
 
 
-@router.post("/runs/{run_id}/execute", response_model=Run, dependencies=[Depends(require_operator)])
+@router.post("/runs/{run_id}/execute", response_model=Run, dependencies=[Depends(named_visitor)])
 def execute_run(run_id: str, svc: RunService = Depends(get_run_service), workflow=Depends(get_workflow)):
     """Do the investigation work for a queued run, in this request, and return the run when it ends.
 

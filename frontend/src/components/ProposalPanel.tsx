@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ApiError, api } from '../api/client'
 import type { ProposalView } from '../api/types'
 import { APPROVAL_LABELS, RISK_LABELS, formatTime, shortHash } from '../format'
-import { can, useSession } from '../auth'
+import { VISITOR_LABELS, useVisitor } from '../visitor'
 import { toApiError } from '../hooks'
 import { Section } from './Common'
 
@@ -14,7 +14,7 @@ interface Props {
 
 export function ProposalPanel({ view, onChanged }: Props) {
   const p = view.proposal
-  const session = useSession()
+  const visitor = useVisitor()
   const [reason, setReason] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<ApiError | null>(null)
@@ -36,7 +36,7 @@ export function ProposalPanel({ view, onChanged }: Props) {
 
   const canDecide = p.approval_status === 'pending'
   const ready = reason.trim().length > 0 && !busy
-  const mayDecide = can(session, 'reviewer')
+  const mayDecide = visitor !== null
 
   return (
     <Section id="proposal" title="Proposed next step" hint="A suggestion for a human to review. FabricOps never runs it.">
@@ -94,7 +94,7 @@ export function ProposalPanel({ view, onChanged }: Props) {
 
       {canDecide && !mayDecide ? (
         <p className="hint" role="status">
-          Waiting for a reviewer. Your role ({session?.user.role ?? 'signed out'}) cannot approve or reject.
+          Waiting for a decision. Choose Owner or Reviewer on the home page to approve or reject.
         </p>
       ) : null}
       {canDecide && mayDecide ? (
@@ -106,7 +106,8 @@ export function ProposalPanel({ view, onChanged }: Props) {
         >
           <h4>Review</h4>
           <p className="hint">
-            Your decision is recorded as <strong>{session?.user.username}</strong>. The backend checks your role again.
+            Your decision is recorded as <strong>{visitor ? VISITOR_LABELS[visitor] : ''}</strong>. There is no sign-in, so
+            this only says who decided; it is not proof of identity.
           </p>
           <label>
             Reason (required)

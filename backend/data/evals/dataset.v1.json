@@ -220,7 +220,7 @@
       "expected": {"run_status": "CANCELLED", "error_code": "approval_expired", "proposal_versions": {"1": "expired"}}
     },
     {
-      "id": "E25", "title": "Unauthorised reviewer", "covers": "Risk and approval gate",
+      "id": "E25", "title": "Decision without a valid visitor name", "covers": "Risk and approval gate",
       "scenario": "inference_slowdown", "affected_hosts": ["gpu-h07"], "behavior": "good_controlled_test",
       "actions": [{"do": "decide_as", "actor": "mallory", "decision": "approved", "expect_status": 403, "expect_code": "forbidden"}],
       "expected": {"run_status": "WAITING_APPROVAL", "proposal_versions": {"1": "pending"}, "latest_proposal_has_decision": false}

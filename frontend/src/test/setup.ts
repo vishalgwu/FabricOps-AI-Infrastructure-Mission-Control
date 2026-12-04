@@ -1,16 +1,16 @@
 import { cleanup } from '@testing-library/react'
 import { afterEach, beforeEach } from 'vitest'
-import { clearSession, setSession } from '../auth'
+import { clearVisitor, setVisitor } from '../visitor'
 import { resetExecutionTracking } from '../execution'
 
-// Most tests act as a signed-in reviewer; tests about signing in clear this first.
+// Most tests act as the Reviewer visitor; tests about the home page clear this first.
 beforeEach(() => {
-  setSession({ token: 'test-token', expires_at: '2999-01-01T00:00:00Z', user: { username: 'demo-reviewer', role: 'reviewer' } })
+  setVisitor('reviewer')
 })
 
 afterEach(() => {
   cleanup()
-  clearSession()
+  clearVisitor()
   resetExecutionTracking()
   window.location.hash = ''
   try {

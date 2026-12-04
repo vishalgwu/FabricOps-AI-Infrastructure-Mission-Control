@@ -28,12 +28,12 @@ describe('browser code carries no secrets', () => {
     expect([...used]).toEqual(['VITE_API_BASE_URL'])
   })
 
-  it('stores only the sign-in session, and only in sessionStorage', () => {
+  it('stores only the chosen visitor name in the browser, and no token', () => {
     for (const text of Object.values(files)) {
       for (const m of text.matchAll(/(?:localStorage|sessionStorage)\.(?:set|get|remove)Item\(\s*([A-Za-z_'"`.]+)/g)) {
-        expect(m[1]).toMatch(/SESSION_KEY/)
+        expect(m[1]).toBe('VISITOR_KEY')
       }
-      expect(text).not.toMatch(/localStorage\.setItem/)
+      expect(text).not.toMatch(/Authorization|Bearer /)
     }
   })
 

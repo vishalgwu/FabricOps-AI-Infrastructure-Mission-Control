@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from app.auth.bootstrap import signed_in_client
+from app.access import visitor_client
 from app.domain.fixture_loader import FIXTURE_DIR, load_fixture
 from app.importers.alibaba_gpu_2020 import (
     SliceError,
@@ -138,7 +138,7 @@ def careful_answer(req):
 
 def test_a_real_trace_investigation_runs_end_to_end_and_stays_labelled_real(tmp_path, real):
     provider = MockProvider(careful_answer)
-    client = signed_in_client(create_app(str(tmp_path / "real.db"), provider=provider), role="operator")
+    client = visitor_client(create_app(str(tmp_path / "real.db"), provider=provider))
     info = next(s for s in client.get("/api/scenarios").json() if s["scenario_type"] == "real_gpu_trace")
     inc = client.post("/api/incidents", json={
         "title": info["title"], "description": info["description"], "scenario_type": "real_gpu_trace",
@@ -160,7 +160,7 @@ def test_a_real_trace_investigation_runs_end_to_end_and_stays_labelled_real(tmp_
 
 
 def test_synthetic_scenarios_still_say_synthetic(tmp_path):
-    client = signed_in_client(create_app(str(tmp_path / "s.db"), provider=MockProvider("{}")), role="operator")
+    client = visitor_client(create_app(str(tmp_path / "s.db"), provider=MockProvider("{}")))
     inc = client.post("/api/incidents", json={"title": "t", "description": "d", "scenario_type": "stale_telemetry",
                                               "affected_hosts": ["gpu-h21"]}).json()
     assert inc["synthetic"] is True
@@ -182,7 +182,7 @@ def test_a_long_incident_description_still_retrieves_documentation():
 
 def run_real(tmp_path, answer):
     provider = MockProvider(answer)
-    client = signed_in_client(create_app(str(tmp_path / "fix.db"), provider=provider), role="operator")
+    client = visitor_client(create_app(str(tmp_path / "fix.db"), provider=provider))
     info = next(s for s in client.get("/api/scenarios").json() if s["scenario_type"] == "real_gpu_trace")
     inc = client.post("/api/incidents", json={
         "title": info["title"], "description": info["description"], "scenario_type": "real_gpu_trace",

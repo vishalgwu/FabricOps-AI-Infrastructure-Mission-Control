@@ -6,8 +6,8 @@ from datetime import datetime, timedelta, timezone
 import pytest
 from fastapi.testclient import TestClient
 
-from app.auth.bootstrap import signed_in_client
-from app.auth.service import AuthConfig, AuthService, Role
+from app.access import visitor_client
+from app.limits import UsageLimits
 from app.core.config import Settings
 from app.llm.mock import MockProvider
 from app.main import create_app
@@ -51,14 +51,14 @@ def age(app, run_id, seconds):
 # ---------------- request-mode execution ----------------
 
 def test_in_request_mode_a_start_only_queues_the_run(app):
-    client = signed_in_client(app, role="operator")
+    client = visitor_client(app)
     _, run = start(client)
     assert run["status"] == "CREATED"
     assert client.get(f"/api/runs/{run['id']}").json()["status"] == "CREATED"  # nothing ran after the response
 
 
 def test_execute_does_the_work_in_the_request_and_returns_the_finished_run(app):
-    client = signed_in_client(app, role="operator")
+    client = visitor_client(app)
     _, run = start(client)
     r = client.post(f"/api/runs/{run['id']}/execute")
     assert r.status_code == 200 and r.json()["status"] == "ABSTAINED"
@@ -74,7 +74,7 @@ def test_execute_is_safe_to_repeat(tmp_path):
         return abstaining(req)
 
     app = create_app(str(tmp_path / "r.db"), provider=MockProvider(counting), run_execution="request")
-    client = signed_in_client(app, role="operator")
+    client = visitor_client(app)
     inc = client.post("/api/incidents", json={**BODY, "scenario_type": "inference_slowdown",
                                               "affected_hosts": ["gpu-h07"]}).json()
     run = client.post(f"/api/incidents/{inc['id']}/runs").json()
@@ -83,18 +83,17 @@ def test_execute_is_safe_to_repeat(tmp_path):
     assert first == second and len(calls) == 1
 
 
-def test_only_operators_can_execute_and_unknown_runs_are_404(app):
-    operator = signed_in_client(app, role="operator")
-    _, run = start(operator)
-    viewer = signed_in_client(app, role="viewer")
-    assert viewer.post(f"/api/runs/{run['id']}/execute").status_code == 403
-    assert TestClient(app).post(f"/api/runs/{run['id']}/execute").status_code == 401
-    assert operator.post("/api/runs/run_missing/execute").status_code == 404
+def test_executing_needs_a_visitor_name_and_unknown_runs_are_404(app):
+    owner = visitor_client(app, name="owner")
+    _, run = start(owner)
+    assert TestClient(app).post(f"/api/runs/{run['id']}/execute").status_code == 403  # no name chosen
+    assert TestClient(app).get(f"/api/runs/{run['id']}").status_code == 200        # reading is open
+    assert owner.post("/api/runs/run_missing/execute").status_code == 404
 
 
 def test_background_mode_is_still_the_default(tmp_path):
     assert Settings().run_execution == "background"
-    client = signed_in_client(create_app(str(tmp_path / "b.db"), provider=MockProvider(abstaining)), role="operator")
+    client = visitor_client(create_app(str(tmp_path / "b.db"), provider=MockProvider(abstaining)))
     _, run = start(client)
     assert client.get(f"/api/runs/{run['id']}").json()["status"] == "ABSTAINED"  # ran after the response
     assert client.post(f"/api/runs/{run['id']}/execute").json()["status"] == "ABSTAINED"  # harmless repeat
@@ -103,7 +102,7 @@ def test_background_mode_is_still_the_default(tmp_path):
 # ---------------- runs whose worker died ----------------
 
 def test_a_run_older_than_its_time_limit_is_failed_when_read(app):
-    client = signed_in_client(app, role="operator")
+    client = visitor_client(app)
     _, run = start(client)
     limit = app.state.workflow_limits.max_run_seconds
     age(app, run["id"], limit + STALE_GRACE_SECONDS - 5)
@@ -116,7 +115,7 @@ def test_a_run_older_than_its_time_limit_is_failed_when_read(app):
 
 
 def test_a_stale_run_does_not_block_a_new_start(app):
-    client = signed_in_client(app, role="operator")
+    client = visitor_client(app)
     inc, run = start(client)
     again = client.post(f"/api/incidents/{inc['id']}/runs")
     assert again.status_code == 200 and again.json()["id"] == run["id"]  # still in flight: same run
@@ -126,7 +125,7 @@ def test_a_stale_run_does_not_block_a_new_start(app):
 
 
 def test_a_fresh_run_is_never_closed_by_the_sweep(app):
-    client = signed_in_client(app, role="operator")
+    client = visitor_client(app)
     _, run = start(client)
     assert RunRepository(app.state.db).fail_interrupted(
         started_before=datetime.now(timezone.utc) - timedelta(seconds=1)) == []
@@ -135,7 +134,7 @@ def test_a_fresh_run_is_never_closed_by_the_sweep(app):
 def test_request_mode_startup_leaves_other_processes_runs_alone(tmp_path, provider):
     path = str(tmp_path / "s.db")
     first = create_app(path, provider=provider, run_execution="request")
-    _, run = start(signed_in_client(first, role="operator"))
+    _, run = start(visitor_client(first))
     with TestClient(create_app(path, provider=provider, run_execution="request")):  # runs the startup hook
         pass
     assert RunRepository(first.state.db).get(run["id"]).status.value == "CREATED"
@@ -147,7 +146,7 @@ def test_request_mode_startup_leaves_other_processes_runs_alone(tmp_path, provid
 def test_a_short_time_limit_shortens_the_stale_cutoff(tmp_path, provider):
     app = create_app(str(tmp_path / "t.db"), provider=provider, run_execution="request",
                      workflow_limits=WorkflowLimits(max_run_seconds=5))
-    client = signed_in_client(app, role="operator")
+    client = visitor_client(app)
     _, run = start(client)
     age(app, run["id"], 5 + STALE_GRACE_SECONDS + 1)
     assert client.get(f"/api/runs/{run['id']}").json()["status"] == "FAILED"
@@ -165,28 +164,6 @@ def test_sqlite_is_used_unless_a_postgres_url_is_set(monkeypatch):
     assert Settings().database_target() == "postgresql://other/db"  # the FabricOps name wins
 
 
-def test_the_admin_command_uses_the_configured_database(monkeypatch, capsys):
-    from app import admin
-
-    seen = []
-    monkeypatch.setattr(admin, "Database", lambda target: seen.append(target) or admin.Database.__class__)
-    monkeypatch.setattr(admin, "AuthService", lambda db: type("A", (), {"list_users": lambda self: []})())
-    monkeypatch.setattr(admin, "describe", lambda db: "x")
-    monkeypatch.setenv("DATABASE_URL", "postgresql://u:pw@db.example/fab")
-    assert admin.main(["list-users"]) == 0
-    assert seen == ["postgresql://u:pw@db.example/fab"]
-
-
-@pytest.mark.sqlite_only  # the Postgres test run turns every SQLite path into Postgres
-def test_the_admin_command_names_the_database_without_its_password():
-    from app.admin import describe
-    from app.storage.db import Database
-
-    text = describe(Database("postgresql://owner:s3cret-pw@ep-x.neon.tech/neondb?sslmode=require"))
-    assert text == "Postgres at ep-x.neon.tech/neondb" and "s3cret" not in text
-    assert describe(Database("data/x.db")).startswith("SQLite file")
-
-
 def test_on_vercel_a_missing_database_url_is_a_clear_error(monkeypatch):
     monkeypatch.setenv("VERCEL", "1")
     with pytest.raises(RuntimeError, match="needs a Postgres database"):
@@ -195,37 +172,41 @@ def test_on_vercel_a_missing_database_url_is_a_clear_error(monkeypatch):
 
 def test_the_database_url_never_appears_in_responses(tmp_path, monkeypatch):
     monkeypatch.setenv("DATABASE_URL", "postgresql://u:secret-pw-98765@db.example/x")
-    client = signed_in_client(create_app(str(tmp_path / "x.db")))
-    for url in ("/health", "/openapi.json", "/api/auth/me"):
+    client = visitor_client(create_app(str(tmp_path / "x.db")))
+    for url in ("/health", "/openapi.json", "/api/scenarios"):
         assert "secret-pw-98765" not in client.get(url).text
 
 
 # ---------------- the client address behind a proxy ----------------
 
-def test_the_lockout_uses_the_proxy_header_when_configured(tmp_path, monkeypatch):
+def one_run_an_hour(tmp_path, name):
+    return create_app(str(tmp_path / name), provider=MockProvider(abstaining), run_execution="request",
+                      usage_limits=UsageLimits(runs_per_user_per_hour=1))
+
+
+def start_from(client, ip):
+    inc = client.post("/api/incidents", json=BODY, headers={"x-real-ip": ip}).json()
+    return client.post(f"/api/incidents/{inc['id']}/runs", headers={"x-real-ip": ip}).status_code
+
+
+def test_the_per_visitor_limit_uses_the_proxy_header_when_configured(tmp_path, monkeypatch):
     monkeypatch.setenv("FABRICOPS_CLIENT_IP_HEADER", "x-real-ip")
-    app = create_app(str(tmp_path / "ip.db"), auth_config=AuthConfig(max_failures=2))
-    AuthService(app.state.db).create_user("alice", "correct horse battery", Role.VIEWER)
-    client = TestClient(app)
-
-    def login(name, ip):
-        return client.post("/api/auth/login", json={"username": name, "password": "wrong password!!"},
-                           headers={"x-real-ip": ip}).status_code
-
-    assert login("nobody1", "203.0.113.1") == 401 and login("nobody2", "203.0.113.1") == 401
-    assert login("nobody3", "203.0.113.1") == 429  # that address is locked
-    assert login("nobody4", "203.0.113.2") == 401  # another client behind the same proxy is not
+    client = visitor_client(one_run_an_hour(tmp_path, "ip.db"))
+    assert start_from(client, "203.0.113.1") == 202
+    assert start_from(client, "203.0.113.1") == 429  # that visitor used its hourly run
+    assert start_from(client, "203.0.113.2") == 202  # another visitor behind the same proxy has not
 
 
 def test_without_the_setting_a_spoofed_header_is_ignored(tmp_path):
-    app = create_app(str(tmp_path / "ip2.db"), auth_config=AuthConfig(max_failures=2))
-    client = TestClient(app)
-    for ip in ("198.51.100.1", "198.51.100.2"):
-        client.post("/api/auth/login", json={"username": f"x-{ip}", "password": "wrong password!!"},
-                    headers={"x-real-ip": ip})
-    r = client.post("/api/auth/login", json={"username": "x-new", "password": "wrong password!!"},
-                    headers={"x-real-ip": "198.51.100.3"})
-    assert r.status_code == 429  # all from the same real address, whatever the header says
+    client = visitor_client(one_run_an_hour(tmp_path, "ip2.db"))
+    assert start_from(client, "198.51.100.1") == 202
+    assert start_from(client, "198.51.100.2") == 429  # the same real address, whatever the header says
+
+
+def test_switching_between_owner_and_reviewer_does_not_reset_the_limit(tmp_path):
+    app = one_run_an_hour(tmp_path, "ip3.db")
+    assert start_from(visitor_client(app, name="owner"), "x") == 202
+    assert start_from(visitor_client(app, name="reviewer"), "x") == 429  # limits count the address, not the name
 
 
 def test_the_dialect_neutral_sql_has_no_sqlite_only_statements():

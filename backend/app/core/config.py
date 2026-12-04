@@ -60,16 +60,15 @@ class Settings(BaseSettings):
     llm_timeout_seconds: float = 120.0
     llm_max_attempts: int = 3                   # bounded retries for transient failures only
     llm_enable_fallbacks: bool = True           # server-side refusal fallbacks (Anthropic beta only)
-    # --- sign-in (accounts are created with `python -m app.admin`; there is no self sign-up) ---
-    session_hours: int = 12                    # how long a sign-in lasts
-    login_max_failures: int = 5                # failed sign-ins allowed per 15 minutes, per username and per address
-    login_lockout_minutes: int = 15
-    # --- usage limits (they protect the model bill; 0 switches a limit off) ---
-    runs_per_user_per_hour: int = 10
-    runs_per_user_per_day: int = 30
-    incidents_per_user_per_day: int = 50
-    model_runs_per_day: int = 100              # all users together: investigations that called a real model
-    tokens_per_day: int = 1_000_000            # all users together: model input + output tokens
+    # --- usage limits (there is no sign-in: they protect the model bill; 0 switches a limit off) ---
+    # "per user" means per visitor, told apart by a keyed hash of the network address.
+    runs_per_user_per_hour: int = 5
+    runs_per_user_per_day: int = 15
+    incidents_per_user_per_day: int = 20
+    model_runs_per_day: int = 20               # everyone together: investigations that called a real model
+    tokens_per_day: int = 200_000              # everyone together: model input + output tokens
+    # Key for hashing visitors' addresses. Unset: derived from the database location, which is secret on a host.
+    visitor_salt: SecretStr | None = None
     # Serve the interactive API docs at /docs and /openapi.json (switch off for a public deployment).
     expose_api_docs: bool = True
     # How an investigation runs after it is started:
@@ -78,7 +77,7 @@ class Settings(BaseSettings):
     #                 Needed on serverless hosts (Vercel), where nothing may run after a response is sent.
     run_execution: Literal["background", "request"] = "background"
     # The request header holding the real client address, set by a trusted proxy (on Vercel: x-real-ip).
-    # Used for the sign-in lockout. Leave unset when clients connect directly, or they could fake it.
+    # Used for the per-visitor limits. Leave unset when clients connect directly, or they could fake it.
     client_ip_header: str | None = None
     # Postgres connection URL for hosted deployments. When set, it is used instead of database_path.
     # Also read from DATABASE_URL or POSTGRES_URL, which Vercel's Postgres integrations (Neon, Supabase) set.
@@ -118,9 +117,18 @@ class Settings(BaseSettings):
                                " Vercel Marketplace) so DATABASE_URL is set, or set FABRICOPS_DATABASE_URL.")
         return self.database_path
 
+    def visitor_salt_value(self) -> str:
+        """The key for hashing visitors' addresses: the configured salt, else the database location."""
+        if self.visitor_salt and self.visitor_salt.get_secret_value().strip():
+            return self.visitor_salt.get_secret_value().strip()
+        url = self.database_url.get_secret_value().strip() if self.database_url else ""
+        return "fabricops-visitor|" + (url or str(Path(self.database_path).resolve()))
+
     def all_secret_values(self) -> list[str]:
         values = [k.get_secret_value().strip() for k in (self.llm_api_key, self.openai_api_key, self.anthropic_api_key)
                   if k and k.get_secret_value().strip()]
+        if self.visitor_salt and self.visitor_salt.get_secret_value().strip():
+            values.append(self.visitor_salt.get_secret_value().strip())
         url = self.database_url.get_secret_value().strip() if self.database_url else ""
         if url:
             values.append(url)

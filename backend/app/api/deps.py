@@ -38,20 +38,13 @@ def build_proposal_service(app) -> ProposalService:
     db = app.state.db
     return ProposalService(
         ProposalRepository(db), EvidenceRepository(db), RunRepository(db),
-        can_review=lambda name: _can_review(db, name),
         approval_ttl=timedelta(minutes=settings.approval_ttl_minutes), clock=app.state.clock,
     )
 
 
-def _can_review(db: Database, username: str) -> bool:
-    from app.auth.service import AuthService, Role
-
-    user = AuthService(db).get_user(username)
-    return user is not None and user.can(Role.REVIEWER)
-
 
 def get_limit_checker(request: Request):
-    from app.auth.limits import LimitChecker
+    from app.limits import LimitChecker
 
     db = request.app.state.db
     return LimitChecker(RunRepository(db), IncidentRepository(db), request.app.state.usage_limits,

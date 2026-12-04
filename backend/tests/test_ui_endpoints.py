@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from app.auth.bootstrap import signed_in_client
+from app.access import visitor_client
 from app.llm.mock import MockProvider
 from app.main import create_app
 
@@ -28,7 +28,7 @@ def answer(req):
 
 @pytest.fixture
 def client(tmp_path):
-    return signed_in_client(create_app(str(tmp_path / "ui.db"), provider=MockProvider(answer)))
+    return visitor_client(create_app(str(tmp_path / "ui.db"), provider=MockProvider(answer)))
 
 
 def run_one(client, scenario="inference_slowdown", hosts=("gpu-h07",), title="t"):
@@ -160,7 +160,7 @@ def test_no_secret_appears_in_any_response(tmp_path, monkeypatch):
     get_settings.cache_clear()
     try:
         assert get_settings().llm_api_key.get_secret_value() == secret  # it really is loaded
-        client = signed_in_client(create_app(str(tmp_path / "s.db"), provider=MockProvider(answer)))
+        client = visitor_client(create_app(str(tmp_path / "s.db"), provider=MockProvider(answer)))
         inc, run = run_one(client)
         urls = ["/health", "/openapi.json", "/api/scenarios", "/api/incidents", f"/api/incidents/{inc['id']}",
                 f"/api/incidents/{inc['id']}/runs", "/api/runs", f"/api/runs/{run['id']}",

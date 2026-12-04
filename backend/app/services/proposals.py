@@ -8,7 +8,7 @@ import uuid
 from collections.abc import Callable
 from datetime import datetime, timedelta, timezone
 
-from app.core.errors import ConflictError, ForbiddenError, NotFoundError, UnauthenticatedError
+from app.core.errors import ConflictError, ForbiddenError, NotFoundError
 from app.policy.policy import check_scope, classify, compute_proposal_hash, evidence_digest
 from app.schemas.common import ApprovalStatus, RiskClass, RunStatus
 from app.schemas.domain import ApprovalDecision, DecisionKind, InvestigationReport, Proposal
@@ -31,12 +31,11 @@ class ProposalService:
         proposals: ProposalRepository,
         evidence: EvidenceRepository,
         runs: RunRepository,
-        can_review: Callable[[str], bool],
         approval_ttl: timedelta = timedelta(hours=24),
         clock: Callable[[], datetime] = _now,
     ):
         self._proposals, self._evidence, self._runs = proposals, evidence, runs
-        self._can_review, self._ttl, self._clock = can_review, approval_ttl, clock
+        self._ttl, self._clock = approval_ttl, clock
 
     # ---- creating proposals (called by the workflow, never by the model) ----
 
@@ -124,11 +123,9 @@ class ProposalService:
     # ---- deciding ----
 
     def authorize(self, actor: str | None) -> str:
-        # The route already requires a signed-in reviewer; this is a second check at the service.
+        # The route already requires a named visitor; this is a second check at the service.
         if not actor:
-            raise UnauthenticatedError("sign in as a reviewer to decide")
-        if not self._can_review(actor):
-            raise ForbiddenError(f"'{actor}' is not allowed to approve or reject proposals")
+            raise ForbiddenError("a decision must be attributed to a visitor name (owner or reviewer)")
         return actor
 
     def decide(self, proposal_id: str, actor: str | None, decision: DecisionKind, proposal_hash: str,

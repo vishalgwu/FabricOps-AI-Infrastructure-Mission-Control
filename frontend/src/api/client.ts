@@ -12,7 +12,7 @@ import type {
   RunList,
   ScenarioInfo,
 } from './types'
-import { clearSession, getSession, type Session } from '../auth'
+import { getVisitor } from '../visitor'
 
 // The only configuration the browser gets. It is a public URL: no keys or secrets live here.
 export const API_BASE_URL: string =
@@ -48,9 +48,10 @@ function retryHint(res: Response): string {
 }
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<{ data: T; status: number }> {
-  const session = getSession()
+  const visitor = getVisitor()
   const headers: Record<string, string> = { ...((init.headers ?? {}) as Record<string, string>) }
-  if (session) headers.Authorization = `Bearer ${session.token}`
+  // No sign-in: the chosen visitor name only says whom a change is attributed to.
+  if (visitor) headers['X-FabricOps-Visitor'] = visitor
   let res: Response
   try {
     res = await fetch(`${API_BASE_URL}${path}`, { ...init, headers })
@@ -74,8 +75,6 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<{ data:
     }
     const hint = res.status === 429 ? retryHint(res) : ''
     if (hint) message = `${message.replace(/\.$/, '')}.${hint}`
-    // A rejected token means the session is over (expired, signed out elsewhere, or disabled): back to sign-in.
-    if (res.status === 401 && session) clearSession()
     throw new ApiError(res.status, code, message, details)
   }
   if (res.status === 204) return { data: undefined as T, status: res.status }
@@ -101,12 +100,6 @@ const jsonInit = (method: string, body: unknown, headers: Record<string, string>
 })
 
 export const api = {
-  login: async (username: string, password: string) =>
-    (await request<Session>('/api/auth/login', jsonInit('POST', { username, password }))).data,
-  logout: async () => {
-    await request<void>('/api/auth/logout', { method: 'POST' })
-  },
-  me: (signal?: AbortSignal) => get<Session['user']>('/api/auth/me', signal),
 
   health: (signal?: AbortSignal) => get<HealthResponse>('/health', signal),
   scenarios: (signal?: AbortSignal) => get<ScenarioInfo[]>('/api/scenarios', signal),
@@ -147,7 +140,7 @@ export const api = {
   getChunk: (chunkId: string, signal?: AbortSignal) =>
     get<DocumentChunk>(`/api/documents/chunks/${encodeURIComponent(chunkId)}`, signal),
 
-  /** Approve or reject as the signed-in user (the backend records who, from the session). */
+  /** Approve or reject; the backend records it under the visitor name chosen on the home page. */
   decide: async (proposalId: string, body: DecisionRequest) =>
     (await request<ProposalView>(`/api/proposals/${encodeURIComponent(proposalId)}/decision`, jsonInit('POST', body)))
       .data,

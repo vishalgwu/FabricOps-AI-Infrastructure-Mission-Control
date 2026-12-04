@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api/client'
 import type { Run } from '../api/types'
-import { can, useSession } from '../auth'
+import { useVisitor } from '../visitor'
 import { ErrorBox, Loading, Section, StatusBadge } from '../components/Common'
 import { EvidenceTable } from '../components/EvidenceTable'
 import { Inspector, type Selection } from '../components/Inspector'
@@ -16,7 +16,7 @@ import { links } from '../router'
 export default function RunPage({ runId, pollActiveMs, pollWaitingMs }: { runId: string; pollActiveMs?: number; pollWaitingMs?: number }) {
   const { result, reload } = useRunData(runId, pollActiveMs, pollWaitingMs)
   const [selection, setSelection] = useState<Selection>(null)
-  const mayExecute = can(useSession(), 'operator')
+  const mayExecute = useVisitor() !== null
   const queued = result.state === 'ready' && result.data.run.status === 'CREATED'
   // A run still queued when its page opens (for example after a refresh right after starting) is sent for
   // execution again; the backend makes a repeat harmless.

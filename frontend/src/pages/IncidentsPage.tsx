@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ApiError, api } from '../api/client'
-import { can, useSession } from '../auth'
+import { useVisitor } from '../visitor'
 import type { ScenarioInfo, Severity } from '../api/types'
 import { DataSourceNote, DataTag, Empty, ErrorBox, Loading, Pager, Section } from '../components/Common'
 import { SCENARIO_LABELS, formatTime } from '../format'
@@ -13,7 +13,7 @@ const SEVERITIES: Severity[] = ['unknown', 'low', 'medium', 'high', 'critical']
 export default function IncidentsPage() {
   const [offset, setOffset] = useState(0)
   const { result, reload } = useLoad((signal) => api.listIncidents(PAGE, offset, signal), `incidents-${offset}`)
-  const mayCreate = can(useSession(), 'operator')
+  const mayCreate = useVisitor() !== null
   return (
     <div>
       <h2>Incidents</h2>
@@ -21,7 +21,7 @@ export default function IncidentsPage() {
         <IncidentForm />
       ) : (
         <p className="hint" role="status">
-          Your role can read incidents and runs. Creating incidents and starting investigations needs an operator.
+          You can read incidents and runs. To create incidents and start investigations, choose Owner or Reviewer on the home page.
         </p>
       )}
       <Section id="list" title="Existing incidents">

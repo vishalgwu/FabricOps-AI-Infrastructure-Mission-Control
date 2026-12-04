@@ -15,8 +15,8 @@ export default function About() {
         <li>Hypotheses are suggestions for a human to review. They are not diagnoses.</li>
         <li>When evidence is stale or missing, FabricOps abstains and says what it needs.</li>
         <li>It only proposes next steps. It has no way to run them, and approving a proposal only records a decision.</li>
-        <li>Everyone signs in. Viewers can read, operators can also start investigations, and only reviewers can approve or reject.</li>
-        <li>Investigations are limited per person and per day, because each one can call a paid model.</li>
+        <li>There is no sign-in. Visitors choose Owner or Reviewer; both can do everything, and the name only records who did what.</li>
+        <li>Investigations are limited per visitor per hour and for the whole site per day, because each one can call a paid model.</li>
       </ul>
       <h3>Data credit</h3>
       <p>

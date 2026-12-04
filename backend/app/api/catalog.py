@@ -4,14 +4,13 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
 from app.api.deps import get_docs, get_fixtures
-from app.auth.deps import current_user
 from app.core.errors import NotFoundError
 from app.retrieval.index import DocumentIndex
 from app.schemas.common import ScenarioType, Severity
 from app.schemas.domain import DocumentChunk, Host
 from app.schemas.fixtures import DataSource, ScenarioFixture
 
-router = APIRouter(prefix="/api", dependencies=[Depends(current_user)])
+router = APIRouter(prefix="/api")
 
 
 class ScenarioInfo(BaseModel):
