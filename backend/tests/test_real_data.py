@@ -176,3 +176,58 @@ def test_a_long_incident_description_still_retrieves_documentation():
     q = search_query("KV cache pressure", "latency " * 400)
     assert len(q) <= MAX_QUERY_CHARS and q.startswith("KV cache pressure.") and not q.endswith("laten")
     assert search_query("Short", "one  two\nthree") == "Short. one two three"
+
+
+# ---------------- a narrow repair of one copying slip (seen from gpt-4.1 on this slice) ----------------
+
+def run_real(tmp_path, answer):
+    provider = MockProvider(answer)
+    client = signed_in_client(create_app(str(tmp_path / "fix.db"), provider=provider), role="operator")
+    info = next(s for s in client.get("/api/scenarios").json() if s["scenario_type"] == "real_gpu_trace")
+    inc = client.post("/api/incidents", json={
+        "title": info["title"], "description": info["description"], "scenario_type": "real_gpu_trace",
+        "severity": "unknown", "affected_hosts": [AFFECTED]}).json()
+    run = client.post(f"/api/incidents/{inc['id']}/runs").json()
+    return client, client.get(f"/api/runs/{run['id']}").json()
+
+
+def citing(*ids):
+    def answer(req):
+        a = careful_answer(req)
+        a["hypotheses"][0]["citations"] = list(ids)
+        return a
+    return answer
+
+
+def test_a_document_id_missing_only_its_chunk_number_is_corrected_and_disclosed(tmp_path):
+    client, run = run_real(tmp_path, citing("DS-ALI-2020:1.0:what-the-trace-cannot-tell-you"))
+    assert run["status"] == "COMPLETE"
+    report = client.get(f"/api/runs/{run['id']}/report").json()
+    assert report["hypotheses"][0]["citations"] == ["DS-ALI-2020:1.0:what-the-trace-cannot-tell-you:0"]
+    assert any("was read as 'DS-ALI-2020:1.0:what-the-trace-cannot-tell-you:0'" in x for x in report["limitations"])
+
+
+@pytest.mark.parametrize("bad", [
+    "DS-ALI-2020:1.0",                             # matches several passages: ambiguous
+    "DS-ALI-2020:1.0:what-the-trace-cannot-tell",  # a different, unknown section
+    "RB-NET-001:1.0:symptoms",                     # not retrieved for this run
+])
+def test_any_other_unknown_document_id_is_still_rejected(tmp_path, bad):
+    _, run = run_real(tmp_path, citing(bad))
+    assert run["status"] == "FAILED" and run["error_code"] == "model_output_rejected"
+
+
+def test_an_observation_without_evidence_is_still_rejected(tmp_path):
+    def answer(req):
+        a = careful_answer(req)
+        a["observations"].append({"statement": "No logs are available.", "evidence_ids": []})
+        return a
+    _, run = run_real(tmp_path, answer)
+    assert run["status"] == "FAILED" and run["error_code"] == "model_output_rejected"
+
+
+def test_the_prompt_says_to_copy_ids_exactly_and_where_absences_go():
+    from app.llm.prompt import SYSTEM_PROMPT
+
+    assert "character for character" in SYSTEM_PROMPT and '":0"' in SYSTEM_PROMPT
+    assert "never an observation" in SYSTEM_PROMPT

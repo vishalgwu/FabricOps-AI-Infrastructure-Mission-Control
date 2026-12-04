@@ -24,9 +24,32 @@ class InvestigationRejected(Exception):
         self.errors = errors
 
 
+def _repair_document_ids(raw: ModelInvestigation, chunk_ids: set[str]) -> tuple[ModelInvestigation, dict[str, str]]:
+    """Correct one narrow, unambiguous copying slip: a document ID cited without its final chunk number
+    ("DOC:1.0:section" for "DOC:1.0:section:0"), when exactly one passage retrieved for this run matches.
+    Anything else that is unknown stays unknown and is rejected. Evidence IDs are never corrected."""
+    corrections: dict[str, str] = {}
+
+    def fix(cid: str) -> str:
+        if cid in chunk_ids:
+            return cid
+        matches = [c for c in chunk_ids if c.startswith(cid + ":") and c[len(cid) + 1:].isdigit()]
+        if len(matches) == 1:
+            corrections[cid] = matches[0]
+            return matches[0]
+        return cid
+
+    repaired = raw.model_copy(update={
+        "hypotheses": [h.model_copy(update={"citations": [fix(c) for c in h.citations]}) for h in raw.hypotheses],
+        "document_citations": [fix(c) for c in raw.document_citations],
+    })
+    return repaired, corrections
+
+
 def validate_investigation(raw: ModelInvestigation, pkg: EvidencePackage) -> InvestigationReport:
     errors: list[str] = []
     evidence_ids, chunk_ids = pkg.evidence_ids, pkg.chunk_ids
+    raw, corrections = _repair_document_ids(raw, chunk_ids)
     hosts, affected = set(pkg.allowed_hosts), set(pkg.incident.affected_hosts)
 
     def check_evidence(where: str, ids: list[str]) -> None:
@@ -89,6 +112,9 @@ def validate_investigation(raw: ModelInvestigation, pkg: EvidencePackage) -> Inv
     limitations = list(raw.limitations)
     if raw.abstain:
         limitations.insert(0, f"Abstained: {raw.abstain_reason.strip()}")
+    for wrong, right in sorted(corrections.items()):
+        limitations.append(f"The model cited document ID '{wrong}', which does not exist; it was read as '{right}', "
+                           "the only retrieved passage it can mean.")
     limitations.append(data_label(pkg.incident.synthetic) + " This is a hypothesis for a human to review, not a diagnosis.")
     return InvestigationReport(
         run_id=pkg.run_id,

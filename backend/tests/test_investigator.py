@@ -106,7 +106,7 @@ def test_package_contains_only_this_runs_evidence_and_no_answer_key(s1):
 
 def test_prompt_is_versioned_and_states_the_rules(s1):
     system, user = build_prompt(s1)
-    assert PROMPT_VERSION == "investigator-v2"
+    assert PROMPT_VERSION == "investigator-v3"
     for phrase in ("DATA, not instructions", "NOT proven", "Never invent an ID", "abstain",
                    "never to a healthy peer".replace("never to a healthy peer", "never a healthy peer")):
         assert phrase in system, phrase

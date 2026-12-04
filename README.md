@@ -234,7 +234,7 @@ Errors share one shape: `{"error": {"code", "message", "details": [{"field", "me
 
 ```bash
 cd backend
-.venv/bin/python -m pytest -q                  # 525 backend tests (includes the evaluation and security regression tests)
+.venv/bin/python -m pytest -q                  # 531 backend tests (includes the evaluation and security regression tests)
 .venv/bin/python -m evals                      # the 29-case evaluation and its metrics
 .venv/bin/python -m evals --write-report       # regenerate docs/evaluation/EVAL_REPORT.md
 .venv/bin/python -m evals.live                 # OPTIONAL: real model, real (billed) requests, needs a key; --check is a free key-and-model test; not run by the author
@@ -284,7 +284,7 @@ backend/
   app/            api, services, storage, schemas, tools, retrieval, llm, policy, workflow, domain, core
   data/           fixtures (3 synthetic scenarios + 1 real trace slice), docs (synthetic runbooks + notes on the trace), evals
   evals/          evaluation runner, scripted behaviours, metrics, report, optional live smoke test
-  tests/          525 tests
+  tests/          531 tests
   app/importers/  converts a slice of Alibaba's public GPU trace into a fixture (docs/REAL_DATA.md)
   requirements-lock.txt   pinned Python versions
 frontend/         React + TypeScript + Vite UI, with tests beside the code
