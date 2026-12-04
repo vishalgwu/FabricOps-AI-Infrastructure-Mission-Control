@@ -17,12 +17,41 @@ or missing, it says so and stops instead of guessing.
 > records who did what. Usage is limited per visitor and per day. See [Security limitations](#security-limitations)
 > before putting your own copy online.
 
-**Live demo:** <https://fabric-ops-ai-infrastructure-missio.vercel.app/> (Vercel; open to anyone: choose *Enter as
-Reviewer* on the home page). How it is deployed: [docs/DEPLOY_VERCEL.md](docs/DEPLOY_VERCEL.md).
+## Try it: live demo, no sign-in
 
-![A run waiting for approval: stages, proposed next step, facts, hypotheses and limitations](docs/images/02-run-waiting-approval.png)
+**<https://fabric-ops-ai-infrastructure-missio.vercel.app/>** (Vercel). Open it and click **Enter as Reviewer**: you can create incidents, run investigations and
+approve or reject proposals. There are no accounts. How it is deployed: [docs/DEPLOY_VERCEL.md](docs/DEPLOY_VERCEL.md).
 
-*An investigation of the synthetic "inference slowdown" incident, produced with the scripted demo model (a fixed script, not an AI; the grey box on the page says so). More screenshots are under [docs/images](docs/images).*
+![The home page: Enter as Reviewer or Owner, and four finished investigations to look at first](docs/images/05-home.png)
+
+### Finished investigations to look at first
+
+These ran on the live site with OpenAI `gpt-4.1` (except the abstention, which never calls a model). Each link opens
+the run read-only; nothing needs to be started.
+
+| What it shows | Data | Outcome | Open it |
+|---|---|---|---|
+| **Real data, real model.** One hour of four T4 machines from Alibaba's public GPU cluster trace: one machine at 94% CPU, a load average of about 451 and 8% GPU, against three peers. Facts with evidence IDs, two hypotheses with what is unknown, a read-only next step. Every claim was checked afterwards ([claim-support review](docs/evaluation/reviews/2026-12-04-real-trace-run_bd705daa3e25.md): 8 of 10 supported, 2 partly). | Real (CC BY 4.0) | Complete, 7.7 s | [run_bd705daa3e25](https://fabric-ops-ai-infrastructure-missio.vercel.app/#/runs/run_bd705daa3e25) |
+| **Waiting for a human.** The model proposes a controlled test on one GPU host (halve the batch size, watch KV-cache use and latency for 15 minutes); the backend, not the model, rates it risky, so it waits for approval. Nothing is ever executed. | Synthetic | Waiting for approval | [run_72c18965c0c0](https://fabric-ops-ai-infrastructure-missio.vercel.app/#/runs/run_72c18965c0c0) |
+| **Refusing to guess.** The host's newest reading is almost 5 hours old and no peer has fresh data to compare with, so it abstains without calling the model and lists what is missing. | Synthetic | Abstained, 0.3 s | [run_3e07a8765f17](https://fabric-ops-ai-infrastructure-missio.vercel.app/#/runs/run_3e07a8765f17) |
+| **A safeguard catching the model.** The model put shell syntax in its proposed next step, so the validator rejected the whole answer instead of showing it. | Synthetic | Failed: `model_output_rejected` | [run_45abfc9ac0ac](https://fabric-ops-ai-infrastructure-missio.vercel.app/#/runs/run_45abfc9ac0ac) |
+
+The runs live in the demo's database, so a link stops working if that database is reset; the home page always lists
+whatever finished runs exist.
+
+<details>
+<summary><b>Screenshot: the real-data run</b> (facts, hypotheses with counterevidence, what is missing, limitations)</summary>
+
+![The real-data run: proposed read-only step, facts from the evidence with IDs, two hypotheses with counterevidence and documentation, what is still missing, and limitations](docs/images/06-real-data-run.png)
+
+</details>
+
+<details>
+<summary><b>Screenshot: an answer the validator rejected</b></summary>
+
+![A failed run: the model's answer was rejected because the proposed next step contained shell syntax; no conclusions were produced](docs/images/07-run-rejected.png)
+
+</details>
 
 ## Who it is for and the problem it addresses
 
