@@ -20,7 +20,7 @@ export function pickExamples(runs: RunSummary[]): Example[] {
     ((r) => (r ? { run: r, title: 'Refusing to guess', text: 'The telemetry was stale and a peer had none, so it abstained without calling the model and listed exactly what is missing.' } : null))(
       find((r) => r.status === 'ABSTAINED'),
     ),
-    ((r) => (r ? { run: r, title: 'A safeguard catching the model', text: 'The model cited an ID that did not exist, so the validator rejected the whole answer instead of showing it.' } : null))(
+    ((r) => (r ? { run: r, title: 'A safeguard catching the model', text: 'The model's answer broke one of the validator's rules (for example a shell command in the proposed step, or a claim without evidence), so the whole answer was rejected instead of shown.' } : null))(
       find((r) => r.status === 'FAILED' && r.error_code === 'model_output_rejected'),
     ),
   ]
