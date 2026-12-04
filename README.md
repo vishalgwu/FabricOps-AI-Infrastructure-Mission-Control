@@ -1,33 +1,56 @@
-# FabricOps — AI Infrastructure Mission Control
+<div align="center">
 
-FabricOps is an independent portfolio project: an assistant that helps an engineer investigate a failure in the
-infrastructure that runs AI workloads. It gathers evidence, asks a language model for hypotheses, checks every claim
-against that evidence, and recommends a **safe next diagnostic step** for a human to review. When the evidence is stale
-or missing, it says so and stops instead of guessing.
+# FabricOps
 
-> **Disclaimer.** FabricOps is not affiliated with, endorsed by, or a product of any hardware or infrastructure vendor.
-> It makes no claim of production accuracy.
->
-> **Mostly synthetic data, one real slice.** Three scenarios and all runbooks are fabricated and labelled as such.
-> The fourth scenario replays one hour of four machines from Alibaba's public 2020 GPU cluster trace (CC BY 4.0),
-> labelled *real data* everywhere ([docs/REAL_DATA.md](docs/REAL_DATA.md)). No customer data is used, and there is
-> no connector to live systems.
->
-> **No sign-in.** The home page offers two ways in, *Reviewer* and *Owner*; both can do everything, and the name only
-> records who did what. Usage is limited per visitor and per day. See [Security limitations](#security-limitations)
-> before putting your own copy online.
+### An AI incident investigator for GPU infrastructure that shows its evidence, says when it doesn't know, and never runs anything without a human
 
-## Try it: live demo, no sign-in
+[![Live demo](https://img.shields.io/badge/live_demo-open_it,_no_sign--in-2557a7?style=for-the-badge)](https://fabric-ops-ai-infrastructure-missio.vercel.app/)
 
-**<https://fabric-ops-ai-infrastructure-missio.vercel.app/>** (Vercel). Open it and click **Enter as Reviewer**: you can create incidents, run investigations and
-approve or reject proposals. There are no accounts. How it is deployed: [docs/DEPLOY_VERCEL.md](docs/DEPLOY_VERCEL.md).
+![Python](https://img.shields.io/badge/Python_3.11+-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![React](https://img.shields.io/badge/React_19-20232A?logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/Postgres_(Neon)_%2F_SQLite-4169E1?logo=postgresql&logoColor=white)
+![OpenAI](https://img.shields.io/badge/OpenAI_gpt--4.1-412991?logo=openai&logoColor=white)
+![Vercel](https://img.shields.io/badge/deployed_on-Vercel-000000?logo=vercel&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-590_passing-1d6b3c)
 
-![The home page: Enter as Reviewer or Owner, and four finished investigations to look at first](docs/images/05-home.png)
+</div>
 
-### Finished investigations to look at first
+**FabricOps** helps an engineer investigate a failure in the infrastructure that runs AI workloads. It collects
+read-only telemetry, retrieves runbooks, asks a language model for hypotheses, and then **checks every claim against
+the evidence** before showing it. If the data is stale it **abstains instead of guessing**. It only **proposes** a next
+diagnostic step, and the backend decides whether a human must approve it. No code path executes anything.
 
-These ran on the live site with OpenAI `gpt-4.1` (except the abstention, which never calls a model). Each link opens
-the run read-only; nothing needs to be started.
+<p align="center">
+  <a href="https://fabric-ops-ai-infrastructure-missio.vercel.app/"><img src="docs/images/05-home.png" alt="The FabricOps home page: Enter as Reviewer or Owner, and four finished investigations to look at first" width="860"></a>
+</p>
+
+## In 30 seconds
+
+| | |
+|---|---|
+| **The problem** | LLMs can speed up incident response, but they invent causes, misread stale data and suggest unsafe commands. You can't hand them the keys. |
+| **The approach** | Put the model inside a fixed, bounded workflow: typed read-only tools, a strict output schema, a validator that rejects any unsupported claim, a risk policy written in code, and human approval bound to the exact proposal. |
+| **The evidence it works** | Running live with OpenAI `gpt-4.1` on **real data from Alibaba's public GPU cluster trace**. A 29-case safety evaluation passes in full, a security review fixed 10 issues, and 504 backend and 86 frontend tests pass. |
+| **Try it** | **[Open the live demo](https://fabric-ops-ai-infrastructure-missio.vercel.app/)** and click **Enter as Reviewer**. No account needed. Or open one of the [finished investigations below](#see-it-work). |
+
+## What this project demonstrates
+
+| Skill | What is in the code | Where to look |
+|---|---|---|
+| **LLM engineering** | Provider-agnostic adapters (OpenAI, Anthropic, scripted demo, mock); strict structured output; versioned prompts; a validator that rejects invented IDs, out-of-scope hosts and guesses worded as facts; abstention before any model call | [`app/llm/`](backend/app/llm), [`validator.py`](backend/app/llm/validator.py) |
+| **Retrieval (RAG)** | Versioned runbook chunks, BM25 search, citations that open the exact passage, retrieved text treated as untrusted data | [`app/retrieval/`](backend/app/retrieval) |
+| **AI safety by design** | Risk classes decided in backend code (not by the model); approvals bound to a SHA-256 hash of the proposal, with expiry; prompt injection cannot add tools, hosts or actions; no execution code anywhere (a test checks this) | [`app/policy/`](backend/app/policy), [threat review](docs/security/THREAT_REVIEW.md) |
+| **Backend engineering** | FastAPI + Pydantic; a run state machine enforced with compare-and-swap in the database; idempotent starts; one SQL layer for SQLite and Postgres; per-visitor and site-wide usage limits | [`app/workflow/engine.py`](backend/app/workflow/engine.py), [`app/storage/`](backend/app/storage) |
+| **Real data handling** | An importer for a public trace (CC BY 4.0) with checksums, license and change list, labelled *real* end to end | [`importers/alibaba_gpu_2020.py`](backend/app/importers/alibaba_gpu_2020.py), [REAL_DATA.md](docs/REAL_DATA.md) |
+| **Evaluation** | A 29-case harness with expected behaviour stored outside the model's input; a claim-by-claim support rubric applied to a real run | [eval report](docs/evaluation/EVAL_REPORT.md), [claim review](docs/evaluation/reviews/2026-12-04-real-trace-run_bd705daa3e25.md) |
+| **Frontend** | React 19 + TypeScript: live run timeline, evidence and citation inspectors, a report that keeps facts, hypotheses and unknowns apart, an approval panel | [`frontend/src/`](frontend/src) |
+| **Shipping it** | Serverless on Vercel with Neon Postgres; investigations run in their own request; CSP and HSTS; secrets redacted from logs | [DEPLOY_VERCEL.md](docs/DEPLOY_VERCEL.md), [`vercel.json`](vercel.json) |
+
+## See it work
+
+These four investigations ran on the live site. Each link opens the full run read-only, so nothing needs to be started.
 
 | What it shows | Data | Outcome | Open it |
 |---|---|---|---|
@@ -36,8 +59,8 @@ the run read-only; nothing needs to be started.
 | **Refusing to guess.** The host's newest reading is almost 5 hours old and no peer has fresh data to compare with, so it abstains without calling the model and lists what is missing. | Synthetic | Abstained, 0.3 s | [run_3e07a8765f17](https://fabric-ops-ai-infrastructure-missio.vercel.app/#/runs/run_3e07a8765f17) |
 | **A safeguard catching the model.** The model put shell syntax in its proposed next step, so the validator rejected the whole answer instead of showing it. | Synthetic | Failed: `model_output_rejected` | [run_45abfc9ac0ac](https://fabric-ops-ai-infrastructure-missio.vercel.app/#/runs/run_45abfc9ac0ac) |
 
-The runs live in the demo's database, so a link stops working if that database is reset; the home page always lists
-whatever finished runs exist.
+All but the abstention used OpenAI `gpt-4.1`. The runs live in the demo's database, so a link stops working if that
+database is reset; the home page always lists whatever finished runs exist.
 
 <details>
 <summary><b>Screenshot: the real-data run</b> (facts, hypotheses with counterevidence, what is missing, limitations)</summary>
@@ -52,6 +75,19 @@ whatever finished runs exist.
 ![A failed run: the model's answer was rejected because the proposed next step contained shell syntax; no conclusions were produced](docs/images/07-run-rejected.png)
 
 </details>
+
+<details>
+<summary><b>Screenshot: a run waiting for approval</b> (local, with the scripted demo model)</summary>
+
+![A run waiting for approval: stages, proposed next step, facts, hypotheses and limitations](docs/images/02-run-waiting-approval.png)
+
+</details>
+
+> **Honest scope.** This is an independent portfolio project, not affiliated with any hardware or infrastructure
+> vendor, and it makes no claim of production accuracy. Three scenarios and all runbooks are synthetic and labelled
+> as such; the fourth replays a public, anonymised trace ([REAL_DATA.md](docs/REAL_DATA.md)). There is no connector
+> to live systems. The demo is open on purpose: *Reviewer* and *Owner* both have full access, the name only records
+> who did what, and usage is capped per visitor and per day ([security limitations](#security-limitations)).
 
 ## Who it is for and the problem it addresses
 
@@ -87,7 +123,7 @@ flowchart LR
     G -- no --> A[Abstain<br/>no model call]
     G -- yes --> M[Model: one request] --> V[Validate every ID,<br/>scope and wording]
     V --> P[Policy: risk class<br/>and approval]
-    A --> S[(SQLite)]
+    A --> S[(SQLite or Postgres)]
     P --> S
     S --> API
 ```
@@ -97,7 +133,7 @@ The model is a provider behind one interface: the OpenAI API, the Anthropic API,
 
 ## Technology
 
-Python 3.11+ with FastAPI, Pydantic and SQLite; React, TypeScript and Vite; pytest and vitest; lexical (BM25) retrieval; the OpenAI and Anthropic SDKs, each behind its own adapter. No Docker, no embeddings, no vector database.
+Python 3.11+ with FastAPI, Pydantic, SQLite and Postgres; React, TypeScript and Vite; pytest and vitest; lexical (BM25) retrieval; the OpenAI and Anthropic SDKs, each behind its own adapter. No Docker, no embeddings, no vector database.
 
 ## Prerequisites
 
@@ -158,15 +194,15 @@ OPENAI_API_KEY=sk-...your key...
 
 (optionally `FABRICOPS_LLM_MODEL=` to pick a model; the default for OpenAI is `gpt-4.1`). The file is git-ignored. The backend reads `FabricOps/.env` and `FabricOps/backend/.env` wherever you start it from (the backend one wins if both set something). Save the file as UTF-8 (a text editor does this; PowerShell's `echo ... > .env` writes UTF-16, which the backend refuses with a clear message). Restart the backend **without** `FABRICOPS_LLM_PROVIDER=demo` in the shell. Before spending anything, run the free check `python -m evals.live --check`, which asks only whether the key works and the model is available to it. For Anthropic use `FABRICOPS_LLM_PROVIDER=anthropic` and `ANTHROPIC_API_KEY`.
 
-Both real adapters are covered by unit tests against fake clients but **have never been run against the live APIs** by the project's author. Without either a key or the demo model, the stale-telemetry scenario still works (it abstains before a model is needed) and the other two end in a clear "no API credentials" failure.
+The OpenAI adapter has run on the live deployment (`gpt-4.1`, synthetic and real data); the Anthropic adapter is tested only against fake clients. Without either a key or the demo model, the stale-telemetry scenario still works (it abstains before a model is needed) and the other two end in a clear "no API credentials" failure.
 
 ## Deploy online (Vercel)
 
 The whole app (frontend, backend and a hosted Postgres database) can run in one Vercel project. Step-by-step
 instructions, including what it costs: [docs/DEPLOY_VERCEL.md](docs/DEPLOY_VERCEL.md).
 The deployment configuration is `vercel.json`, `requirements.txt` and `api/index.py` at the repository root. The
-live demo runs this way, with Neon Postgres and OpenAI `gpt-4.1` (checked on 2026-12-04: a free abstaining
-run, and one paid model run that ended waiting for approval).
+live demo runs this way, with Neon Postgres and OpenAI `gpt-4.1` (checked on 2026-12-04: abstaining runs, model runs
+that ended waiting for approval, a complete run on the real trace, and answers the validator rejected).
 
 ## Environment variables
 
@@ -202,7 +238,7 @@ Workflow limits (tool calls, hosts, time range, evidence records, document chunk
 1. **Incidents:** pick a built-in scenario (the form fills itself in) and **Create incident**.
 2. **Start investigation.** The run page updates by itself.
 3. **Read the result:** facts, hypotheses with counterevidence, limitations, and what is missing are separate. Click any evidence or documentation ID to open the stored record or the exact runbook passage.
-4. **Review the proposal.** It shows the risk class the backend assigned and, when approval is needed and you are a reviewer, the approve and reject form. The decision is recorded under your account.
+4. **Review the proposal.** It shows the risk class the backend assigned and, when approval is needed, the approve and reject form. The decision is recorded under the name you chose (Owner or Reviewer).
 5. **Run history** lists everything; a refresh reloads it all from the server.
 
 A guided five-minute walkthrough is in [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md). The four built-in scenarios are *inference slowdown* (one host, healthy peers; ends waiting for approval), *isolated link instability* (one host, healthy peers; read-only proposal), *stale or missing telemetry* (abstains) and *real GPU trace* (real data from a public trace: high CPU load with mostly idle GPUs on one machine, compared with three peers; the scripted demo model abstains on it because it only knows the synthetic scenarios).
@@ -254,10 +290,10 @@ cd backend
 .venv/bin/python -m pytest -q                  # 504 backend tests (includes the evaluation and security regression tests)
 .venv/bin/python -m evals                      # the 29-case evaluation and its metrics
 .venv/bin/python -m evals --write-report       # regenerate docs/evaluation/EVAL_REPORT.md
-.venv/bin/python -m evals.live                 # OPTIONAL: real model, real (billed) requests, needs a key; --check is a free key-and-model test; not run by the author
+.venv/bin/python -m evals.live                 # OPTIONAL: real model, real (billed) requests, needs a key; --check is a free key-and-model test
 
 cd ../frontend
-npm test                                       # 83 frontend tests
+npm test                                       # 86 frontend tests
 npm run build                                  # type-check and production build
 npm run lint
 ```
@@ -270,8 +306,8 @@ Phases 00 to 12 of the [build guide](docs/guide/phases) are complete. Each phase
 
 ## Known limitations
 
-- **The real model path is unproven.** The OpenAI and Anthropic adapters and their request shapes (structured output, reasoning effort, refusal handling) were written from the SDKs and tested only against fake clients. Whether your account and chosen model accept the request is found out by `python -m evals.live --check` and then the live smoke test. The inference-slowdown and link-instability scenarios have been run only with scripted or mock answers.
-- **No measurement of answer quality** and no manual claim-support review (see above).
+- **The real model path is lightly tested.** OpenAI `gpt-4.1` has answered a handful of times on the live site (see [See it work](#see-it-work) and the release notes): some answers passed, some were rejected by the validator. That shows the path works, not how often answers are good. The Anthropic adapter is tested only against fake clients.
+- **Answer quality is not measured.** One real run has had a claim-by-claim support review, done by an AI and not yet confirmed by a person (see above); that is a worked example, not a rate.
 - **Citation relevance is not machine-checked.** Only that a cited passage exists and was retrieved for the run.
 - **The risk policy is keyword-based.** It errs toward requiring approval but can misjudge unusual wording. The real backstop is that nothing is ever executed.
 - **Retrieval is a lexical baseline** tested on a handful of curated queries; very short queries can match weakly.
