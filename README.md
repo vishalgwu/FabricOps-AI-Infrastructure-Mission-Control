@@ -11,7 +11,11 @@ or missing, it says so and stops instead of guessing.
 > **Synthetic data.** Every incident, telemetry reading, configuration and runbook in this repository is fabricated and
 > labelled as such. No real customer, vendor or production data is used, and there is no connector to real systems.
 >
-> **Local demo only.** There is no authentication and no rate limiting. Do not expose it to a network.
+> **Sign-in required.** Every account is created by the person who runs the server, and usage is limited per person
+> and per day. See [Security limitations](#security-limitations) before putting your own copy online.
+
+**Live demo:** <https://fabric-ops-ai-infrastructure-missio.vercel.app/> (Vercel; sign-in needed, accounts are not
+public). How it is deployed: [docs/DEPLOY_VERCEL.md](docs/DEPLOY_VERCEL.md).
 
 ![A run waiting for approval: stages, proposed next step, facts, hypotheses and limitations](docs/images/02-run-waiting-approval.png)
 
