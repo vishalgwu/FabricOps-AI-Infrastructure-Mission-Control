@@ -30,10 +30,10 @@ behaviour, it was verified with a scripted model, a mock, or a fake client. That
 
 | Item | Status | Evidence |
 |---|---|---|
-| Three scenarios load | Met | `tests/test_schemas.py::test_three_scenarios_load` |
+| Three scenarios load | Met | `tests/test_schemas.py::test_all_scenarios_load` (a fourth, real-data scenario was added later: [REAL_DATA.md](REAL_DATA.md)) |
 | Pydantic rejects malformed data | Met | `tests/test_schemas.py` (unit, timestamp, unknown-host, missing-field cases) |
 | Timestamps and units explicit | Met | One unit per metric; UTC-only timestamps (`tests/test_schemas.py::test_naive_timestamp_rejected`) |
-| Fixtures labelled synthetic | Met | `tests/test_schemas.py::test_all_fixtures_labelled_synthetic` |
+| Fixtures labelled synthetic | Met | `tests/test_schemas.py::test_every_fixture_is_labelled_synthetic_or_real_consistently`; the one real-data fixture is labelled real and a mislabelled fixture is rejected (`tests/test_real_data.py::test_a_mislabelled_fixture_is_rejected`) |
 | Expected answers stored separately | Met | `backend/data/evals/`; `tests/test_schemas.py::test_runtime_code_never_reads_the_answer_key` |
 
 ## Gate 3: telemetry tools
@@ -130,8 +130,8 @@ Caveat: retrieval is a lexical baseline tested on a handful of curated queries. 
 
 ## Not met, or not verified
 
-- The real Anthropic path (live request shape, refusal fallbacks, real answers) has not been exercised.
+- The real OpenAI path was exercised on 2026-12-04, on the live Vercel deployment: one *inference slowdown* run with `gpt-4.1` answered in about 10 seconds, passed validation and ended waiting for approval. That is one run, not a measurement. The Anthropic path has still not been exercised.
 - No manual claim-support review has been done, so there is no statement about whether a real model's claims are supported.
-- Latency and token cost have never been measured on a real run.
+- Latency and token cost have not been measured beyond that single run.
 - Sign-in and usage limits were added after the review (see the release notes); they are basic: no two-factor sign-in, no self sign-up, and limits can be passed by one under a race.
 - The Python lock file was generated and tested on Windows only.

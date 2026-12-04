@@ -1,0 +1,882 @@
+{
+  "synthetic": false,
+  "data_notice": "REAL DATA (historical): a slice of Alibaba's public GPU cluster trace from 2020 (cluster-trace-gpu-v2020, CC BY 4.0), replayed. It does not describe any live system, and nobody knows the true cause of what it shows.",
+  "scenario_id": "s4_real_gpu_trace",
+  "reference_time": "1970-01-28T10:30:36Z",
+  "incident": {
+    "id": "TRACE-2020-001",
+    "title": "High CPU load with mostly idle GPUs on t4-198908d1 (real trace)",
+    "description": "Replayed from Alibaba's public 2020 GPU cluster trace (real, historical data). In the 60 minutes before the slice ends, the instances that finished on t4-198908d1 (T4, 2 GPUs, 96 CPU cores) report an average CPU use of 94.2%, a 1-minute load average of 451.1 and GPU utilisation of 8.3% per GPU. Other T4 machines over the same period: t4-01cb9295: CPU 26.1%, load 26.6, GPU 18.6%; t4-1df159a8: CPU 17.5%, load 18.0, GPU 35.2%; t4-fa81e4f2: CPU 23.8%, load 28.7, GPU 36.9%. The importer wrote this description from the numbers; the trace has no incident report, logs or known cause.",
+    "scenario_type": "real_gpu_trace",
+    "severity": "unknown",
+    "affected_hosts": [
+      "t4-198908d1"
+    ],
+    "created_at": "1970-01-28T10:30:36Z",
+    "synthetic": false
+  },
+  "hosts": [
+    {
+      "id": "t4-198908d1",
+      "role": "T4 GPU server, trace machine 198908d13d1b02fc0a1f93c0",
+      "synthetic": false
+    },
+    {
+      "id": "t4-01cb9295",
+      "role": "T4 GPU server, trace machine 01cb92957670e37b114405a3",
+      "synthetic": false
+    },
+    {
+      "id": "t4-1df159a8",
+      "role": "T4 GPU server, trace machine 1df159a8fd602c37ade2c939",
+      "synthetic": false
+    },
+    {
+      "id": "t4-fa81e4f2",
+      "role": "T4 GPU server, trace machine fa81e4f2c1922ee2b2b2f252",
+      "synthetic": false
+    }
+  ],
+  "metrics": [
+    {
+      "host_id": "t4-198908d1",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "gpu_utilization",
+      "value": 8.1,
+      "unit": "percent",
+      "observed_at": "1970-01-28T09:32:26Z"
+    },
+    {
+      "host_id": "t4-198908d1",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "cpu_utilization",
+      "value": 94.03,
+      "unit": "percent",
+      "observed_at": "1970-01-28T09:32:26Z"
+    },
+    {
+      "host_id": "t4-198908d1",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "load_average_1m",
+      "value": 451.98,
+      "unit": "load_average",
+      "observed_at": "1970-01-28T09:32:26Z"
+    },
+    {
+      "host_id": "t4-198908d1",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "co_located_workers",
+      "value": 9.43,
+      "unit": "count",
+      "observed_at": "1970-01-28T09:32:26Z"
+    },
+    {
+      "host_id": "t4-198908d1",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "gpu_utilization",
+      "value": 8.1,
+      "unit": "percent",
+      "observed_at": "1970-01-28T09:34:19Z"
+    },
+    {
+      "host_id": "t4-198908d1",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "cpu_utilization",
+      "value": 94.03,
+      "unit": "percent",
+      "observed_at": "1970-01-28T09:34:19Z"
+    },
+    {
+      "host_id": "t4-198908d1",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "load_average_1m",
+      "value": 451.98,
+      "unit": "load_average",
+      "observed_at": "1970-01-28T09:34:19Z"
+    },
+    {
+      "host_id": "t4-198908d1",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "co_located_workers",
+      "value": 9.43,
+      "unit": "count",
+      "observed_at": "1970-01-28T09:34:19Z"
+    },
+    {
+      "host_id": "t4-198908d1",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "gpu_utilization",
+      "value": 7.89,
+      "unit": "percent",
+      "observed_at": "1970-01-28T09:49:29Z"
+    },
+    {
+      "host_id": "t4-198908d1",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "cpu_utilization",
+      "value": 94.15,
+      "unit": "percent",
+      "observed_at": "1970-01-28T09:49:29Z"
+    },
+    {
+      "host_id": "t4-198908d1",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "load_average_1m",
+      "value": 451.33,
+      "unit": "load_average",
+      "observed_at": "1970-01-28T09:49:29Z"
+    },
+    {
+      "host_id": "t4-198908d1",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "co_located_workers",
+      "value": 9.4,
+      "unit": "count",
+      "observed_at": "1970-01-28T09:49:29Z"
+    },
+    {
+      "host_id": "t4-198908d1",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "gpu_utilization",
+      "value": 7.71,
+      "unit": "percent",
+      "observed_at": "1970-01-28T10:01:21Z"
+    },
+    {
+      "host_id": "t4-198908d1",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "cpu_utilization",
+      "value": 94.27,
+      "unit": "percent",
+      "observed_at": "1970-01-28T10:01:21Z"
+    },
+    {
+      "host_id": "t4-198908d1",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "load_average_1m",
+      "value": 450.73,
+      "unit": "load_average",
+      "observed_at": "1970-01-28T10:01:21Z"
+    },
+    {
+      "host_id": "t4-198908d1",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "co_located_workers",
+      "value": 9.35,
+      "unit": "count",
+      "observed_at": "1970-01-28T10:01:21Z"
+    },
+    {
+      "host_id": "t4-198908d1",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "gpu_utilization",
+      "value": 8.81,
+      "unit": "percent",
+      "observed_at": "1970-01-28T10:10:13Z"
+    },
+    {
+      "host_id": "t4-198908d1",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "cpu_utilization",
+      "value": 94.31,
+      "unit": "percent",
+      "observed_at": "1970-01-28T10:10:13Z"
+    },
+    {
+      "host_id": "t4-198908d1",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "load_average_1m",
+      "value": 450.47,
+      "unit": "load_average",
+      "observed_at": "1970-01-28T10:10:13Z"
+    },
+    {
+      "host_id": "t4-198908d1",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "co_located_workers",
+      "value": 9.35,
+      "unit": "count",
+      "observed_at": "1970-01-28T10:10:13Z"
+    },
+    {
+      "host_id": "t4-198908d1",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "gpu_utilization",
+      "value": 9.29,
+      "unit": "percent",
+      "observed_at": "1970-01-28T10:26:47Z"
+    },
+    {
+      "host_id": "t4-198908d1",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "cpu_utilization",
+      "value": 94.42,
+      "unit": "percent",
+      "observed_at": "1970-01-28T10:26:47Z"
+    },
+    {
+      "host_id": "t4-198908d1",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "load_average_1m",
+      "value": 450.04,
+      "unit": "load_average",
+      "observed_at": "1970-01-28T10:26:47Z"
+    },
+    {
+      "host_id": "t4-198908d1",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "co_located_workers",
+      "value": 9.26,
+      "unit": "count",
+      "observed_at": "1970-01-28T10:26:47Z"
+    },
+    {
+      "host_id": "t4-01cb9295",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "gpu_utilization",
+      "value": 18.87,
+      "unit": "percent",
+      "observed_at": "1970-01-28T09:34:29Z"
+    },
+    {
+      "host_id": "t4-01cb9295",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "cpu_utilization",
+      "value": 26.92,
+      "unit": "percent",
+      "observed_at": "1970-01-28T09:34:29Z"
+    },
+    {
+      "host_id": "t4-01cb9295",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "load_average_1m",
+      "value": 27.43,
+      "unit": "load_average",
+      "observed_at": "1970-01-28T09:34:29Z"
+    },
+    {
+      "host_id": "t4-01cb9295",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "co_located_workers",
+      "value": 2.56,
+      "unit": "count",
+      "observed_at": "1970-01-28T09:34:29Z"
+    },
+    {
+      "host_id": "t4-01cb9295",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "gpu_utilization",
+      "value": 18.9,
+      "unit": "percent",
+      "observed_at": "1970-01-28T09:39:00Z"
+    },
+    {
+      "host_id": "t4-01cb9295",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "cpu_utilization",
+      "value": 26.58,
+      "unit": "percent",
+      "observed_at": "1970-01-28T09:39:00Z"
+    },
+    {
+      "host_id": "t4-01cb9295",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "load_average_1m",
+      "value": 27.13,
+      "unit": "load_average",
+      "observed_at": "1970-01-28T09:39:00Z"
+    },
+    {
+      "host_id": "t4-01cb9295",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "co_located_workers",
+      "value": 2.54,
+      "unit": "count",
+      "observed_at": "1970-01-28T09:39:00Z"
+    },
+    {
+      "host_id": "t4-01cb9295",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "gpu_utilization",
+      "value": 18.75,
+      "unit": "percent",
+      "observed_at": "1970-01-28T09:40:16Z"
+    },
+    {
+      "host_id": "t4-01cb9295",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "cpu_utilization",
+      "value": 26.36,
+      "unit": "percent",
+      "observed_at": "1970-01-28T09:40:16Z"
+    },
+    {
+      "host_id": "t4-01cb9295",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "load_average_1m",
+      "value": 26.88,
+      "unit": "load_average",
+      "observed_at": "1970-01-28T09:40:16Z"
+    },
+    {
+      "host_id": "t4-01cb9295",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "co_located_workers",
+      "value": 2.53,
+      "unit": "count",
+      "observed_at": "1970-01-28T09:40:16Z"
+    },
+    {
+      "host_id": "t4-01cb9295",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "gpu_utilization",
+      "value": 18.75,
+      "unit": "percent",
+      "observed_at": "1970-01-28T09:42:41Z"
+    },
+    {
+      "host_id": "t4-01cb9295",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "cpu_utilization",
+      "value": 26.36,
+      "unit": "percent",
+      "observed_at": "1970-01-28T09:42:41Z"
+    },
+    {
+      "host_id": "t4-01cb9295",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "load_average_1m",
+      "value": 26.88,
+      "unit": "load_average",
+      "observed_at": "1970-01-28T09:42:41Z"
+    },
+    {
+      "host_id": "t4-01cb9295",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "co_located_workers",
+      "value": 2.53,
+      "unit": "count",
+      "observed_at": "1970-01-28T09:42:41Z"
+    },
+    {
+      "host_id": "t4-01cb9295",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "gpu_utilization",
+      "value": 18.75,
+      "unit": "percent",
+      "observed_at": "1970-01-28T09:44:16Z"
+    },
+    {
+      "host_id": "t4-01cb9295",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "cpu_utilization",
+      "value": 26.36,
+      "unit": "percent",
+      "observed_at": "1970-01-28T09:44:16Z"
+    },
+    {
+      "host_id": "t4-01cb9295",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "load_average_1m",
+      "value": 26.88,
+      "unit": "load_average",
+      "observed_at": "1970-01-28T09:44:16Z"
+    },
+    {
+      "host_id": "t4-01cb9295",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "co_located_workers",
+      "value": 2.53,
+      "unit": "count",
+      "observed_at": "1970-01-28T09:44:16Z"
+    },
+    {
+      "host_id": "t4-01cb9295",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "gpu_utilization",
+      "value": 17.55,
+      "unit": "percent",
+      "observed_at": "1970-01-28T10:19:01Z"
+    },
+    {
+      "host_id": "t4-01cb9295",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "cpu_utilization",
+      "value": 23.75,
+      "unit": "percent",
+      "observed_at": "1970-01-28T10:19:01Z"
+    },
+    {
+      "host_id": "t4-01cb9295",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "load_average_1m",
+      "value": 24.29,
+      "unit": "load_average",
+      "observed_at": "1970-01-28T10:19:01Z"
+    },
+    {
+      "host_id": "t4-01cb9295",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "co_located_workers",
+      "value": 2.45,
+      "unit": "count",
+      "observed_at": "1970-01-28T10:19:01Z"
+    },
+    {
+      "host_id": "t4-1df159a8",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "gpu_utilization",
+      "value": 36.17,
+      "unit": "percent",
+      "observed_at": "1970-01-28T09:35:19Z"
+    },
+    {
+      "host_id": "t4-1df159a8",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "cpu_utilization",
+      "value": 18.24,
+      "unit": "percent",
+      "observed_at": "1970-01-28T09:35:19Z"
+    },
+    {
+      "host_id": "t4-1df159a8",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "load_average_1m",
+      "value": 18.74,
+      "unit": "load_average",
+      "observed_at": "1970-01-28T09:35:19Z"
+    },
+    {
+      "host_id": "t4-1df159a8",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "co_located_workers",
+      "value": 4.81,
+      "unit": "count",
+      "observed_at": "1970-01-28T09:35:19Z"
+    },
+    {
+      "host_id": "t4-1df159a8",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "gpu_utilization",
+      "value": 35.65,
+      "unit": "percent",
+      "observed_at": "1970-01-28T09:43:23Z"
+    },
+    {
+      "host_id": "t4-1df159a8",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "cpu_utilization",
+      "value": 17.97,
+      "unit": "percent",
+      "observed_at": "1970-01-28T09:43:23Z"
+    },
+    {
+      "host_id": "t4-1df159a8",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "load_average_1m",
+      "value": 18.44,
+      "unit": "load_average",
+      "observed_at": "1970-01-28T09:43:23Z"
+    },
+    {
+      "host_id": "t4-1df159a8",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "co_located_workers",
+      "value": 4.79,
+      "unit": "count",
+      "observed_at": "1970-01-28T09:43:23Z"
+    },
+    {
+      "host_id": "t4-1df159a8",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "gpu_utilization",
+      "value": 35.29,
+      "unit": "percent",
+      "observed_at": "1970-01-28T09:53:45Z"
+    },
+    {
+      "host_id": "t4-1df159a8",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "cpu_utilization",
+      "value": 17.68,
+      "unit": "percent",
+      "observed_at": "1970-01-28T09:53:45Z"
+    },
+    {
+      "host_id": "t4-1df159a8",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "load_average_1m",
+      "value": 18.13,
+      "unit": "load_average",
+      "observed_at": "1970-01-28T09:53:45Z"
+    },
+    {
+      "host_id": "t4-1df159a8",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "co_located_workers",
+      "value": 4.86,
+      "unit": "count",
+      "observed_at": "1970-01-28T09:53:45Z"
+    },
+    {
+      "host_id": "t4-1df159a8",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "gpu_utilization",
+      "value": 35.17,
+      "unit": "percent",
+      "observed_at": "1970-01-28T09:58:58Z"
+    },
+    {
+      "host_id": "t4-1df159a8",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "cpu_utilization",
+      "value": 17.56,
+      "unit": "percent",
+      "observed_at": "1970-01-28T09:58:58Z"
+    },
+    {
+      "host_id": "t4-1df159a8",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "load_average_1m",
+      "value": 18.0,
+      "unit": "load_average",
+      "observed_at": "1970-01-28T09:58:58Z"
+    },
+    {
+      "host_id": "t4-1df159a8",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "co_located_workers",
+      "value": 4.9,
+      "unit": "count",
+      "observed_at": "1970-01-28T09:58:58Z"
+    },
+    {
+      "host_id": "t4-1df159a8",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "gpu_utilization",
+      "value": 34.98,
+      "unit": "percent",
+      "observed_at": "1970-01-28T10:09:16Z"
+    },
+    {
+      "host_id": "t4-1df159a8",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "cpu_utilization",
+      "value": 17.19,
+      "unit": "percent",
+      "observed_at": "1970-01-28T10:09:16Z"
+    },
+    {
+      "host_id": "t4-1df159a8",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "load_average_1m",
+      "value": 17.61,
+      "unit": "load_average",
+      "observed_at": "1970-01-28T10:09:16Z"
+    },
+    {
+      "host_id": "t4-1df159a8",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "co_located_workers",
+      "value": 4.93,
+      "unit": "count",
+      "observed_at": "1970-01-28T10:09:16Z"
+    },
+    {
+      "host_id": "t4-1df159a8",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "gpu_utilization",
+      "value": 34.2,
+      "unit": "percent",
+      "observed_at": "1970-01-28T10:20:28Z"
+    },
+    {
+      "host_id": "t4-1df159a8",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "cpu_utilization",
+      "value": 16.64,
+      "unit": "percent",
+      "observed_at": "1970-01-28T10:20:28Z"
+    },
+    {
+      "host_id": "t4-1df159a8",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "load_average_1m",
+      "value": 17.05,
+      "unit": "load_average",
+      "observed_at": "1970-01-28T10:20:28Z"
+    },
+    {
+      "host_id": "t4-1df159a8",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "co_located_workers",
+      "value": 4.93,
+      "unit": "count",
+      "observed_at": "1970-01-28T10:20:28Z"
+    },
+    {
+      "host_id": "t4-fa81e4f2",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "gpu_utilization",
+      "value": 38.08,
+      "unit": "percent",
+      "observed_at": "1970-01-28T09:32:27Z"
+    },
+    {
+      "host_id": "t4-fa81e4f2",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "cpu_utilization",
+      "value": 24.75,
+      "unit": "percent",
+      "observed_at": "1970-01-28T09:32:27Z"
+    },
+    {
+      "host_id": "t4-fa81e4f2",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "load_average_1m",
+      "value": 28.83,
+      "unit": "load_average",
+      "observed_at": "1970-01-28T09:32:27Z"
+    },
+    {
+      "host_id": "t4-fa81e4f2",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "co_located_workers",
+      "value": 6.1,
+      "unit": "count",
+      "observed_at": "1970-01-28T09:32:27Z"
+    },
+    {
+      "host_id": "t4-fa81e4f2",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "gpu_utilization",
+      "value": 37.45,
+      "unit": "percent",
+      "observed_at": "1970-01-28T09:40:10Z"
+    },
+    {
+      "host_id": "t4-fa81e4f2",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "cpu_utilization",
+      "value": 24.33,
+      "unit": "percent",
+      "observed_at": "1970-01-28T09:40:10Z"
+    },
+    {
+      "host_id": "t4-fa81e4f2",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "load_average_1m",
+      "value": 29.04,
+      "unit": "load_average",
+      "observed_at": "1970-01-28T09:40:10Z"
+    },
+    {
+      "host_id": "t4-fa81e4f2",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "co_located_workers",
+      "value": 6.05,
+      "unit": "count",
+      "observed_at": "1970-01-28T09:40:10Z"
+    },
+    {
+      "host_id": "t4-fa81e4f2",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "gpu_utilization",
+      "value": 37.34,
+      "unit": "percent",
+      "observed_at": "1970-01-28T09:53:21Z"
+    },
+    {
+      "host_id": "t4-fa81e4f2",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "cpu_utilization",
+      "value": 24.04,
+      "unit": "percent",
+      "observed_at": "1970-01-28T09:53:21Z"
+    },
+    {
+      "host_id": "t4-fa81e4f2",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "load_average_1m",
+      "value": 28.91,
+      "unit": "load_average",
+      "observed_at": "1970-01-28T09:53:21Z"
+    },
+    {
+      "host_id": "t4-fa81e4f2",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "co_located_workers",
+      "value": 6.0,
+      "unit": "count",
+      "observed_at": "1970-01-28T09:53:21Z"
+    },
+    {
+      "host_id": "t4-fa81e4f2",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "gpu_utilization",
+      "value": 36.68,
+      "unit": "percent",
+      "observed_at": "1970-01-28T10:01:51Z"
+    },
+    {
+      "host_id": "t4-fa81e4f2",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "cpu_utilization",
+      "value": 23.7,
+      "unit": "percent",
+      "observed_at": "1970-01-28T10:01:51Z"
+    },
+    {
+      "host_id": "t4-fa81e4f2",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "load_average_1m",
+      "value": 28.47,
+      "unit": "load_average",
+      "observed_at": "1970-01-28T10:01:51Z"
+    },
+    {
+      "host_id": "t4-fa81e4f2",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "co_located_workers",
+      "value": 5.96,
+      "unit": "count",
+      "observed_at": "1970-01-28T10:01:51Z"
+    },
+    {
+      "host_id": "t4-fa81e4f2",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "gpu_utilization",
+      "value": 36.26,
+      "unit": "percent",
+      "observed_at": "1970-01-28T10:24:33Z"
+    },
+    {
+      "host_id": "t4-fa81e4f2",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "cpu_utilization",
+      "value": 23.17,
+      "unit": "percent",
+      "observed_at": "1970-01-28T10:24:33Z"
+    },
+    {
+      "host_id": "t4-fa81e4f2",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "load_average_1m",
+      "value": 28.56,
+      "unit": "load_average",
+      "observed_at": "1970-01-28T10:24:33Z"
+    },
+    {
+      "host_id": "t4-fa81e4f2",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "co_located_workers",
+      "value": 5.88,
+      "unit": "count",
+      "observed_at": "1970-01-28T10:24:33Z"
+    },
+    {
+      "host_id": "t4-fa81e4f2",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "gpu_utilization",
+      "value": 35.83,
+      "unit": "percent",
+      "observed_at": "1970-01-28T10:27:42Z"
+    },
+    {
+      "host_id": "t4-fa81e4f2",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "cpu_utilization",
+      "value": 23.04,
+      "unit": "percent",
+      "observed_at": "1970-01-28T10:27:42Z"
+    },
+    {
+      "host_id": "t4-fa81e4f2",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "load_average_1m",
+      "value": 28.44,
+      "unit": "load_average",
+      "observed_at": "1970-01-28T10:27:42Z"
+    },
+    {
+      "host_id": "t4-fa81e4f2",
+      "source": "alibaba-gpu-trace-2020/pai_machine_metric",
+      "metric": "co_located_workers",
+      "value": 5.86,
+      "unit": "count",
+      "observed_at": "1970-01-28T10:27:42Z"
+    }
+  ],
+  "logs": [],
+  "configs": [
+    {
+      "host_id": "t4-198908d1",
+      "source": "alibaba-gpu-trace-2020/pai_machine_spec",
+      "observed_at": "1970-01-28T10:30:36Z",
+      "settings": {
+        "gpu_type": "T4",
+        "gpu_count": 2,
+        "cpu_cores": 96,
+        "memory_gb": 512,
+        "trace_machine_id": "198908d13d1b02fc0a1f93c0"
+      }
+    },
+    {
+      "host_id": "t4-01cb9295",
+      "source": "alibaba-gpu-trace-2020/pai_machine_spec",
+      "observed_at": "1970-01-28T10:30:36Z",
+      "settings": {
+        "gpu_type": "T4",
+        "gpu_count": 2,
+        "cpu_cores": 96,
+        "memory_gb": 512,
+        "trace_machine_id": "01cb92957670e37b114405a3"
+      }
+    },
+    {
+      "host_id": "t4-1df159a8",
+      "source": "alibaba-gpu-trace-2020/pai_machine_spec",
+      "observed_at": "1970-01-28T10:30:36Z",
+      "settings": {
+        "gpu_type": "T4",
+        "gpu_count": 2,
+        "cpu_cores": 96,
+        "memory_gb": 512,
+        "trace_machine_id": "1df159a8fd602c37ade2c939"
+      }
+    },
+    {
+      "host_id": "t4-fa81e4f2",
+      "source": "alibaba-gpu-trace-2020/pai_machine_spec",
+      "observed_at": "1970-01-28T10:30:36Z",
+      "settings": {
+        "gpu_type": "T4",
+        "gpu_count": 2,
+        "cpu_cores": 96,
+        "memory_gb": 512,
+        "trace_machine_id": "fa81e4f2c1922ee2b2b2f252"
+      }
+    }
+  ],
+  "source": {
+    "name": "Alibaba cluster-trace-gpu-v2020 (PAI)",
+    "publisher": "Alibaba Group",
+    "url": "https://github.com/alibaba/clusterdata/tree/master/cluster-trace-gpu-v2020",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "citation": "Qizhen Weng et al. MLaaS in the Wild: Workload Analysis and Scheduling in Large-Scale Heterogeneous GPU Clusters. NSDI 2022.",
+    "files": [
+      "pai_machine_metric.csv (sha256 8b6592daab0373ef7fec730198b4df5891b1722c2ab4c7016249166e131402d3)",
+      "pai_machine_spec.csv (sha256 251e9e33649155a6a935fdc1dc0e90cd4698206936b60bd8fce60ff2ccd51439)"
+    ],
+    "modifications": [
+      "Kept only machines 198908d13d1b02fc0a1f93c0, 01cb92957670e37b114405a3, 1df159a8fd602c37ade2c939, fa81e4f2c1922ee2b2b2f252 and instances that ended in the 60 minutes before trace second 2370636 and lasted at most 60 minutes.",
+      "Rows skipped inside that slice: blank value: 0, over 100 percent: 0, longer than window: 0.",
+      "Times are the trace's offset seconds shown as seconds after 1970-01-01T00:00:00Z; the real dates are not published. Each sample's time is the instance's end time.",
+      "gpu_utilization is machine_gpu divided by the machine's GPU count (the trace sums over GPUs).",
+      "Renamed machine_cpu to cpu_utilization, machine_load_1 to load_average_1m and machine_num_worker to co_located_workers; rounded to two decimals. Network and I/O-wait columns were not imported.",
+      "Host IDs are the GPU type plus the first 8 characters of the trace's (already anonymised) machine ID. Machine specs from pai_machine_spec are shown as configuration dated at the slice's end, because that table has no time.",
+      "The incident title and description were written by the importer from these numbers."
+    ]
+  }
+}

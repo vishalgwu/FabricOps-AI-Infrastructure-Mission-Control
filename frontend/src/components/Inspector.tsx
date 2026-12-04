@@ -3,7 +3,7 @@ import { api } from '../api/client'
 import type { EvidenceRecord } from '../api/types'
 import { formatTime } from '../format'
 import { useLoad } from '../hooks'
-import { ErrorBox, Loading, SyntheticTag } from './Common'
+import { DataTag, ErrorBox, Loading, SyntheticTag } from './Common'
 
 export type Selection = { kind: 'evidence'; id: string } | { kind: 'citation'; id: string } | null
 
@@ -80,7 +80,9 @@ export function EvidenceDetail({ record, id }: { record: EvidenceRecord | undefi
     <div>
       <dl className="facts">
         <dt>ID</dt>
-        <dd><code>{record.id}</code> {record.synthetic ? <SyntheticTag /> : null}</dd>
+        <dd>
+          <code>{record.id}</code> <DataTag synthetic={record.synthetic} />
+        </dd>
         <dt>Host</dt>
         <dd>{record.host_id}</dd>
         <dt>Source</dt>

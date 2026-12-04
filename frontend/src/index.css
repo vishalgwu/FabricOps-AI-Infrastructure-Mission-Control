@@ -63,6 +63,9 @@ th { color: var(--muted); font-weight: 600; font-size: 0.82rem; }
 .badge-bad, .badge-approval-rejected, .badge-approval-expired, .badge-risk-write_or_deploy { background: var(--bad-bg); color: var(--bad); border-color: var(--bad); }
 .badge-risk-controlled_test { background: var(--wait-bg); color: var(--wait); border-color: var(--wait); }
 .tag-synthetic { background: var(--neutral-bg); color: var(--neutral); border-color: var(--neutral); text-transform: uppercase; font-size: 0.7rem; letter-spacing: 0.03em; }
+.tag-real { background: var(--good-bg); color: var(--good); border-color: var(--good); text-transform: uppercase; font-size: 0.7rem; letter-spacing: 0.03em; }
+.callout-real { border-color: var(--good); background: var(--neutral-bg); }
+.callout-real p { margin: 0.2rem 0; }
 .tag-warn { background: var(--wait-bg); color: var(--wait); border-color: var(--wait); }
 
 .state { padding: 0.6rem 0.8rem; border-radius: 6px; margin: 0.5rem 0; }

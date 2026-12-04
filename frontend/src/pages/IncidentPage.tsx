@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ApiError, api } from '../api/client'
 import { can, useSession } from '../auth'
-import { Empty, ErrorBox, Loading, Section, StatusBadge, SyntheticTag } from '../components/Common'
+import { DataTag, Empty, ErrorBox, Loading, Section, StatusBadge } from '../components/Common'
 import { SCENARIO_LABELS, formatDuration, formatTime } from '../format'
 import { toApiError, useLoad } from '../hooks'
 import { executeInBackground } from '../execution'
@@ -54,7 +54,7 @@ export default function IncidentPage({ incidentId }: { incidentId: string }) {
   return (
     <div>
       <h2>
-        {i.title} {i.synthetic ? <SyntheticTag /> : null}
+        {i.title} <DataTag synthetic={i.synthetic} />
       </h2>
       <dl className="facts">
         <dt>Scenario</dt>

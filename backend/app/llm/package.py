@@ -31,6 +31,14 @@ class EvidencePackage:
         return {d["id"] for d in self.documents}
 
 
+def data_label(synthetic: bool) -> str:
+    """The sentence every report carries about where its data came from."""
+    if synthetic:
+        return "All data is synthetic."
+    return ("The data is real but historical: a slice of a public cluster trace, replayed. "
+            "Nothing here describes a live system.")
+
+
 def build_package(
     run_id: str,
     incident: Incident,

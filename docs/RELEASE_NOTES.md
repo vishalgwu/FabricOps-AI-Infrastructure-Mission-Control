@@ -56,9 +56,9 @@ Not covered by this check: Linux and macOS, other Python or Node versions, and a
 
 ## Not verified (read this)
 
-- **The real model.** The OpenAI and Anthropic adapters, their request shapes (structured output, effort, refusal fallbacks) and the quality of real answers were never exercised. The adapter is tested only against a fake client. The optional live smoke test (`python -m evals.live`) exists and was not run.
+- **The real model, beyond single runs.** On 2026-12-04 the OpenAI adapter answered on the live deployment (see *Checked on the live deployment* below). The Anthropic adapter, refusal fallbacks and answer quality in general are still unexercised, and the optional live smoke test (`python -m evals.live`) has not been run.
 - **Claim support.** No manual review of whether a model's claims are supported by the evidence has been done. The rubric exists; its results log is empty.
-- **Latency and token cost** of real runs.
+- **Latency and token cost** of real runs, beyond the one run noted below.
 - **Other platforms.** Developed and tested on Windows with Python 3.13 and Node 24. The Python lock file was generated there. Linux and macOS were not tried.
 - **Anything about scale:** large inputs, many concurrent users, long uptime.
 
@@ -76,7 +76,21 @@ Not covered by this check: Linux and macOS, other Python or Node versions, and a
 - Postgres support beside SQLite (`FABRICOPS_DATABASE_URL`, or `DATABASE_URL` / `POSTGRES_URL` as Vercel sets them).
 - Request execution (`FABRICOPS_RUN_EXECUTION=request`): each investigation runs in its own `POST /api/runs/{id}/execute` request, and runs whose worker died are closed when next looked at, which is safe with many processes.
 - `vercel.json`, `requirements.txt` and `api/index.py` for one Vercel project serving the frontend and the backend, with a strict CSP and HSTS; the sign-in lockout can read the real client address from the proxy.
-- Verified: the full backend suite on both SQLite and Postgres; the Vercel entry point loaded as Vercel would and driven through a whole investigation and approval on Postgres; the sign-in, start, execute and approve flow in a browser; the built frontend under the CSP. **Not verified: an actual deployment on Vercel.**
+- Verified: the full backend suite on both SQLite and Postgres; the Vercel entry point loaded as Vercel would and driven through a whole investigation and approval on Postgres; the sign-in, start, execute and approve flow in a browser; the built frontend under the CSP. Deployed and checked on 2026-12-04 (next section).
+
+## Checked on the live deployment (2026-12-04)
+
+- `/health` answered `ok` in production; every API route answered 401 without a token; `/docs` and `/openapi.json` answered 404; the security headers from `vercel.json` were present.
+- Signed in as a reviewer in a browser. A *stale or missing telemetry* run ended **Abstained** in 413 ms with no model call.
+- One paid *inference slowdown* run with OpenAI `gpt-4.1`: the browser's start (202) was followed by its execute request (200); the model answered in about 10 seconds; the answer passed validation and the run ended **waiting for approval**, with a read-only-tool evidence list, a hypothesis with counterevidence, and a note that the logs contain instructions it ignored. This is one run: it shows the path works, not how good the answers are.
+
+## Added after v0.1.0: real data from a public GPU trace
+
+- A fourth scenario, **Real GPU trace (Alibaba 2020)**, replays one hour of four T4 machines from Alibaba's public cluster-trace-gpu-v2020 (CC BY 4.0): one machine at 94% CPU with a load average of about 451 and 8% GPU use, against three peers. See [REAL_DATA.md](REAL_DATA.md).
+- The fixture format accepts real data only with its source, license, checksums and list of changes, and the label (synthetic or real) must agree on the fixture, incident and hosts. Incidents, evidence, the prompt and every report carry it, and the UI shows a *real data* tag and the dataset credit.
+- `app/importers/alibaba_gpu_2020.py` builds the slice from the downloaded CSVs; notes on the trace's columns (`DS-ALI-2020`) were added to the document corpus. The prompt says whether data is synthetic or replayed (`investigator-v2`).
+- Fixed: an incident whose title and description ran past 300 characters made the documentation search reject its query, so no runbook was retrieved; the query is now cut at a word boundary.
+- Verified: 525 backend and 86 frontend tests, including an end-to-end run on the real slice with a scripted model. **Not verified at the time of writing: a real model's answer on the real slice.**
 
 ## Known limitations and security limitations
 

@@ -256,8 +256,8 @@ def test_tool_modules_have_no_dangerous_imports():
 
 def test_adapter_has_no_write_methods():
     public = [n for n in dir(FixtureAdapter) if not n.startswith("_")]
-    assert sorted(public) == ["as_of", "from_fixture", "known_hosts", "configs_for", "logs_for", "metrics_for"] or \
-        set(public) == {"as_of", "from_fixture", "known_hosts", "configs_for", "logs_for", "metrics_for"}
+    assert set(public) == {"as_of", "from_fixture", "known_hosts", "configs_for", "logs_for", "metrics_for",
+                           "synthetic"}
 
 
 def test_tools_do_not_mutate_fixture_data(fixtures):

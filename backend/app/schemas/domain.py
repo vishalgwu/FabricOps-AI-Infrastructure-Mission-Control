@@ -1,4 +1,4 @@
-"""Domain models for FabricOps (Phase 02). All demo data is synthetic."""
+"""Domain models for FabricOps (Phase 02). Demo data is synthetic, except the scenario replayed from a public trace."""
 import math
 import re
 from enum import Enum
@@ -29,6 +29,10 @@ METRIC_UNITS: dict[str, Unit] = {
     "packet_loss": Unit.PERCENT,
     "link_error_count": Unit.COUNT,
     "link_retrain_count": Unit.COUNT,
+    # Machine-level metrics from the public Alibaba GPU trace (see app/importers/alibaba_gpu_2020.py)
+    "cpu_utilization": Unit.PERCENT,
+    "load_average_1m": Unit.LOAD_AVERAGE,
+    "co_located_workers": Unit.COUNT,
 }
 
 _ID = r"^[A-Za-z0-9][A-Za-z0-9_.:-]*$"

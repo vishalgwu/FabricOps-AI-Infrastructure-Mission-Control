@@ -8,8 +8,10 @@ or missing, it says so and stops instead of guessing.
 > **Disclaimer.** FabricOps is not affiliated with, endorsed by, or a product of any hardware or infrastructure vendor.
 > It makes no claim of production accuracy.
 >
-> **Synthetic data.** Every incident, telemetry reading, configuration and runbook in this repository is fabricated and
-> labelled as such. No real customer, vendor or production data is used, and there is no connector to real systems.
+> **Mostly synthetic data, one real slice.** Three scenarios and all runbooks are fabricated and labelled as such.
+> The fourth scenario replays one hour of four machines from Alibaba's public 2020 GPU cluster trace (CC BY 4.0),
+> labelled *real data* everywhere ([docs/REAL_DATA.md](docs/REAL_DATA.md)). No customer data is used, and there is
+> no connector to live systems.
 >
 > **Sign-in required.** Every account is created by the person who runs the server, and usage is limited per person
 > and per day. See [Security limitations](#security-limitations) before putting your own copy online.
@@ -42,7 +44,7 @@ inside a controlled process so that what it says is checkable and what it can do
 - Execute anything. There is no execution code; approving a proposal records a decision and nothing else.
 - Connect to real infrastructure, train a model, or use multiple agents.
 - Claim to find a real root cause. Hypotheses are suggestions for a human to review.
-- Authenticate users, limit request rates, or claim production accuracy.
+- Allow self sign-up or two-factor sign-in, or claim production accuracy.
 
 ## How it works
 
@@ -50,7 +52,7 @@ inside a controlled process so that what it says is checkable and what it can do
 flowchart LR
     UI[React UI] -->|HTTP| API[FastAPI]
     API --> WF[Workflow<br/>fixed stages + limits]
-    WF --> T[Read-only tools] --> F[(Synthetic fixtures<br/>and runbooks)]
+    WF --> T[Read-only tools] --> F[(Synthetic fixtures, a real<br/>trace slice, and runbooks)]
     WF --> G{Fresh evidence?}
     G -- no --> A[Abstain<br/>no model call]
     G -- yes --> M[Model: one request] --> V[Validate every ID,<br/>scope and wording]
@@ -141,8 +143,9 @@ Both real adapters are covered by unit tests against fake clients but **have nev
 
 The whole app (frontend, backend and a hosted Postgres database) can run in one Vercel project. Step-by-step
 instructions, including creating the first account and what it costs: [docs/DEPLOY_VERCEL.md](docs/DEPLOY_VERCEL.md).
-The deployment configuration is `vercel.json`, `requirements.txt` and `api/index.py` at the repository root. It was
-checked locally against Postgres but has not yet been deployed by the author.
+The deployment configuration is `vercel.json`, `requirements.txt` and `api/index.py` at the repository root. The
+live demo runs this way, with Neon Postgres and OpenAI `gpt-4.1` (checked on 2026-12-04: sign-in, a free abstaining
+run, and one paid model run that ended waiting for approval).
 
 ## Environment variables
 
@@ -182,7 +185,7 @@ Workflow limits (tool calls, hosts, time range, evidence records, document chunk
 4. **Review the proposal.** It shows the risk class the backend assigned and, when approval is needed and you are a reviewer, the approve and reject form. The decision is recorded under your account.
 5. **Run history** lists everything; a refresh reloads it all from the server.
 
-A guided five-minute walkthrough is in [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md). The three built-in scenarios are *inference slowdown* (one host, healthy peers; ends waiting for approval), *isolated link instability* (one host, healthy peers; read-only proposal) and *stale or missing telemetry* (abstains).
+A guided five-minute walkthrough is in [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md). The four built-in scenarios are *inference slowdown* (one host, healthy peers; ends waiting for approval), *isolated link instability* (one host, healthy peers; read-only proposal), *stale or missing telemetry* (abstains) and *real GPU trace* (real data from a public trace: high CPU load with mostly idle GPUs on one machine, compared with three peers; the scripted demo model abstains on it because it only knows the synthetic scenarios).
 
 From the command line (no model needed for this scenario; use `python3` if `python` is not found). Sign in first and send the token with every request:
 
@@ -214,7 +217,7 @@ Errors share one shape: `{"error": {"code", "message", "details": [{"field", "me
 |---|---|
 | `GET /health` | Service status (no sign-in needed) |
 | `POST /api/auth/login`, `GET /api/auth/me`, `POST /api/auth/logout` | Exchange username and password for a token (repeated failures lock out with 429); who am I; end this session |
-| `GET /api/scenarios` | The built-in synthetic scenarios |
+| `GET /api/scenarios` | The built-in scenarios, each labelled synthetic or real, with the data source and license for real data |
 | `POST /api/incidents`, `GET /api/incidents`, `GET /api/incidents/{id}` | Create (operator; server sets `id`, `created_at` and `created_by`), list, read |
 | `GET /api/incidents/{id}/runs` | Runs for an incident |
 | `POST /api/runs/{id}/execute` | Do a queued run's work in this request and return the finished run (operator; used with `FABRICOPS_RUN_EXECUTION=request`; safe to repeat) |
@@ -231,13 +234,13 @@ Errors share one shape: `{"error": {"code", "message", "details": [{"field", "me
 
 ```bash
 cd backend
-.venv/bin/python -m pytest -q                  # 512 backend tests (includes the evaluation and security regression tests)
+.venv/bin/python -m pytest -q                  # 525 backend tests (includes the evaluation and security regression tests)
 .venv/bin/python -m evals                      # the 29-case evaluation and its metrics
 .venv/bin/python -m evals --write-report       # regenerate docs/evaluation/EVAL_REPORT.md
 .venv/bin/python -m evals.live                 # OPTIONAL: real model, real (billed) requests, needs a key; --check is a free key-and-model test; not run by the author
 
 cd ../frontend
-npm test                                       # 84 frontend tests
+npm test                                       # 86 frontend tests
 npm run build                                  # type-check and production build
 npm run lint
 ```
@@ -255,33 +258,34 @@ Phases 00 to 12 of the [build guide](docs/guide/phases) are complete. Each phase
 - **Citation relevance is not machine-checked.** Only that a cited passage exists and was retrieved for the run.
 - **The risk policy is keyword-based.** It errs toward requiring approval but can misjudge unusual wording. The real backstop is that nothing is ever executed.
 - **Retrieval is a lexical baseline** tested on a handful of curated queries; very short queries can match weakly.
-- **Data is synthetic and clean.** Noisy, very large or real telemetry is untested. Incidents take their data from the fixture matching their scenario type, and host IDs are checked against the scenario's inventory when a run starts.
+- **Data is mostly synthetic and clean.** The one real slice is small, historical and made of per-job averages with no logs ([docs/REAL_DATA.md](docs/REAL_DATA.md)); noisy, very large or live telemetry is untested. Incidents take their data from the fixture matching their scenario type, and host IDs are checked against the scenario's inventory when a run starts.
 - **UI scope:** it polls rather than streams and uses hash routing. The sign-in token lives in the tab's sessionStorage, so closing the tab signs you out. The page layout was checked by measuring it at desktop and phone widths and by screenshots in one browser engine.
 - **The Python lock file** was generated on one platform (Windows, Python 3.13); other platforms may resolve platform-specific extras differently. The frontend lock file is `package-lock.json`.
 
 ## Security limitations
 
-The full review, with the 10 issues it fixed and the checklist of threats and the tests that guard them, is [docs/security/THREAT_REVIEW.md](docs/security/THREAT_REVIEW.md). In short, **sign-in and usage limits are in place, but it is still not ready to put on the internet as it is**:
+The full review, with the 10 issues it fixed and the checklist of threats and the tests that guard them, is [docs/security/THREAT_REVIEW.md](docs/security/THREAT_REVIEW.md). In short, **sign-in and usage limits are in place, and the live demo runs behind them, but they are basic** (no two-factor sign-in, approximate limits):
 
 - **Accounts and roles.** Every API route except `/health` and sign-in needs a bearer token. Passwords are scrypt hashes; tokens are random and stored only as SHA-256 hashes; sessions expire; failed sign-ins lock the username and the client address for a while. There is no self sign-up, no password reset by email, and no two-factor sign-in. Behind a proxy, set `FABRICOPS_CLIENT_IP_HEADER` so the per-address lockout sees each client's own address.
 - **Usage limits** cap investigations per person (per hour and per day), incidents per person per day, and model calls and tokens per day for everyone. They are checked before a run starts, from the database; two starts at the same moment can both take the last free slot, so a limit can be passed by one.
 - **No TLS, CSP or HSTS** from the app itself; the API sends `nosniff`, `no-store`, `X-Frame-Options` and `Referrer-Policy` headers. On Vercel, the platform provides HTTPS and `vercel.json` adds a strict CSP and HSTS. Elsewhere, use a reverse proxy.
 - **Prompt injection cannot expand what the system does** (tools, hosts, actions are fixed and checked in code), **but it can still sway what the model writes.** Labelling, evidence links and human review are the defence there.
 - **Process model.** With the default background execution, startup closes interrupted runs, which is right for one local server and wrong for several workers. With `FABRICOPS_RUN_EXECUTION=request` and Postgres (the Vercel setup), several processes are fine: a run is closed as interrupted only once it is older than any run can live.
-- **Log redaction is pattern-based**; the local database is an unencrypted file (synthetic data only).
+- **Log redaction is pattern-based**; the local database is an unencrypted file (synthetic data and a public, already anonymised trace only).
 
 ## Future work
 
-A run of the evaluation and the claim-support review against the live model, with latency and cost; a relevance check for citations; a larger, independently written evaluation set; streaming updates instead of polling; a live, read-only telemetry connector (the tools already take an adapter); embeddings only if the lexical baseline is shown to fail on measured cases; a first real Vercel deployment, and a scheduled clean-up of runs left queued when nobody looks at them again.
+A run of the evaluation and the claim-support review against the live model, with latency and cost; a relevance check for citations; a larger, independently written evaluation set; streaming updates instead of polling; a live, read-only telemetry connector (the tools already take an adapter); embeddings only if the lexical baseline is shown to fail on measured cases; more and longer real-data slices (other machines and incidents in the same trace); a scheduled clean-up of runs left queued when nobody looks at them again.
 
 ## Repository layout
 
 ```
 backend/
   app/            api, services, storage, schemas, tools, retrieval, llm, policy, workflow, domain, core
-  data/           fixtures (3 scenarios), docs (synthetic runbooks), evals (answer keys + dataset)
+  data/           fixtures (3 synthetic scenarios + 1 real trace slice), docs (synthetic runbooks + notes on the trace), evals
   evals/          evaluation runner, scripted behaviours, metrics, report, optional live smoke test
-  tests/          512 tests
+  tests/          525 tests
+  app/importers/  converts a slice of Alibaba's public GPU trace into a fixture (docs/REAL_DATA.md)
   requirements-lock.txt   pinned Python versions
 frontend/         React + TypeScript + Vite UI, with tests beside the code
 api/index.py      Vercel entry point for the backend; with vercel.json and requirements.txt (see docs/DEPLOY_VERCEL.md)
@@ -290,4 +294,4 @@ docs/             DEPLOY_VERCEL, ARCHITECTURE, DEMO_SCRIPT, RELEASE_NOTES, ACCEP
 
 ## Documentation
 
-[Deploy on Vercel](docs/DEPLOY_VERCEL.md) · [Architecture](docs/ARCHITECTURE.md) · [Demo script](docs/DEMO_SCRIPT.md) · [Release notes](docs/RELEASE_NOTES.md) · [Acceptance review](docs/ACCEPTANCE_REVIEW.md) · [Security review](docs/security/THREAT_REVIEW.md) · [Evaluation report](docs/evaluation/EVAL_REPORT.md) · [Claim-support rubric](docs/evaluation/CLAIM_SUPPORT_RUBRIC.md) · [MVP specification](docs/mvp.md) · [Build guide](docs/guide) · [Phase 00 baseline audit](docs/project/BASELINE_AUDIT.md) · [Original roadmap (PDF, an earlier 14-step plan)](docs/FabricOps_Complete_Project_and_GenAI_Roadmap.pdf)
+[Deploy on Vercel](docs/DEPLOY_VERCEL.md) · [Real data](docs/REAL_DATA.md) · [Architecture](docs/ARCHITECTURE.md) · [Demo script](docs/DEMO_SCRIPT.md) · [Release notes](docs/RELEASE_NOTES.md) · [Acceptance review](docs/ACCEPTANCE_REVIEW.md) · [Security review](docs/security/THREAT_REVIEW.md) · [Evaluation report](docs/evaluation/EVAL_REPORT.md) · [Claim-support rubric](docs/evaluation/CLAIM_SUPPORT_RUBRIC.md) · [MVP specification](docs/mvp.md) · [Build guide](docs/guide) · [Phase 00 baseline audit](docs/project/BASELINE_AUDIT.md) · [Original roadmap (PDF, an earlier 14-step plan)](docs/FabricOps_Complete_Project_and_GenAI_Roadmap.pdf)

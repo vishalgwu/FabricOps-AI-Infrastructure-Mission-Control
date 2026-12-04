@@ -1,5 +1,5 @@
 {
-  "corpus_notice": "SYNTHETIC CORPUS: all documents here are written for the FabricOps demo. None is vendor documentation.",
+  "corpus_notice": "SYNTHETIC CORPUS, except DS-ALI-2020: the runbooks are written for the FabricOps demo and none is vendor documentation. DS-ALI-2020 describes a real public dataset, summarised from its README.",
   "documents": [
     {
       "document_id": "RB-KV-001",
@@ -49,6 +49,16 @@
       "version": "1.0",
       "date": "2026-02-01",
       "classification": "synthetic",
+      "status": "current"
+    },
+    {
+      "document_id": "DS-ALI-2020",
+      "title": "Data notes: Alibaba GPU cluster trace (2020)",
+      "path": "ds-ali-2020_v1.0.md",
+      "source": "https://github.com/alibaba/clusterdata/tree/master/cluster-trace-gpu-v2020",
+      "version": "1.0",
+      "date": "2026-12-04",
+      "classification": "official",
       "status": "current"
     }
   ]

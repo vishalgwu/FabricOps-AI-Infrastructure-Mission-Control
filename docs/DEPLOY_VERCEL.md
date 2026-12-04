@@ -7,9 +7,11 @@ at the repository root.
 
 **What was checked before this guide was written:** the whole backend test suite passes on Postgres as well as
 SQLite, and the function module `api/index.py` was loaded the way Vercel loads it (with `VERCEL=1`, request
-execution and a Postgres URL) and driven through a full investigation and approval. **What was not:** an actual
-deployment on Vercel. The first real deploy is the test of `vercel.json` (the rewrites, the file bundling and the
-function time limit). If something in it fails, the build or function logs on Vercel say what.
+execution and a Postgres URL) and driven through a full investigation and approval. **Then it was deployed** (the
+live demo in the README): on 2026-12-04, `/health` answered, every API route refused requests without a token, sign-in
+worked, a *stale telemetry* run abstained without a model call, and an *inference slowdown* run with OpenAI `gpt-4.1`
+finished in about 10 seconds and waited for approval. If something fails on your deployment, the build or function
+logs on Vercel say what.
 
 ## How it differs from running it locally
 

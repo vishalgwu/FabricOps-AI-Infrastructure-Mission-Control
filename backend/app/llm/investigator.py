@@ -10,7 +10,7 @@ from dataclasses import dataclass, field, replace
 
 from pydantic import ValidationError
 
-from app.llm.package import EvidencePackage
+from app.llm.package import EvidencePackage, data_label
 from app.llm.prompt import PROMPT_VERSION, build_prompt
 from app.llm.provider import (
     LLMProvider,
@@ -162,6 +162,6 @@ class Investigator:
             limitations=[
                 "Abstained before any model call: the evidence is stale, missing or insufficient.",
                 "No hardware or software cause is asserted. Restore telemetry visibility first, then re-run.",
-                "All data is synthetic.",
+                data_label(pkg.incident.synthetic),
             ],
         )

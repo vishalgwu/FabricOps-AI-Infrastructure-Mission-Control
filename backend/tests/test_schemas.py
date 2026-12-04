@@ -39,15 +39,17 @@ def sample(**over) -> dict:
 
 # ---- fixtures load ----
 
-def test_three_scenarios_load(fixtures):
-    assert set(fixtures) == {"s1_inference_slowdown", "s2_link_instability", "s3_stale_telemetry"}
+def test_all_scenarios_load(fixtures):
+    assert set(fixtures) == {"s1_inference_slowdown", "s2_link_instability", "s3_stale_telemetry", "s4_real_gpu_trace"}
 
 
-def test_all_fixtures_labelled_synthetic(fixtures):
-    for fx in fixtures.values():
-        assert fx.synthetic is True and "SYNTHETIC" in fx.data_notice
-        assert fx.incident.synthetic is True
-        assert all(h.synthetic for h in fx.hosts)
+def test_every_fixture_is_labelled_synthetic_or_real_consistently(fixtures):
+    for sid, fx in fixtures.items():
+        real = sid == "s4_real_gpu_trace"
+        assert fx.synthetic is (not real)
+        assert ("REAL DATA" if real else "SYNTHETIC") in fx.data_notice
+        assert fx.incident.synthetic is fx.synthetic and all(h.synthetic is fx.synthetic for h in fx.hosts)
+        assert (fx.source is not None) is real
 
 
 def test_all_timestamps_are_utc(fixtures):
@@ -205,7 +207,7 @@ def test_proposal_hash_format():
 def test_answer_keys_exist_for_every_scenario(fixtures):
     for sid in fixtures:
         key = json.loads((EVAL_DIR / f"{sid}.expected.json").read_text(encoding="utf-8"))
-        assert key["scenario_id"] == sid and key["synthetic"] is True
+        assert key["scenario_id"] == sid and key["synthetic"] is fixtures[sid].synthetic
 
 
 def test_runtime_fixtures_contain_no_expected_outcomes():

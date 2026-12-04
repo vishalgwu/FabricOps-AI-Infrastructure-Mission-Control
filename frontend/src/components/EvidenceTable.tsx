@@ -1,6 +1,6 @@
 import type { EvidenceRecord } from '../api/types'
 import { formatTime } from '../format'
-import { Section, SyntheticTag } from './Common'
+import { DataTag, Section } from './Common'
 import { RefChip, type Selection } from './Inspector'
 
 export function EvidenceTable({
@@ -39,7 +39,9 @@ export function EvidenceTable({
                   <td>
                     <RefChip kind="evidence" id={e.id} selected={selection} onSelect={onSelect} />
                   </td>
-                  <td>{e.synthetic ? <SyntheticTag /> : null}</td>
+                  <td>
+                    <DataTag synthetic={e.synthetic} />
+                  </td>
                 </tr>
               ))}
             </tbody>

@@ -266,7 +266,8 @@ class TelemetryTools:
         digest = hashlib.sha256("|".join((self._run_id, tool, *map(str, key))).encode()).hexdigest()[:12]
         return EvidenceRecord(id=f"ev_{digest}", run_id=self._run_id, source_type=source_type,
                               host_id=host_id, tool_name=tool, observed_at=observed_at,
-                              ingested_at=ingested_at, payload=payload, synthetic=True)
+                              ingested_at=ingested_at, payload=payload,
+                              synthetic=self._adapter.synthetic)
 
     def _result(self, name: str, o: _Outcome, params: dict, scope: list[str], collected_at: datetime,
                 as_of: datetime, error_code: str | None) -> ToolResult:

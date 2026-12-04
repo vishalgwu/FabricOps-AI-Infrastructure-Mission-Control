@@ -45,7 +45,11 @@ def test_scenarios_are_listed_with_hosts_and_a_suggested_incident(client):
     r = client.get("/api/scenarios")
     assert r.status_code == 200
     items = r.json()
-    assert [s["scenario_type"] for s in items] == ["inference_slowdown", "link_instability", "stale_telemetry"]
+    assert [s["scenario_type"] for s in items] == ["inference_slowdown", "link_instability", "stale_telemetry",
+                                                   "real_gpu_trace"]
+    real = items[3]
+    assert real["synthetic"] is False and "REAL DATA" in real["data_notice"]
+    assert real["data_source"]["license"] == "CC BY 4.0" and real["data_source"]["modifications"]
     s1 = items[0]
     assert s1["synthetic"] is True and s1["suggested_affected_hosts"] == ["gpu-h07"]
     assert {h["id"] for h in s1["hosts"]} == {"gpu-h07", "gpu-h08", "gpu-h09"}

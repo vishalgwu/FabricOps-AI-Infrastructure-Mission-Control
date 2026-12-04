@@ -20,6 +20,7 @@ export const SCENARIO_LABELS: Record<ScenarioType, string> = {
   inference_slowdown: 'Inference slowdown',
   link_instability: 'Link instability',
   stale_telemetry: 'Stale or missing telemetry',
+  real_gpu_trace: 'Real GPU trace (Alibaba 2020)',
 }
 
 export const RISK_LABELS: Record<RiskClass, string> = {

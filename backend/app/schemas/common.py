@@ -28,12 +28,14 @@ class Unit(str, Enum):
     BYTES = "bytes"
     REQUESTS_PER_SECOND = "requests_per_second"
     COUNT = "count"
+    LOAD_AVERAGE = "load_average"  # runnable tasks averaged over a period; no physical unit
 
 
 class ScenarioType(str, Enum):
     INFERENCE_SLOWDOWN = "inference_slowdown"
     LINK_INSTABILITY = "link_instability"
     STALE_TELEMETRY = "stale_telemetry"
+    REAL_GPU_TRACE = "real_gpu_trace"  # replayed from a public cluster trace: real, historical data
 
 
 class Severity(str, Enum):

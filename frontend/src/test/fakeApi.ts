@@ -128,4 +128,17 @@ export const scenarios = (): ScenarioInfo[] => [
     severity: 'unknown', synthetic: true, suggested_affected_hosts: ['gpu-h21'],
     hosts: [{ id: 'gpu-h21', role: 'gpu_inference', synthetic: true }],
   },
+  {
+    scenario_type: 'real_gpu_trace', title: 'High CPU load with mostly idle GPUs on t4-198908d1 (real trace)',
+    description: 'Replayed from a public trace.', severity: 'unknown', synthetic: false,
+    suggested_affected_hosts: ['t4-198908d1'],
+    hosts: [{ id: 't4-198908d1', role: 'T4 GPU server', synthetic: false }, { id: 't4-01cb9295', role: 'T4 GPU server', synthetic: false }],
+    data_notice: 'REAL DATA (historical): a slice of a public trace.',
+    data_source: {
+      name: 'Alibaba cluster-trace-gpu-v2020 (PAI)', publisher: 'Alibaba Group',
+      url: 'https://github.com/alibaba/clusterdata/tree/master/cluster-trace-gpu-v2020', license: 'CC BY 4.0',
+      license_url: 'https://creativecommons.org/licenses/by/4.0/', citation: 'Weng et al. NSDI 2022.',
+      files: ['pai_machine_metric.csv'], modifications: ['Kept four machines.', 'Divided GPU use by GPU count.'],
+    },
+  },
 ]

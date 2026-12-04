@@ -64,6 +64,29 @@ describe('IncidentsPage', () => {
     expect((screen.getByLabelText('Title') as HTMLInputElement).value).toBe('Slow responses on gpu-h21')
     expect(screen.getByLabelText(/gpu-h21/)).toBeTruthy()
     expect(screen.queryByLabelText(/gpu-h07/)).toBeNull()
+    expect(screen.queryByText(/REAL DATA/)).toBeNull() // synthetic scenarios show no real-data note
+  })
+
+  it('credits the source, license and changes when the real-trace scenario is chosen', async () => {
+    installFetch([[/GET \/api\/scenarios/, { body: scenarios() }], [/GET \/api\/incidents\?/, list([])]])
+    render(<IncidentsPage />)
+    fireEvent.change(await screen.findByLabelText('Scenario'), { target: { value: 'real_gpu_trace' } })
+    const note = screen.getByRole('note')
+    expect(note.textContent).toMatch(/REAL DATA \(historical\)/)
+    expect(within(note).getByRole('link', { name: 'CC BY 4.0' }).getAttribute('href')).toBe('https://creativecommons.org/licenses/by/4.0/')
+    expect(within(note).getByRole('link', { name: /cluster-trace-gpu-v2020/ })).toBeTruthy()
+    expect(within(note).getByText('Divided GPU use by GPU count.')).toBeTruthy()
+    expect(screen.getByLabelText(/t4-198908d1/)).toBeTruthy()
+  })
+
+  it('labels a real-data incident as real data, not synthetic', async () => {
+    installFetch([[/GET \/api\/scenarios/, { body: scenarios() }],
+      [/GET \/api\/incidents\?/, list([incident({ title: 'Trace incident', scenario_type: 'real_gpu_trace', synthetic: false })])]])
+    render(<IncidentsPage />)
+    const row = (await screen.findByRole('link', { name: 'Trace incident' })).closest('tr') as HTMLElement
+    expect(within(row).getByText('real data')).toBeTruthy()
+    expect(within(row).queryByText('synthetic')).toBeNull()
+    expect(within(row).getByText('Real GPU trace (Alibaba 2020)')).toBeTruthy()
   })
 
   it('shows the backend validation errors next to the form and stays on the page', async () => {
@@ -196,7 +219,7 @@ describe('App shell', () => {
   it('labels all data as synthetic on every page and navigates by URL', async () => {
     installFetch(routes)
     render(<App />)
-    expect(screen.getByRole('note').textContent).toMatch(/All data shown is synthetic/)
+    expect(screen.getByRole('note').textContent).toMatch(/Most data shown is synthetic.*real data.*Alibaba/)
     await screen.findByText(/No incidents yet/)
     window.location.hash = '#/history'
     expect(await screen.findByText(/Run history/, { selector: 'h2' })).toBeTruthy()

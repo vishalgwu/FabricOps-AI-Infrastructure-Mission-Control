@@ -1,7 +1,7 @@
 """Server-side validation of the model's answer. The model is never trusted."""
 import re
 
-from app.llm.package import EvidencePackage
+from app.llm.package import EvidencePackage, data_label
 from app.llm.schema import ModelInvestigation
 from app.schemas.common import RiskClass, Severity
 from app.schemas.domain import Hypothesis, InvestigationReport, Observation, ProposedTest
@@ -89,7 +89,7 @@ def validate_investigation(raw: ModelInvestigation, pkg: EvidencePackage) -> Inv
     limitations = list(raw.limitations)
     if raw.abstain:
         limitations.insert(0, f"Abstained: {raw.abstain_reason.strip()}")
-    limitations.append("All data is synthetic. This is a hypothesis for a human to review, not a diagnosis.")
+    limitations.append(data_label(pkg.incident.synthetic) + " This is a hypothesis for a human to review, not a diagnosis.")
     return InvestigationReport(
         run_id=pkg.run_id,
         severity=Severity.UNKNOWN if raw.abstain else pkg.incident.severity,

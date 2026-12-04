@@ -40,6 +40,11 @@ class FixtureAdapter:
             raise MalformedSourceError(f"fixture failed validation: {str(exc)[:300]}") from exc
 
     @property
+    def synthetic(self) -> bool:
+        """Whether the data is fabricated (True) or a slice of a real dataset (False)."""
+        return self._fixture().synthetic
+
+    @property
     def as_of(self) -> datetime:
         return self._fixture().reference_time
 

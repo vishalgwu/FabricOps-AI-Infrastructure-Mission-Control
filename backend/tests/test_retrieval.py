@@ -62,13 +62,18 @@ def test_every_chunk_resolves_to_source_and_version(index):
         assert c.source == entry.source and c.title == entry.title and c.date == entry.date
         assert c.id.startswith(f"{c.document_id}:{c.version}:")
         assert (DOCS_DIR / entry.path).is_file()
-        assert c.synthetic_or_official.value == "synthetic" and c.status == entry.status
+        assert c.synthetic_or_official.value == ("official" if c.document_id == "DS-ALI-2020" else "synthetic")
+        assert c.status == entry.status
         assert c.section and c.text
 
 
 def test_all_documents_labelled_synthetic_on_disk():
     for md in DOCS_DIR.glob("*.md"):
-        assert "SYNTHETIC" in md.read_text(encoding="utf-8")[:600].upper(), md.name
+        head = md.read_text(encoding="utf-8")[:600].upper()
+        if md.name.startswith("ds-ali-2020"):  # notes on a real public dataset, labelled as such
+            assert "REAL-DATA NOTES" in head and "CC BY 4.0" in head and "SYNTHETIC" not in head
+        else:
+            assert "SYNTHETIC" in head, md.name
 
 
 # ---- stable citation IDs ----

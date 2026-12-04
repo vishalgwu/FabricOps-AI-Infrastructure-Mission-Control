@@ -1,4 +1,4 @@
-"""Read-only lookups the UI needs: the available synthetic scenarios, and document chunks (so a
+"""Read-only lookups the UI needs: the available scenarios (synthetic, or replayed from a public trace), and document chunks (so a
 citation shown in a report can be opened and checked)."""
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
@@ -9,7 +9,7 @@ from app.core.errors import NotFoundError
 from app.retrieval.index import DocumentIndex
 from app.schemas.common import ScenarioType, Severity
 from app.schemas.domain import DocumentChunk, Host
-from app.schemas.fixtures import ScenarioFixture
+from app.schemas.fixtures import DataSource, ScenarioFixture
 
 router = APIRouter(prefix="/api", dependencies=[Depends(current_user)])
 
@@ -22,17 +22,20 @@ class ScenarioInfo(BaseModel):
     hosts: list[Host]
     suggested_affected_hosts: list[str]
     synthetic: bool = True
+    data_notice: str = ""
+    data_source: DataSource | None = None  # who published a real dataset, its license, and what was changed
 
 
 @router.get("/scenarios", response_model=list[ScenarioInfo])
 def list_scenarios(fixtures: dict[ScenarioType, ScenarioFixture] = Depends(get_fixtures)):
-    """The built-in synthetic scenarios, with a suggested incident to pre-fill the intake form."""
+    """The built-in scenarios, with a suggested incident to pre-fill the intake form."""
     order = list(ScenarioType)
     return [
         ScenarioInfo(
             scenario_type=fx.incident.scenario_type, title=fx.incident.title,
             description=fx.incident.description, severity=fx.incident.severity, hosts=fx.hosts,
-            suggested_affected_hosts=fx.incident.affected_hosts)
+            suggested_affected_hosts=fx.incident.affected_hosts, synthetic=fx.synthetic,
+            data_notice=fx.data_notice, data_source=fx.source)
         for fx in sorted(fixtures.values(), key=lambda f: order.index(f.incident.scenario_type))
     ]
 

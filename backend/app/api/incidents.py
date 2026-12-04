@@ -3,7 +3,14 @@ import re
 from fastapi import APIRouter, BackgroundTasks, Depends, Header, Query, Request, Response, status
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from app.api.deps import get_incident_service, get_limit_checker, get_proposal_service, get_run_service, get_workflow
+from app.api.deps import (
+    get_fixtures,
+    get_incident_service,
+    get_limit_checker,
+    get_proposal_service,
+    get_run_service,
+    get_workflow,
+)
 from app.auth.deps import current_user, require_operator
 from app.auth.limits import LimitChecker
 from app.auth.service import User
@@ -64,9 +71,12 @@ class IncidentList(BaseModel):
 
 @router.post("/incidents", response_model=Incident, status_code=status.HTTP_201_CREATED)
 def create_incident(body: IncidentCreate, svc: IncidentService = Depends(get_incident_service),
-                    user: User = Depends(require_operator), limits: LimitChecker = Depends(get_limit_checker)):
+                    user: User = Depends(require_operator), limits: LimitChecker = Depends(get_limit_checker),
+                    fixtures: dict = Depends(get_fixtures)):
     limits.check_create_incident(user.username)
-    return svc.create(**body.model_dump(), created_by=user.username)
+    fixture = fixtures.get(body.scenario_type)
+    synthetic = True if fixture is None else fixture.synthetic  # the label follows the scenario's data
+    return svc.create(**body.model_dump(), created_by=user.username, synthetic=synthetic)
 
 
 @router.get("/incidents", response_model=IncidentList)

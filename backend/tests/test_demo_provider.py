@@ -39,7 +39,7 @@ def test_the_demo_model_is_opt_in_never_the_default():
 
 def test_inference_slowdown_runs_end_to_end_with_the_demo_model(demo_client):
     r = run(demo_client, "inference_slowdown", ["gpu-h07"])
-    assert r["status"] == "WAITING_APPROVAL" and r["model_id"] == DEMO_MODEL_ID and r["prompt_version"] == "investigator-v1"
+    assert r["status"] == "WAITING_APPROVAL" and r["model_id"] == DEMO_MODEL_ID and r["prompt_version"] == "investigator-v2"
     report = demo_client.get(f"/api/runs/{r['id']}/report").json()
     text = " ".join(o["text"] for o in report["observations"])
     assert "96 percent" in text and "54 percent" in text and "950 ms" in text  # numbers come from the evidence

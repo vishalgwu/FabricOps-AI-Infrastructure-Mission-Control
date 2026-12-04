@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ApiError, api } from '../api/client'
 import { can, useSession } from '../auth'
 import type { ScenarioInfo, Severity } from '../api/types'
-import { Empty, ErrorBox, Loading, Pager, Section, SyntheticTag } from '../components/Common'
+import { DataSourceNote, DataTag, Empty, ErrorBox, Loading, Pager, Section } from '../components/Common'
 import { SCENARIO_LABELS, formatTime } from '../format'
 import { toApiError, useLoad } from '../hooks'
 import { links, navigate } from '../router'
@@ -47,7 +47,7 @@ export default function IncidentsPage() {
                   {result.data.items.map((i) => (
                     <tr key={i.id}>
                       <td>
-                        <a href={links.incident(i.id)}>{i.title}</a> {i.synthetic ? <SyntheticTag /> : null}
+                        <a href={links.incident(i.id)}>{i.title}</a> <DataTag synthetic={i.synthetic} />
                       </td>
                       <td>{SCENARIO_LABELS[i.scenario_type]}</td>
                       <td>{i.severity}</td>
@@ -109,7 +109,7 @@ function IncidentFormBody({ scenarios }: { scenarios: ScenarioInfo[] }) {
   }
 
   return (
-    <Section id="new" title="Create an incident" hint="Pick one of the built-in synthetic scenarios. The telemetry for it comes from fabricated fixtures.">
+    <Section id="new" title="Create an incident" hint="Pick one of the built-in scenarios. Three use fabricated (synthetic) telemetry; one replays real, historical data from a public GPU cluster trace.">
       <form
         className="form"
         onSubmit={(e) => {
@@ -133,6 +133,7 @@ function IncidentFormBody({ scenarios }: { scenarios: ScenarioInfo[] }) {
             ))}
           </select>
         </label>
+        {scenario.synthetic ? null : <DataSourceNote notice={scenario.data_notice} source={scenario.data_source} />}
         <label>
           Title
           <input value={title} onChange={(e) => setTitle(e.target.value)} />

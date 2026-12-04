@@ -22,6 +22,7 @@ from app.llm.package import build_package
 from app.llm.provider import LLMProvider
 from app.retrieval.index import DocumentIndex
 from app.retrieval.tool import DocSearchTool
+from app.retrieval.models import MAX_QUERY_CHARS
 from app.policy.policy import PolicyViolation
 from app.schemas.common import ApprovalStatus, RunStatus, ScenarioType
 from app.schemas.domain import Run
@@ -202,7 +203,7 @@ class InvestigationWorkflow:
         check_time()
         with self._stage(run.id, "retrieve_docs") as done:
             doc_result = DocSearchTool(self._docs).search_docs(
-                f"{incident.title}. {incident.description}", top_k=min(lim.max_document_chunks, 10))
+                search_query(incident.title, incident.description), top_k=min(lim.max_document_chunks, 10))
             done({"status": doc_result.status.value, "citation_ids": doc_result.citation_ids})
 
         # 7-8. Call the investigator once; it validates the output and every referenced ID
@@ -276,3 +277,13 @@ class InvestigationWorkflow:
             self._run_service.transition(run_id, status, error_code)
         except InvalidTransitionError:
             log.warning("run %s could not move to %s", run_id, status.value)
+
+
+def search_query(title: str, description: str) -> str:
+    """The documentation query for an incident: its title and description, cut at a word boundary to the
+    search tool's length limit (a longer query would be rejected and no documentation retrieved at all)."""
+    text = " ".join(f"{title}. {description}".split())
+    if len(text) <= MAX_QUERY_CHARS:
+        return text
+    cut = text[:MAX_QUERY_CHARS]
+    return cut.rsplit(" ", 1)[0] if " " in cut else cut

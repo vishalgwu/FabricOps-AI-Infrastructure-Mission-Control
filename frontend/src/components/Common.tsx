@@ -1,19 +1,53 @@
 import type { ReactNode } from 'react'
 import { ApiError } from '../api/client'
-import type { RunStatus } from '../api/types'
+import type { DataSource, RunStatus } from '../api/types'
 import { STATUS_INFO } from '../format'
 
 export function SyntheticBanner() {
   return (
     <div className="banner" role="note">
-      <strong>All data shown is synthetic.</strong> Incidents, telemetry, configuration and runbooks are fabricated for
-      this demo. FabricOps only proposes next steps; it never changes anything.
+      <strong>Most data shown is synthetic.</strong> The built-in scenarios and runbooks are fabricated for this demo; the
+      one exception, marked <em>real data</em>, replays a slice of Alibaba&apos;s public 2020 GPU cluster trace. FabricOps
+      only proposes next steps; it never changes anything.
     </div>
   )
 }
 
 export function SyntheticTag({ label = 'synthetic' }: { label?: string }) {
   return <span className="tag tag-synthetic">{label}</span>
+}
+
+/** The credit and caveats for a real dataset (its license, CC BY 4.0, asks for the source and the changes). */
+export function DataSourceNote({ notice, source }: { notice?: string; source?: DataSource | null }) {
+  return (
+    <div className="callout callout-real" role="note">
+      <p>
+        <span className="tag tag-real">real data</span> {notice}
+      </p>
+      {source ? (
+        <>
+          <p>
+            Source: <a href={source.url} target="_blank" rel="noreferrer">{source.name}</a>, published by{' '}
+            {source.publisher} under <a href={source.license_url} target="_blank" rel="noreferrer">{source.license}</a>.{' '}
+            {source.citation}
+          </p>
+          <details>
+            <summary>What FabricOps changed</summary>
+            <ul>
+              {source.modifications.map((m) => (
+                <li key={m}>{m}</li>
+              ))}
+            </ul>
+          </details>
+        </>
+      ) : null}
+    </div>
+  )
+}
+
+/** Says where a record's data came from: fabricated (synthetic) or a real public dataset. */
+export function DataTag({ synthetic }: { synthetic: boolean }) {
+  return synthetic ? <SyntheticTag /> : <span className="tag tag-real">real data</span>
 }
 
 export function StatusBadge({ status }: { status: RunStatus }) {

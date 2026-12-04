@@ -32,6 +32,7 @@ class IncidentService:
         severity: Severity,
         affected_hosts: list[str],
         created_by: str | None = None,
+        synthetic: bool = True,
     ) -> Incident:
         incident = Incident(
             id=_new_id("inc"),  # server-generated and never changed afterwards
@@ -41,7 +42,7 @@ class IncidentService:
             severity=severity,
             affected_hosts=affected_hosts,
             created_at=_now(),
-            synthetic=True,  # the MVP only handles synthetic data
+            synthetic=synthetic,  # follows the scenario's data: synthetic, or real (a public trace)
             created_by=created_by,
         )
         self._incidents.add(incident)

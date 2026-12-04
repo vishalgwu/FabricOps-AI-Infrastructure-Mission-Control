@@ -150,7 +150,8 @@ def test_live_smoke_is_skipped_without_credentials(monkeypatch, capsys):
 
 def test_live_smoke_plumbing_writes_results_and_a_review_sheet(tmp_path):
     results = live.run_live(provider=MockProvider(BEHAVIORS["good_controlled_test"]), out_dir=tmp_path)
-    assert {r["scenario"] for r in results} == {"s1_inference_slowdown", "s2_link_instability", "s3_stale_telemetry"}
+    assert {r["scenario"] for r in results} == {"s1_inference_slowdown", "s2_link_instability", "s3_stale_telemetry",
+                                                "s4_real_gpu_trace"}
     stale = next(r for r in results if r["scenario"] == "s3_stale_telemetry")
     assert stale["status"] == "ABSTAINED" and stale["model_id"] is None
     sheet = next(tmp_path.glob("*-review-sheet.md")).read_text(encoding="utf-8")

@@ -9,7 +9,7 @@ export type RunStatus =
   | 'FAILED'
   | 'CANCELLED'
 
-export type ScenarioType = 'inference_slowdown' | 'link_instability' | 'stale_telemetry'
+export type ScenarioType = 'inference_slowdown' | 'link_instability' | 'stale_telemetry' | 'real_gpu_trace'
 export type Severity = 'low' | 'medium' | 'high' | 'critical' | 'unknown'
 export type RiskClass = 'read_only_diagnostic' | 'controlled_test' | 'write_or_deploy'
 export type ApprovalStatus = 'not_required' | 'pending' | 'approved' | 'rejected' | 'expired'
@@ -48,6 +48,20 @@ export interface ScenarioInfo {
   hosts: { id: string; role: string; synthetic: boolean }[]
   suggested_affected_hosts: string[]
   synthetic: boolean
+  data_notice?: string
+  /** Set for real (non-synthetic) data: who published it, its license, and what FabricOps changed. */
+  data_source?: DataSource | null
+}
+
+export interface DataSource {
+  name: string
+  publisher: string
+  url: string
+  license: string
+  license_url: string
+  citation: string
+  files: string[]
+  modifications: string[]
 }
 
 export interface Run {
