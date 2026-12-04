@@ -1,6 +1,8 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import App from '../App'
+import type { RunStatus, RunSummary } from '../api/types'
+import { pickExamples } from '../examples'
 import { clearVisitor, getVisitor } from '../visitor'
 import { apiError, incident, installFetch, run, scenarios } from '../test/fakeApi'
 import HistoryPage from './HistoryPage'
@@ -307,5 +309,52 @@ describe('home page', () => {
     expect(screen.queryByRole('link', { name: 'Run history' })).toBeNull()
     window.location.hash = '#/about'
     expect(await screen.findByText(/About FabricOps/)).toBeTruthy()
+  })
+})
+
+describe('example investigations on the home page', () => {
+  const summary = (id: string, status: RunStatus, scenario_type: string, extra: Partial<RunSummary> = {}): RunSummary =>
+    ({ ...run({ id, status, model_id: 'gpt-4.1-2025-04-14', ...extra }), incident_title: `Incident ${id}`, scenario_type } as RunSummary)
+
+  it('picks one finished run of each kind, newest first, and skips kinds that are missing', () => {
+    const picked = pickExamples([
+      summary('r_new_real', 'COMPLETE', 'real_gpu_trace'),
+      summary('r_old_real', 'COMPLETE', 'real_gpu_trace'),
+      summary('r_rejected', 'FAILED', 'real_gpu_trace', { error_code: 'model_output_rejected' }),
+      summary('r_timeout', 'FAILED', 'inference_slowdown', { error_code: 'provider_timeout' }),
+      summary('r_abst', 'ABSTAINED', 'stale_telemetry'),
+    ])
+    expect(picked.map((p) => p.run.id)).toEqual(['r_new_real', 'r_abst', 'r_rejected'])
+    expect(picked[0].text).toMatch(/gpt-4\.1/)
+    expect(pickExamples([])).toEqual([])
+  })
+
+  it('links to them from the home page; opening one enters as Reviewer', async () => {
+    clearVisitor()
+    installFetch([
+      [/GET \/health/, { body: { status: 'ok', service: 'FabricOps', environment: 'local' } }],
+      [/GET \/api\/runs\?/, { body: { items: [summary('run_9', 'WAITING_APPROVAL', 'inference_slowdown')], total: 1, limit: 100, offset: 0 } }],
+    ])
+    render(<App />)
+    const link = await screen.findByRole('link', { name: /Waiting for a human/ })
+    expect(link.getAttribute('href')).toBe('#/runs/run_9')
+    fireEvent.click(link)
+    expect(getVisitor()).toBe('reviewer')
+  })
+
+  it('opens a shared run link read-only before a name is chosen', async () => {
+    clearVisitor()
+    window.location.hash = '#/runs/run_1'
+    installFetch([
+      [/GET \/health/, { body: { status: 'ok', service: 'FabricOps', environment: 'local' } }],
+      [/GET \/api\/runs\/run_1$/, { body: run({ status: 'ABSTAINED' }) }],
+      [/./, apiError(404, 'not_found', 'none')],
+    ])
+    render(<App />)
+    expect((await screen.findByText(/shared link, read-only/)).textContent).toMatch(/no sign-in/)
+    expect(screen.queryByRole('button', { name: /Enter as Owner/ })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Enter as Reviewer' }))
+    expect(getVisitor()).toBe('reviewer')
+    window.location.hash = ''
   })
 })

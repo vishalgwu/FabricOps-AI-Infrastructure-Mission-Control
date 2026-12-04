@@ -1,4 +1,5 @@
 import { setVisitor, type VisitorName } from '../visitor'
+import ExampleRuns from '../components/ExampleRuns'
 import { links } from '../router'
 
 const ENTRIES: { name: VisitorName; title: string; text: string }[] = [
@@ -36,6 +37,7 @@ export default function HomePage() {
           </button>
         ))}
       </div>
+      <ExampleRuns />
       <p>
         <a href={links.about()}>About the project</a> ·{' '}
         <a href="https://github.com/vishalgwu/FabricOps-AI-Infrastructure-Mission-Control" target="_blank" rel="noreferrer">
