@@ -101,7 +101,12 @@ Not covered by this check: Linux and macOS, other Python or Node versions, and a
 - `app/importers/philly_2017.py` builds the slices from the downloaded trace; log records are derived from the job log. The trace's machine list turned out to misstate GPU counts, so the importer derives them from the readings and refuses inconsistent slices.
 - Notes on the trace (`DS-PHILLY-2017`) were added to the document corpus, with evaluation notes for the new scenarios (no ground-truth cause; must compare with peers).
 - The live smoke test (`python -m evals.live`) now runs every scenario once, with limits sized to the number of scenarios.
-- Verified: 529 backend and 86 frontend tests, including end-to-end runs on each new slice with a scripted model. No real-model run on the new slices yet.
+- Verified: 529 backend and 86 frontend tests, including end-to-end runs on each new slice with a scripted model.
+- **First real-model runs on the Philly slices (live site, 2026-12-04, `gpt-4.1`, one run each): 1 accepted, 2 rejected.**
+  - *Allocated GPUs left idle* ([run_97600fe806be](https://fabric-ops-ai-infrastructure-missio.vercel.app/#/runs/run_97600fe806be)): Complete in 5.6 s. It cites the GPU drop, the CPU falling with it, the job attempt still running, and the busy peers; the one hypothesis (the job stalled) is worded as a possibility, and the limitations say the trace cannot show why. Not yet reviewed claim by claim. Two slips a reviewer would mark: the first observation says the drop came in "the last 15 minutes" when it came 30 minutes before the end (it repeats the description's wording), and one limitation says NA readings cannot be told apart from offline events, the opposite of what the data notes say.
+  - *Job crash loop* (run_ef1f6d00a415): Failed, `model_output_rejected`. One observation cited an evidence ID that was never collected, and another cited two document IDs as evidence.
+  - *Failures on several machines* (run_1cb8af77eb9e): Failed, `model_output_rejected`. One observation cited the incident's ID as evidence.
+  - The safeguards worked as designed: no answer citing records that do not exist was shown. Three runs are not a rate.
 
 ## Changed after v0.1.0: sign-in removed, open visitor access
 
