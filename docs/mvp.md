@@ -1,6 +1,6 @@
 # FabricOps MVP Specification
 
-Status: **Specification. All 13 phases of the build (00 to 12) are implemented and tested against synthetic fixtures with a mock or scripted model.** Added since: sign-in and usage limits, a live Vercel deployment where OpenAI `gpt-4.1` has answered real runs, and one scenario of real, historical data from a public GPU trace (`docs/REAL_DATA.md`) (see section 5 for exactly what is and is not built, and `docs/RELEASE_NOTES.md` for what was verified).
+Status: **Specification. All 13 phases of the build (00 to 12) are implemented and tested against synthetic fixtures with a mock or scripted model.** Added since: usage limits (sign-in was added and later removed for open visitor access), a live Vercel deployment where OpenAI `gpt-4.1` has answered real runs, and four scenarios of real, historical data from public GPU traces, with the three synthetic ones kept as reference cases (`docs/REAL_DATA.md`) (see section 5 for exactly what is and is not built, and `docs/RELEASE_NOTES.md` for what was verified).
 
 All data in the MVP is **synthetic**. The MVP is **proposal-only**: no unattended production remediation, no shell execution, no host restarts, no deployments.
 
@@ -94,10 +94,10 @@ Invariants:
 | Claim | Status |
 |---|---|
 | Visual prototype with scripted responses exists | **No.** No prototype exists; an earlier README mentioned one by mistake. The UI was built from scratch in Phase 09. |
-| Typed read-only telemetry tools; versioned document retrieval with citations; validated LLM investigator; bounded, idempotent workflow with replayable events; deterministic policy and approvals | **Implemented** (Phases 04 to 08) and covered by automated tests on synthetic fixtures. The model is mocked in tests: the real Claude adapter has not been run against the live API. |
+| Typed read-only telemetry tools; versioned document retrieval with citations; validated LLM investigator; bounded, idempotent workflow with replayable events; deterministic policy and approvals | **Implemented** (Phases 04 to 08) and covered by automated tests on synthetic fixtures. The model is mocked in tests. The OpenAI adapter (`gpt-4.1`) has run on the live deployment; the Claude adapter has not been run against the live API. |
 | Reviewer identity for approvals | **Demo stand-in only** (a request header naming a configured demo reviewer). Not authentication. |
 | Mission-control UI (incident intake, run timeline, evidence and citation viewers, report with facts / hypotheses / limitations, proposal and approval panel, run history) | **Implemented** (Phase 09), covered by frontend tests and checked in a browser against the real backend with a scripted model. |
-| Evaluation harness (27 cases with a scripted model, metrics with denominators, a report, a claim-support rubric, an optional live smoke test) | **Implemented** (Phase 10). It measures the safeguards, not the model. The live smoke test has **not** been run; the claim-support rubric has been applied to one real-data run, by an AI (`docs/evaluation/reviews/`). |
+| Evaluation harness (29 cases with a scripted model, metrics with denominators, a report, a claim-support rubric, an optional live smoke test) | **Implemented** (Phase 10). It measures the safeguards, not the model. The live smoke test has **not** been run; the claim-support rubric has been applied to one real-data run, by an AI (`docs/evaluation/reviews/`). |
 | Security and reliability review and hardening (input and size bounds, safe errors and headers, log redaction, restart recovery, a time budget on the model call) | **Implemented** (Phase 11). It hardened a local demo. Sign-in and usage limits were added after the phases; the unresolved risks are listed in `docs/security/THREAT_REVIEW.md`. |
 | Release: lock files, architecture document, five-minute demo script, scripted demo model, acceptance review, release notes, clean-clone check | **Implemented** (Phase 12). The clean-clone check was done on Windows only. |
 

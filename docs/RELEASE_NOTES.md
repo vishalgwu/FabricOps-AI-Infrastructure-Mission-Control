@@ -3,9 +3,10 @@
 A local, synthetic-data demo of an evidence-grounded infrastructure investigation assistant. This release describes only
 what was verified, how it was verified, and what was not. For how to run it, see the [README](../README.md).
 
-**It is not yet ready to put on the internet as it is** (sign-in and usage limits are in place since this release was
-first tagged, but there is no TLS, the database is a local file and the app assumes one process) and **no real model has
-been called by this project's author.**
+**This header describes v0.1.0 as first tagged** (a local demo, not ready for the internet, no real model called).
+That has since changed; the dated sections below say how. **Current state (2026-12-05):** deployed on Vercel with Neon
+Postgres and open visitor access, seven scenarios (four replaying real public GPU traces, three synthetic reference
+cases), and OpenAI `gpt-4.1` has answered 13 times on the live site (5 accepted by the validator, 8 rejected).
 
 ## What is in the release
 

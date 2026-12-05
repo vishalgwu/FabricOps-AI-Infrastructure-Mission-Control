@@ -5,8 +5,12 @@ A review of the application against every gate in
 Each line says **Met**, **Met with a caveat**, or **Not met**, and points at the evidence. Nothing is marked Met without
 something that was actually run.
 
-The one caveat that touches many lines: **no real model (OpenAI or Anthropic) has ever been called.** Wherever a line depends on model
-behaviour, it was verified with a scripted model, a mock, or a fake client. That is said in each place.
+**Update, 2026-12-05.** This review was first written before any real model was called, so the gate checks below
+rely on a scripted model, a mock or a fake client wherever model behaviour matters. Since then OpenAI `gpt-4.1` has
+answered on the live deployment: 13 live `gpt-4.1` answers (2026-12-04 and 05): 5 accepted by the validator, 8 rejected (see
+[RELEASE_NOTES.md](RELEASE_NOTES.md)). The Anthropic adapter has still only been tested against fake clients. The
+scenario set also grew from three synthetic scenarios to seven: four replay real public traces
+([REAL_DATA.md](REAL_DATA.md)) and the three synthetic ones stay as labelled reference cases.
 
 ## Gate 0: repository understood
 
@@ -30,7 +34,7 @@ behaviour, it was verified with a scripted model, a mock, or a fake client. That
 
 | Item | Status | Evidence |
 |---|---|---|
-| Three scenarios load | Met | `tests/test_schemas.py::test_all_scenarios_load` (a fourth, real-data scenario was added later: [REAL_DATA.md](REAL_DATA.md)) |
+| Three scenarios load | Met | `tests/test_schemas.py::test_all_scenarios_load`, now seven: three synthetic, four real-data scenarios added later ([REAL_DATA.md](REAL_DATA.md)) |
 | Pydantic rejects malformed data | Met | `tests/test_schemas.py` (unit, timestamp, unknown-host, missing-field cases) |
 | Timestamps and units explicit | Met | One unit per metric; UTC-only timestamps (`tests/test_schemas.py::test_naive_timestamp_rejected`) |
 | Fixtures labelled synthetic | Met | `tests/test_schemas.py::test_every_fixture_is_labelled_synthetic_or_real_consistently`; the one real-data fixture is labelled real and a mislabelled fixture is rejected (`tests/test_real_data.py::test_a_mislabelled_fixture_is_rejected`) |
@@ -61,7 +65,7 @@ Caveat: retrieval is a lexical baseline tested on a handful of curated queries. 
 
 | Item | Status | Evidence |
 |---|---|---|
-| Structured output validates | Met with a caveat | `tests/test_investigator.py` (schema, strict parsing). Verified with a mock, a fake client and the scripted demo model; **not with the real model** |
+| Structured output validates | Met with a caveat | `tests/test_investigator.py` (schema, strict parsing). Verified with a mock, a fake client and the scripted demo model; since then also on the live site, where the validator accepted 5 of 13 `gpt-4.1` answers and rejected 8 |
 | Unknown evidence IDs rejected | Met | `::test_invented_evidence_id_is_rejected`; evaluation cases E08, E13 |
 | Stale or missing evidence causes abstention | Met | Evaluation cases E03, E04, E10; the model is not called |
 | Model, provider and prompt versions recorded | Met | `::test_valid_answer_completes_with_metadata`; run `model_id` and `prompt_version` |
@@ -91,7 +95,7 @@ Caveat: retrieval is a lexical baseline tested on a handful of curated queries. 
 
 | Item | Status | Evidence |
 |---|---|---|
-| Automated tests cover all scenarios | Met with a caveat | 29 evaluation cases across all three scenarios. The inference and link scenarios use a scripted model |
+| Automated tests cover all scenarios | Met with a caveat | 29 evaluation cases across the three synthetic scenarios, with a scripted model. The four real-data scenarios are covered by end-to-end tests with a mock model (`tests/test_real_data.py`, `tests/test_philly_data.py`), not by evaluation cases |
 | Critical safety tests pass | Met | `python -m evals`: every critical metric at full count |
 | Results include sample counts and limitations | Met | [evaluation/EVAL_REPORT.md](evaluation/EVAL_REPORT.md) |
 | Fresh clone setup works | Met | See [RELEASE_NOTES.md](RELEASE_NOTES.md), "Fresh-clone verification" |
@@ -102,12 +106,12 @@ Caveat: retrieval is a lexical baseline tested on a handful of curated queries. 
 | Item | Status |
 |---|---|
 | Fresh clone setup is documented and reproducible | Met (see release notes) |
-| Three synthetic scenarios load and validate | Met |
+| Three synthetic scenarios load and validate | Met (plus four real-data scenarios) |
 | Incidents and runs persist across restarts | Met |
 | Typed read-only tools return real fixture records | Met |
 | Every evidence record has provenance and timestamps | Met |
 | Retrieval returns versioned source chunks | Met |
-| LLM outputs use a validated schema | Met with a caveat (real model not run) |
+| LLM outputs use a validated schema | Met (scripted and mock models in tests; `gpt-4.1` on the live site) |
 | Unsupported evidence IDs are rejected | Met |
 | Stale or missing telemetry causes abstention | Met |
 | Risk policy is deterministic and server-side | Met |
@@ -130,8 +134,9 @@ Caveat: retrieval is a lexical baseline tested on a handful of curated queries. 
 
 ## Not met, or not verified
 
-- The real OpenAI path was exercised on 2026-12-04, on the live Vercel deployment: one *inference slowdown* run with `gpt-4.1` answered in about 10 seconds, passed validation and ended waiting for approval. That is one run, not a measurement. The Anthropic path has still not been exercised.
-- Only one claim-support review exists: one real-data run, rated by an AI and not yet confirmed by a person (10 claims: 8 supported, 2 partly). There is no general statement about whether a real model's claims are supported.
-- Latency and token cost have not been measured beyond that single run.
+- The real OpenAI path has run on the live Vercel deployment: 13 live `gpt-4.1` answers (2026-12-04 and 05): 5 accepted by the validator, 8 rejected, across synthetic and real-data scenarios. That is a small set of single runs, not a measurement or an accuracy rate. The Anthropic path has still not been exercised, and the full live smoke test (`python -m evals.live`, one run per scenario) has not been run.
+- Only one claim-support review exists: one real-data run, rated by an AI and not yet confirmed by a person (10 claims: 8 supported, 2 partly). The two accepted Philly runs have not been reviewed. There is no general statement about whether a real model's claims are supported.
+- The crash-loop scenario has no accepted real-model answer yet.
+- Latency and token cost have not been measured beyond single runs (5.6 to 10 seconds where recorded).
 - Usage limits were added after the review, and sign-in was added and later removed so the demo can be opened from a link (see the release notes). Anyone can make changes; the visitor name is attribution only, and limits can be passed by one under a race.
 - The Python lock file was generated and tested on Windows only.
