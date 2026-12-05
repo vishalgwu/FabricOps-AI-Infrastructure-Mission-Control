@@ -107,6 +107,7 @@ Not covered by this check: Linux and macOS, other Python or Node versions, and a
   - *Job crash loop* (run_ef1f6d00a415): Failed, `model_output_rejected`. One observation cited an evidence ID that was never collected, and another cited two document IDs as evidence.
   - *Failures on several machines* (run_1cb8af77eb9e): Failed, `model_output_rejected`. One observation cited the incident's ID as evidence.
   - The safeguards worked as designed: no answer citing records that do not exist was shown. Three runs are not a rate.
+  - **Follow-up.** The idle-GPU description said "last 15 minutes 0%", which the model repeated as the time of the drop. Descriptions now list each affected machine's GPU use per 5-minute bucket with its UTC time. The two rejected scenarios were run once more on the new descriptions (run_694f769a5a75, run_7cd206a951e7): **both rejected again, the same way.** Observations listed document IDs (`DS-PHILLY-2017:…`) and, in one, the incident's ID among their evidence IDs. Across four rejected Philly answers, this is now the repeated failure: the model treats the incident description and the data notes as evidence. The prompt does not yet say that observations may cite only collected evidence records, not the incident or documents.
 
 ## Changed after v0.1.0: sign-in removed, open visitor access
 

@@ -129,7 +129,8 @@ This rebuilds every slice listed in `SLICES` in about 25 seconds.
 **Real-model runs** (live site, 2026-12-04, `gpt-4.1`, one each): the idle-GPU slice completed and was accepted
 ([run_97600fe806be](https://fabric-ops-ai-infrastructure-missio.vercel.app/#/runs/run_97600fe806be)); the two
 failure slices were rejected by the validator for citing an evidence ID that was never collected, and document or
-incident IDs as evidence. Details are in the [release notes](RELEASE_NOTES.md).
+incident IDs as evidence, and were rejected again the same way when rerun on clearer descriptions. Details are in
+the [release notes](RELEASE_NOTES.md).
 
 **Limits.** The trace has no error messages, exit codes, job configuration or causes, so nobody knows why these jobs
 failed or the GPUs went idle; the evaluation notes for these scenarios have no correct diagnosis, only behaviour
