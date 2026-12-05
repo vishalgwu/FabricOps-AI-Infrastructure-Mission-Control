@@ -14,6 +14,7 @@
 ![OpenAI](https://img.shields.io/badge/OpenAI_gpt--4.1-412991?logo=openai&logoColor=white)
 ![Vercel](https://img.shields.io/badge/deployed_on-Vercel-000000?logo=vercel&logoColor=white)
 ![Tests](https://img.shields.io/badge/tests-590_passing-1d6b3c)
+[![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
 
 </div>
 
@@ -33,7 +34,7 @@ diagnostic step, and the backend decides whether a human must approve it. No cod
 | **The problem** | LLMs can speed up incident response, but they invent causes, misread stale data and suggest unsafe commands. You can't hand them the keys. |
 | **The approach** | Put the model inside a fixed, bounded workflow: typed read-only tools, a strict output schema, a validator that rejects any unsupported claim, a risk policy written in code, and human approval bound to the exact proposal. |
 | **The evidence it works** | Running live with OpenAI `gpt-4.1` on **real data from Alibaba's public GPU cluster trace**. A 29-case safety evaluation passes in full, a security review fixed 10 issues, and 504 backend and 86 frontend tests pass. |
-| **Try it** | **[Open the live demo](https://fabric-ops-ai-infrastructure-missio.vercel.app/)** and click **Enter as Reviewer**. No account needed. Or open one of the [finished investigations below](#see-it-work). |
+| **Try it** | **[Open the live demo](https://fabric-ops-ai-infrastructure-missio.vercel.app/)** and click **Enter as Reviewer**. No account needed. Or open one of the [finished investigations below](#see-it-work). The project in resume form: [STAR summary](#resume-summary-star). |
 
 ## What this project demonstrates
 
@@ -344,6 +345,46 @@ frontend/         React + TypeScript + Vite UI, with tests beside the code
 api/index.py      Vercel entry point for the backend; with vercel.json and requirements.txt (see docs/DEPLOY_VERCEL.md)
 docs/             DEPLOY_VERCEL, ARCHITECTURE, DEMO_SCRIPT, RELEASE_NOTES, ACCEPTANCE_REVIEW, evaluation/, security/, guide/, images/
 ```
+
+## Resume summary (STAR)
+
+How I describe this project on my resume, in the STAR format (Situation, Task, Action, Result). Every number is in
+this repository or on the live site.
+
+**Resume bullets**
+
+- Built and deployed **FabricOps**, an AI incident investigator for GPU infrastructure (Python, FastAPI, React,
+  TypeScript, OpenAI gpt-4.1, Postgres, Vercel), that checks every model claim against collected evidence before
+  showing it; **its validator blocked 3 of 6 live gpt-4.1 answers** that cited nothing or proposed a shell command.
+- Designed a **9-stage bounded workflow** (read-only telemetry tools, BM25 runbook retrieval with exact citations,
+  strict structured output, a deterministic risk policy, approvals bound to a SHA-256 hash of the proposal) that
+  **abstains without calling the model** when data is stale, so nothing unsafe or unsupported reaches the user.
+- Imported a slice of **Alibaba's public GPU cluster trace** (CC BY 4.0) with checksums and provenance; gpt-4.1
+  completed an analysis in **7.7 s**, and a claim-by-claim review rated **8 of 10 claims supported** and 2 partly.
+- Shipped it publicly with **590 automated tests**, a **29-case safety evaluation (29/29 passing)**, a security review
+  that **fixed 10 issues**, serverless execution on Vercel with Neon Postgres, and per-visitor plus site-wide caps
+  that bound model spend on an open demo.
+
+<details>
+<summary><b>The full STAR story</b></summary>
+
+| | |
+|---|---|
+| **Situation** | Engineers investigating failures in AI infrastructure (slow inference, unstable links) piece together telemetry, configuration and runbooks by hand. Language models could help, but they invent causes, misread stale data and suggest unsafe commands, so they can't be trusted with the investigation as they are. |
+| **Task** | Build an assistant whose every statement can be checked, which says when it doesn't know, and which cannot change anything on its own. Then put it online so anyone, including a hiring manager, can try it without an account and without being able to run up a large bill. |
+| **Action** | Designed a fixed 9-stage workflow in FastAPI: typed read-only telemetry tools with host and time limits; versioned runbooks with BM25 retrieval and citations that open the exact passage; one model request with a strict schema; a validator that rejects invented evidence or document IDs, out-of-scope hosts and guesses worded as facts; a risk policy in backend code; and approvals tied to a SHA-256 hash of the exact proposal, with expiry. Added abstention before any model call when data is stale or has no peer to compare with. Wrote adapters for OpenAI and Anthropic behind one interface. Built a React and TypeScript UI with a live run timeline, evidence and citation inspectors, and an approval panel. Imported a slice of Alibaba's public GPU cluster trace with its license and checksums. Wrote a 29-case evaluation, a claim-support rubric and a threat review. Deployed on Vercel with Neon Postgres, running each investigation in its own request, with CSP and HSTS headers, log redaction, and usage limits keyed by a salted hash of the visitor's address. |
+| **Result** | Live and open at the [demo link](https://fabric-ops-ai-infrastructure-missio.vercel.app/). Of 6 live gpt-4.1 answers, the validator accepted 3 and rejected 3 (an observation without evidence, a document ID missing its chunk number, a shell command in the proposed step). Two stale-data incidents abstained without calling the model. On the real trace, gpt-4.1 finished in 7.7 s and a claim-by-claim review rated 8 of 10 claims supported and 2 partly. 504 backend and 86 frontend tests and all 29 evaluation cases pass, and the security review fixed 10 issues. |
+
+The claim review was done by an AI assistant and has not yet been confirmed by a person; the evaluation uses a
+scripted model, so it measures the safeguards, not the model's accuracy.
+
+</details>
+
+## License
+
+[MIT](LICENSE) © 2026 Vishal Fulsundar. The slice of Alibaba's cluster-trace-gpu-v2020 under `backend/data/` keeps its
+own license, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (attribution and changes:
+[docs/REAL_DATA.md](docs/REAL_DATA.md)).
 
 ## Documentation
 
