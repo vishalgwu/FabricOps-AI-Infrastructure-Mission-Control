@@ -9,7 +9,17 @@ export type RunStatus =
   | 'FAILED'
   | 'CANCELLED'
 
-export type ScenarioType = 'inference_slowdown' | 'link_instability' | 'stale_telemetry' | 'real_gpu_trace'
+export type ScenarioType =
+  | 'real_gpu_trace'
+  | 'real_job_crash_loop'
+  | 'real_failures_across_hosts'
+  | 'real_idle_allocated_gpus'
+  | 'inference_slowdown'
+  | 'link_instability'
+  | 'stale_telemetry'
+
+/** Real scenarios replay public traces; their type names start with "real_". */
+export const isRealScenario = (t: string): boolean => t.startsWith('real_')
 export type Severity = 'low' | 'medium' | 'high' | 'critical' | 'unknown'
 export type RiskClass = 'read_only_diagnostic' | 'controlled_test' | 'write_or_deploy'
 export type ApprovalStatus = 'not_required' | 'pending' | 'approved' | 'rejected' | 'expired'

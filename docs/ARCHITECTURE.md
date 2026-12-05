@@ -3,9 +3,10 @@
 This describes what the code does today. The build guide's original target design is in
 [guide/02_ARCHITECTURE.md](guide/02_ARCHITECTURE.md); the differences are listed at the end.
 
-FabricOps reads fixtures, never live infrastructure, and nothing in it can execute a change on a host. Three
-fixtures are fabricated (synthetic); one is a slice of a real, public GPU cluster trace, converted by
-`app/importers/alibaba_gpu_2020.py` and labelled real everywhere ([REAL_DATA.md](REAL_DATA.md)).
+FabricOps reads fixtures, never live infrastructure, and nothing in it can execute a change on a host. Four
+fixtures are slices of real, public GPU cluster traces (one from Alibaba 2020, three from Microsoft Philly 2017),
+converted by `app/importers/alibaba_gpu_2020.py` and `app/importers/philly_2017.py` and labelled real everywhere
+([REAL_DATA.md](REAL_DATA.md)); three are fabricated (synthetic) reference cases.
 
 ## System
 
@@ -26,7 +27,7 @@ flowchart LR
         REPO[Repositories]
     end
     DB[(SQLite)]
-    FIX[Fixtures: synthetic + one real<br/>trace slice; runbooks]
+    FIX[Fixtures: four real trace slices +<br/>three synthetic; runbooks]
     LLM{{"Model provider<br/>OpenAI, Anthropic, scripted demo, or mock"}}
 
     UI -->|JSON over HTTP| MW --> API --> SVC --> REPO --> DB
@@ -140,7 +141,7 @@ quoted, labelled data. There is no execution adapter anywhere: approving a propo
 | Entities: Incident, Run, Evidence, Document chunk, Report, Proposal, Decision | Same, plus `run_events`; document chunks live in memory, loaded from the versioned corpus, not in SQLite |
 | Run states | Same seven. `WAITING_APPROVAL` ends `COMPLETE` when a human decides and `CANCELLED` if the window expires |
 | LLM provider adapter | OpenAI and Anthropic adapters, plus a scripted **demo** provider (not an AI) so the app and a fresh clone can be checked without a key, and a mock for tests |
-| Incident data | Matched to a fixture by `scenario_type` (synthetic, or the real trace slice); there is no live connector by design. An incident is labelled synthetic or real from its scenario's fixture |
+| Incident data | Matched to a fixture by `scenario_type` (a real trace slice, or a synthetic reference case); there is no live connector by design. An incident is labelled synthetic or real from its scenario's fixture |
 | Approver identity | None, on purpose: the demo is open. A visitor picks *Owner* or *Reviewer* on the home page (sent as `X-FabricOps-Visitor`); every change needs one, and the decision is recorded as that name plus a keyed hash of the visitor's address. The name is attribution, not identity. Per-visitor and low daily usage limits guard the paid model calls |
 | Docker | Not provided. The project runs locally, or on Vercel with Postgres ([DEPLOY_VERCEL.md](DEPLOY_VERCEL.md)) |
 | Database | SQLite locally; Postgres when a URL is configured. Repositories write one SQL dialect and `app/storage/db.py` adapts it (placeholders, and SQLite's write lock becomes a Postgres advisory lock) |

@@ -17,10 +17,13 @@ export function formatDuration(startIso: string, endIso: string | null): string 
 export const shortHash = (hash: string): string => hash.slice(0, 12)
 
 export const SCENARIO_LABELS: Record<ScenarioType, string> = {
-  inference_slowdown: 'Inference slowdown',
-  link_instability: 'Link instability',
-  stale_telemetry: 'Stale or missing telemetry',
-  real_gpu_trace: 'Real GPU trace (Alibaba 2020)',
+  real_gpu_trace: 'Real: CPU-bound GPU machine (Alibaba 2020)',
+  real_job_crash_loop: 'Real: job crash loop on one machine (Microsoft 2017)',
+  real_failures_across_hosts: 'Real: failures on several machines (Microsoft 2017)',
+  real_idle_allocated_gpus: 'Real: allocated GPUs left idle (Microsoft 2017)',
+  inference_slowdown: 'Reference (synthetic): inference slowdown',
+  link_instability: 'Reference (synthetic): link instability',
+  stale_telemetry: 'Reference (synthetic): stale or missing telemetry',
 }
 
 export const RISK_LABELS: Record<RiskClass, string> = {

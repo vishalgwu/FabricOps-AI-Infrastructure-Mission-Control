@@ -45,12 +45,14 @@ def test_scenarios_are_listed_with_hosts_and_a_suggested_incident(client):
     r = client.get("/api/scenarios")
     assert r.status_code == 200
     items = r.json()
-    assert [s["scenario_type"] for s in items] == ["inference_slowdown", "link_instability", "stale_telemetry",
-                                                   "real_gpu_trace"]
-    real = items[3]
-    assert real["synthetic"] is False and "REAL DATA" in real["data_notice"]
-    assert real["data_source"]["license"] == "CC BY 4.0" and real["data_source"]["modifications"]
-    s1 = items[0]
+    assert [s["scenario_type"] for s in items] == ["real_gpu_trace", "real_job_crash_loop", "real_failures_across_hosts",
+                                                   "real_idle_allocated_gpus", "inference_slowdown",
+                                                   "link_instability", "stale_telemetry"]
+    for real in items[:4]:  # real data first, synthetic reference scenarios after
+        assert real["synthetic"] is False and "REAL DATA" in real["data_notice"]
+        assert real["data_source"]["license"] == "CC BY 4.0" and real["data_source"]["modifications"]
+    assert all(s["synthetic"] for s in items[4:])
+    s1 = items[4]
     assert s1["synthetic"] is True and s1["suggested_affected_hosts"] == ["gpu-h07"]
     assert {h["id"] for h in s1["hosts"]} == {"gpu-h07", "gpu-h08", "gpu-h09"}
     assert s1["title"] and s1["description"]

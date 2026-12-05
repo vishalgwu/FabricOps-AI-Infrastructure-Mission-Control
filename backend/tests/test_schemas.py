@@ -40,12 +40,13 @@ def sample(**over) -> dict:
 # ---- fixtures load ----
 
 def test_all_scenarios_load(fixtures):
-    assert set(fixtures) == {"s1_inference_slowdown", "s2_link_instability", "s3_stale_telemetry", "s4_real_gpu_trace"}
+    assert set(fixtures) == {"s1_inference_slowdown", "s2_link_instability", "s3_stale_telemetry",
+                             "s4_real_gpu_trace", "s5_real_job_crash_loop", "s6_real_failures_across_hosts", "s7_real_idle_allocated_gpus"}
 
 
 def test_every_fixture_is_labelled_synthetic_or_real_consistently(fixtures):
     for sid, fx in fixtures.items():
-        real = sid == "s4_real_gpu_trace"
+        real = "_real_" in sid
         assert fx.synthetic is (not real)
         assert ("REAL DATA" if real else "SYNTHETIC") in fx.data_notice
         assert fx.incident.synthetic is fx.synthetic and all(h.synthetic is fx.synthetic for h in fx.hosts)

@@ -1,6 +1,7 @@
 # Five-Minute Demo Script
 
-Everything shown is synthetic. This script works **without an API key** by using the scripted demo model
+This script uses the synthetic reference scenarios (the four real-data scenarios are described in
+[REAL_DATA.md](REAL_DATA.md)). It works **without an API key** by using the scripted demo model
 (`FABRICOPS_LLM_PROVIDER=demo`), which is a fixed script, **not an AI**. If you have a key, the same clicks work
 with the real model; its wording will differ, and the first two rules below still hold.
 
@@ -30,7 +31,7 @@ Pre-flight: the top right says "Backend ok" and shows *Viewing as Reviewer*. The
 
 | Time | Do | Say | You should see |
 |---|---|---|---|
-| 0:00 | Open **Incidents**. Point at the banner. | "All of this is synthetic: fabricated telemetry and runbooks. FabricOps only proposes next steps. It has no way to run anything." | The dark banner; the form pre-filled with *Inference latency rising on gpu-h07*. |
+| 0:00 | Open **Incidents**. Point at the banner, then choose *Reference (synthetic): inference slowdown* in the scenario menu. | "Most scenarios replay real public traces; this one is a fabricated reference case. FabricOps only proposes next steps. It has no way to run anything." | The dark banner; the form filled with *Inference latency rising on gpu-h07*. |
 | 0:30 | Click **Create incident**, then **Start investigation**. | "One click collects read-only telemetry, finds the matching runbook, and asks for hypotheses." | The run page; stages tick off in about a second. |
 | 1:00 | Scroll to **Evidence collected**. Click the ID in a `kv_cache_used_pct` row. | "These are the actual records the tools returned, with the host and when each reading was observed, kept separate from when we collected it." | The side panel: host, *Observed at* (2026-03-10, the fixture's time) and *Collected at* (today), the stored payload. |
 | 1:30 | Click the `RB-KV-001:2.0:…` chip under **Hypotheses**. | "A citation is not decoration: it opens the exact runbook passage, version and source. An ID that does not exist would show as an error here." | The passage, `Version 2.0`, source file, a "synthetic runbook" tag. |

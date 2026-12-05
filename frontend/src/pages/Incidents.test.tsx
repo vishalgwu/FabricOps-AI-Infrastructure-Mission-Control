@@ -24,7 +24,7 @@ describe('IncidentsPage', () => {
     const link = await screen.findByRole('link', { name: 'Latency on gpu-h07' })
     expect(link.getAttribute('href')).toBe('#/incidents/inc_1')
     expect(screen.getAllByText('synthetic').length).toBeGreaterThan(0)
-    expect(screen.getByText('Inference slowdown', { selector: 'td' })).toBeTruthy()
+    expect(screen.getByText('Reference (synthetic): inference slowdown', { selector: 'td' })).toBeTruthy()
   })
 
   it('shows an error with a retry when the list cannot be loaded', async () => {
@@ -88,7 +88,7 @@ describe('IncidentsPage', () => {
     const row = (await screen.findByRole('link', { name: 'Trace incident' })).closest('tr') as HTMLElement
     expect(within(row).getByText('real data')).toBeTruthy()
     expect(within(row).queryByText('synthetic')).toBeNull()
-    expect(within(row).getByText('Real GPU trace (Alibaba 2020)')).toBeTruthy()
+    expect(within(row).getByText('Real: CPU-bound GPU machine (Alibaba 2020)')).toBeTruthy()
   })
 
   it('shows the backend validation errors next to the form and stays on the page', async () => {
@@ -190,7 +190,7 @@ describe('HistoryPage', () => {
     expect(rows).toHaveLength(2)
     expect(within(rows[0]).getByText('Failed')).toBeTruthy()
     expect(within(rows[0]).getByRole('link', { name: 'Incident for run_b' })).toBeTruthy()
-    expect(within(rows[1]).getByText('Link instability')).toBeTruthy()
+    expect(within(rows[1]).getByText('Reference (synthetic): link instability')).toBeTruthy()
   })
 
   it('pages through older runs', async () => {
@@ -218,10 +218,10 @@ describe('App shell', () => {
     [/GET \/api\/runs\?/, { body: { items: [], total: 0, limit: 15, offset: 0 } }],
   ]
 
-  it('labels all data as synthetic on every page and navigates by URL', async () => {
+  it('says on every page which data is real and which synthetic, and navigates by URL', async () => {
     installFetch(routes)
     render(<App />)
-    expect(screen.getByRole('note').textContent).toMatch(/Most data shown is synthetic.*real data.*Alibaba/)
+    expect(screen.getByRole('note').textContent).toMatch(/Most scenarios replay real data.*Philly.*Alibaba.*synthetic/)
     await screen.findByText(/No incidents yet/)
     window.location.hash = '#/history'
     expect(await screen.findByText(/Run history/, { selector: 'h2' })).toBeTruthy()

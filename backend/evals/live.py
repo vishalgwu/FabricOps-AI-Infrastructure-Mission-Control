@@ -20,6 +20,7 @@ from typing import Any
 
 from app.access import visitor_client
 from app.core.config import EnvFileError, get_settings
+from app.limits import UsageLimits
 from app.domain.fixture_loader import load_all_fixtures
 from app.main import create_app
 
@@ -71,7 +72,11 @@ def run_live(provider: Any = None, out_dir: Path = OUT) -> list[dict]:
     """Run each scenario once. `provider` is for testing the plumbing; leave it None for the real model."""
     results = []
     with tempfile.TemporaryDirectory() as tmp:
-        client = visitor_client(create_app(str(Path(tmp) / "live.db"), provider=provider))
+        # One run per scenario is a deliberate operator action, so the per-visitor limits of the public site do not apply.
+        n = len(load_all_fixtures())
+        limits = UsageLimits(runs_per_user_per_hour=n, runs_per_user_per_day=n, incidents_per_user_per_day=n,
+                             model_runs_per_day=n)
+        client = visitor_client(create_app(str(Path(tmp) / "live.db"), provider=provider, usage_limits=limits))
         for fx in sorted(load_all_fixtures().values(), key=lambda f: f.scenario_id):
             inc = client.post("/api/incidents", json={
                 "title": fx.incident.title, "description": fx.incident.description,
@@ -140,7 +145,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if ok else 1
     if not ok:
         return 1
-    print(f"Running the three scenarios once each with provider={settings.llm_provider} "
+    print(f"Running every scenario once with provider={settings.llm_provider} "
           f"model={settings.resolved_model(settings.llm_provider)} (real, billed requests)...")
     results = run_live()
     for r in results:

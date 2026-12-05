@@ -109,7 +109,7 @@ function IncidentFormBody({ scenarios }: { scenarios: ScenarioInfo[] }) {
   }
 
   return (
-    <Section id="new" title="Create an incident" hint="Pick one of the built-in scenarios. Three use fabricated (synthetic) telemetry; one replays real, historical data from a public GPU cluster trace.">
+    <Section id="new" title="Create an incident" hint="Pick one of the built-in scenarios. Four replay real, historical data from public GPU cluster traces; three use fabricated (synthetic) telemetry and are kept for reference.">
       <form
         className="form"
         onSubmit={(e) => {

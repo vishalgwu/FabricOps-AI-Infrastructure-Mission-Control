@@ -32,10 +32,15 @@ class Unit(str, Enum):
 
 
 class ScenarioType(str, Enum):
+    # Real, historical data replayed from public cluster traces (listed first).
+    REAL_GPU_TRACE = "real_gpu_trace"                      # Alibaba cluster-trace-gpu-v2020
+    REAL_JOB_CRASH_LOOP = "real_job_crash_loop"            # Microsoft Philly traces (2017)
+    REAL_FAILURES_ACROSS_HOSTS = "real_failures_across_hosts"  # Microsoft Philly traces (2017)
+    REAL_IDLE_ALLOCATED_GPUS = "real_idle_allocated_gpus"  # Microsoft Philly traces (2017)
+    # Synthetic reference scenarios: fabricated, kept to exercise and evaluate the safeguards.
     INFERENCE_SLOWDOWN = "inference_slowdown"
     LINK_INSTABILITY = "link_instability"
     STALE_TELEMETRY = "stale_telemetry"
-    REAL_GPU_TRACE = "real_gpu_trace"  # replayed from a public cluster trace: real, historical data
 
 
 class Severity(str, Enum):

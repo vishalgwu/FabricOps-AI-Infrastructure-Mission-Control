@@ -1,5 +1,5 @@
 {
-  "corpus_notice": "SYNTHETIC CORPUS, except DS-ALI-2020: the runbooks are written for the FabricOps demo and none is vendor documentation. DS-ALI-2020 describes a real public dataset, summarised from its README.",
+  "corpus_notice": "SYNTHETIC CORPUS, except the DS- data notes: the runbooks are written for the FabricOps demo and none is vendor documentation. DS-ALI-2020 and DS-PHILLY-2017 describe real public datasets, summarised from their READMEs.",
   "documents": [
     {
       "document_id": "RB-KV-001",
@@ -58,6 +58,16 @@
       "source": "https://github.com/alibaba/clusterdata/tree/master/cluster-trace-gpu-v2020",
       "version": "1.0",
       "date": "2026-12-04",
+      "classification": "official",
+      "status": "current"
+    },
+    {
+      "document_id": "DS-PHILLY-2017",
+      "title": "Data notes: Microsoft Philly GPU cluster trace (2017)",
+      "path": "ds-philly-2017_v1.0.md",
+      "source": "https://github.com/msr-fiddle/philly-traces",
+      "version": "1.0",
+      "date": "2026-12-05",
       "classification": "official",
       "status": "current"
     }

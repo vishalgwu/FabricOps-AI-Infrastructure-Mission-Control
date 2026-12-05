@@ -6,9 +6,9 @@ import { STATUS_INFO } from '../format'
 export function SyntheticBanner() {
   return (
     <div className="banner" role="note">
-      <strong>Most data shown is synthetic.</strong> The built-in scenarios and runbooks are fabricated for this demo; the
-      one exception, marked <em>real data</em>, replays a slice of Alibaba&apos;s public 2020 GPU cluster trace. FabricOps
-      only proposes next steps; it never changes anything.
+      <strong>Most scenarios replay real data.</strong> Four replay slices of public GPU cluster traces (Microsoft Philly
+      2017, Alibaba 2020), marked <em>real data</em>; three fabricated <em>synthetic</em> scenarios and the runbooks are
+      kept for reference. Nothing here is live. FabricOps only proposes next steps; it never changes anything.
     </div>
   )
 }

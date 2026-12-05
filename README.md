@@ -13,7 +13,7 @@
 ![PostgreSQL](https://img.shields.io/badge/Postgres_(Neon)_%2F_SQLite-4169E1?logo=postgresql&logoColor=white)
 ![OpenAI](https://img.shields.io/badge/OpenAI_gpt--4.1-412991?logo=openai&logoColor=white)
 ![Vercel](https://img.shields.io/badge/deployed_on-Vercel-000000?logo=vercel&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-590_passing-1d6b3c)
+![Tests](https://img.shields.io/badge/tests-615_passing-1d6b3c)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
 
 </div>
@@ -33,7 +33,7 @@ diagnostic step, and the backend decides whether a human must approve it. No cod
 |---|---|
 | **The problem** | LLMs can speed up incident response, but they invent causes, misread stale data and suggest unsafe commands. You can't hand them the keys. |
 | **The approach** | Put the model inside a fixed, bounded workflow: typed read-only tools, a strict output schema, a validator that rejects any unsupported claim, a risk policy written in code, and human approval bound to the exact proposal. |
-| **The evidence it works** | Running live with OpenAI `gpt-4.1` on **real data from Alibaba's public GPU cluster trace**. A 29-case safety evaluation passes in full, a security review fixed 10 issues, and 504 backend and 86 frontend tests pass. |
+| **The evidence it works** | Running live with OpenAI `gpt-4.1`. **Four of its seven scenarios replay real data** from public GPU cluster traces (Microsoft Philly 2017, Alibaba 2020); three synthetic ones stay as labelled reference cases. A 29-case safety evaluation passes in full, a security review fixed 10 issues, and 529 backend and 86 frontend tests pass. |
 | **Try it** | **[Open the live demo](https://fabric-ops-ai-infrastructure-missio.vercel.app/)** and click **Enter as Reviewer**. No account needed. Or open one of the [finished investigations below](#see-it-work). The project in resume form: [STAR summary](#resume-summary-star). |
 
 ## What this project demonstrates
@@ -85,8 +85,9 @@ database is reset; the home page always lists whatever finished runs exist.
 </details>
 
 > **Honest scope.** This is an independent portfolio project, not affiliated with any hardware or infrastructure
-> vendor, and it makes no claim of production accuracy. Three scenarios and all runbooks are synthetic and labelled
-> as such; the fourth replays a public, anonymised trace ([REAL_DATA.md](docs/REAL_DATA.md)). There is no connector
+> vendor, and it makes no claim of production accuracy. Four of the seven scenarios replay slices of public, anonymised
+> GPU cluster traces (Microsoft Philly 2017, Alibaba 2020; [REAL_DATA.md](docs/REAL_DATA.md)); the other three, and all
+> runbooks, are synthetic reference cases and labelled as such. There is no connector
 > to live systems. The demo is open on purpose: *Reviewer* and *Owner* both have full access, the name only records
 > who did what, and usage is capped per visitor and per day ([security limitations](#security-limitations)).
 
@@ -119,7 +120,7 @@ inside a controlled process so that what it says is checkable and what it can do
 flowchart LR
     UI[React UI] -->|HTTP| API[FastAPI]
     API --> WF[Workflow<br/>fixed stages + limits]
-    WF --> T[Read-only tools] --> F[(Synthetic fixtures, a real<br/>trace slice, and runbooks)]
+    WF --> T[Read-only tools] --> F[(Real trace slices, synthetic<br/>reference fixtures, runbooks)]
     WF --> G{Fresh evidence?}
     G -- no --> A[Abstain<br/>no model call]
     G -- yes --> M[Model: one request] --> V[Validate every ID,<br/>scope and wording]
@@ -195,7 +196,7 @@ OPENAI_API_KEY=sk-...your key...
 
 (optionally `FABRICOPS_LLM_MODEL=` to pick a model; the default for OpenAI is `gpt-4.1`). The file is git-ignored. The backend reads `FabricOps/.env` and `FabricOps/backend/.env` wherever you start it from (the backend one wins if both set something). Save the file as UTF-8 (a text editor does this; PowerShell's `echo ... > .env` writes UTF-16, which the backend refuses with a clear message). Restart the backend **without** `FABRICOPS_LLM_PROVIDER=demo` in the shell. Before spending anything, run the free check `python -m evals.live --check`, which asks only whether the key works and the model is available to it. For Anthropic use `FABRICOPS_LLM_PROVIDER=anthropic` and `ANTHROPIC_API_KEY`.
 
-The OpenAI adapter has run on the live deployment (`gpt-4.1`, synthetic and real data); the Anthropic adapter is tested only against fake clients. Without either a key or the demo model, the stale-telemetry scenario still works (it abstains before a model is needed) and the other two end in a clear "no API credentials" failure.
+The OpenAI adapter has run on the live deployment (`gpt-4.1`, synthetic and real data); the Anthropic adapter is tested only against fake clients. Without either a key or the demo model, the stale-telemetry scenario still works (it abstains before a model is needed) and the others end in a clear "no API credentials" failure.
 
 ## Deploy online (Vercel)
 
@@ -242,7 +243,7 @@ Workflow limits (tool calls, hosts, time range, evidence records, document chunk
 4. **Review the proposal.** It shows the risk class the backend assigned and, when approval is needed, the approve and reject form. The decision is recorded under the name you chose (Owner or Reviewer).
 5. **Run history** lists everything; a refresh reloads it all from the server.
 
-A guided five-minute walkthrough is in [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md). The four built-in scenarios are *inference slowdown* (one host, healthy peers; ends waiting for approval), *isolated link instability* (one host, healthy peers; read-only proposal), *stale or missing telemetry* (abstains) and *real GPU trace* (real data from a public trace: high CPU load with mostly idle GPUs on one machine, compared with three peers; the scripted demo model abstains on it because it only knows the synthetic scenarios).
+A guided five-minute walkthrough is in [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md). There are seven built-in scenarios. Four replay real data: *real GPU trace* (Alibaba 2020: high CPU load with mostly idle GPUs on one machine, against three peers), *real job crash loop* (Microsoft Philly 2017: 28 job attempts end without passing on one 8-GPU machine in an hour, GPUs mostly idle, while three peers stay above 95%), *real failures across hosts* (Philly: job attempts keep failing on two machines at once, against two busy peers) and *real idle allocated GPUs* (Philly: all 8 GPUs of a machine drop from about 95% to 0% halfway through the hour while a job still holds them; three peers running the same user's jobs stay busy). Three are synthetic reference cases: *inference slowdown* (ends waiting for approval), *isolated link instability* (read-only proposal) and *stale or missing telemetry* (abstains). The scripted demo model abstains on the real scenarios because it only knows the synthetic ones.
 
 From the command line (no model needed for this scenario; use `python3` if `python` is not found). Send a visitor name (`owner` or `reviewer`) with every change:
 
@@ -288,7 +289,7 @@ Errors share one shape: `{"error": {"code", "message", "details": [{"field", "me
 
 ```bash
 cd backend
-.venv/bin/python -m pytest -q                  # 504 backend tests (includes the evaluation and security regression tests)
+.venv/bin/python -m pytest -q                  # 529 backend tests (includes the evaluation and security regression tests)
 .venv/bin/python -m evals                      # the 29-case evaluation and its metrics
 .venv/bin/python -m evals --write-report       # regenerate docs/evaluation/EVAL_REPORT.md
 .venv/bin/python -m evals.live                 # OPTIONAL: real model, real (billed) requests, needs a key; --check is a free key-and-model test
@@ -312,7 +313,7 @@ Phases 00 to 12 of the [build guide](docs/guide/phases) are complete. Each phase
 - **Citation relevance is not machine-checked.** Only that a cited passage exists and was retrieved for the run.
 - **The risk policy is keyword-based.** It errs toward requiring approval but can misjudge unusual wording. The real backstop is that nothing is ever executed.
 - **Retrieval is a lexical baseline** tested on a handful of curated queries; very short queries can match weakly.
-- **Data is mostly synthetic and clean.** The one real slice is small, historical and made of per-job averages with no logs ([docs/REAL_DATA.md](docs/REAL_DATA.md)); noisy, very large or live telemetry is untested. Incidents take their data from the fixture matching their scenario type, and host IDs are checked against the scenario's inventory when a run starts.
+- **Real data is small and historical.** The four real slices are one hour each of a 2017 or 2020 trace; the Philly log records are derived from its job log (the traces have no log lines, error messages or causes), and the Alibaba slice is made of per-job averages ([docs/REAL_DATA.md](docs/REAL_DATA.md)); noisy, very large or live telemetry is untested. Incidents take their data from the fixture matching their scenario type, and host IDs are checked against the scenario's inventory when a run starts.
 - **UI scope:** it polls rather than streams and uses hash routing. The chosen visitor name is kept in localStorage; no token or secret is stored in the browser. The page layout was checked by measuring it at desktop and phone widths and by screenshots in one browser engine.
 - **The Python lock file** was generated on one platform (Windows, Python 3.13); other platforms may resolve platform-specific extras differently. The frontend lock file is `package-lock.json`.
 
@@ -336,10 +337,10 @@ A run of the evaluation and the claim-support review against the live model, wit
 ```
 backend/
   app/            api, services, storage, schemas, tools, retrieval, llm, policy, workflow, domain, core
-  data/           fixtures (3 synthetic scenarios + 1 real trace slice), docs (synthetic runbooks + notes on the trace), evals
+  data/           fixtures (4 real trace slices + 3 synthetic reference scenarios), docs (synthetic runbooks + notes on each trace), evals
   evals/          evaluation runner, scripted behaviours, metrics, report, optional live smoke test
-  tests/          504 tests
-  app/importers/  converts a slice of Alibaba's public GPU trace into a fixture (docs/REAL_DATA.md)
+  tests/          529 tests
+  app/importers/  convert slices of Alibaba's and Microsoft's public GPU traces into fixtures (docs/REAL_DATA.md)
   requirements-lock.txt   pinned Python versions
 frontend/         React + TypeScript + Vite UI, with tests beside the code
 api/index.py      Vercel entry point for the backend; with vercel.json and requirements.txt (see docs/DEPLOY_VERCEL.md)
@@ -359,9 +360,10 @@ this repository or on the live site.
 - Designed a **9-stage bounded workflow** (read-only telemetry tools, BM25 runbook retrieval with exact citations,
   strict structured output, a deterministic risk policy, approvals bound to a SHA-256 hash of the proposal) that
   **abstains without calling the model** when data is stale, so nothing unsafe or unsupported reaches the user.
-- Imported a slice of **Alibaba's public GPU cluster trace** (CC BY 4.0) with checksums and provenance; gpt-4.1
+- Replaced most synthetic data with **real slices of Microsoft's Philly and Alibaba's public GPU cluster traces** (CC BY 4.0),
+  imported with checksums and provenance (4 of 7 scenarios); on the Alibaba slice gpt-4.1
   completed an analysis in **7.7 s**, and a claim-by-claim review rated **8 of 10 claims supported** and 2 partly.
-- Shipped it publicly with **590 automated tests**, a **29-case safety evaluation (29/29 passing)**, a security review
+- Shipped it publicly with **615 automated tests**, a **29-case safety evaluation (29/29 passing)**, a security review
   that **fixed 10 issues**, serverless execution on Vercel with Neon Postgres, and per-visitor plus site-wide caps
   that bound model spend on an open demo.
 
@@ -372,8 +374,8 @@ this repository or on the live site.
 |---|---|
 | **Situation** | Engineers investigating failures in AI infrastructure (slow inference, unstable links) piece together telemetry, configuration and runbooks by hand. Language models could help, but they invent causes, misread stale data and suggest unsafe commands, so they can't be trusted with the investigation as they are. |
 | **Task** | Build an assistant whose every statement can be checked, which says when it doesn't know, and which cannot change anything on its own. Then put it online so anyone, including a hiring manager, can try it without an account and without being able to run up a large bill. |
-| **Action** | Designed a fixed 9-stage workflow in FastAPI: typed read-only telemetry tools with host and time limits; versioned runbooks with BM25 retrieval and citations that open the exact passage; one model request with a strict schema; a validator that rejects invented evidence or document IDs, out-of-scope hosts and guesses worded as facts; a risk policy in backend code; and approvals tied to a SHA-256 hash of the exact proposal, with expiry. Added abstention before any model call when data is stale or has no peer to compare with. Wrote adapters for OpenAI and Anthropic behind one interface. Built a React and TypeScript UI with a live run timeline, evidence and citation inspectors, and an approval panel. Imported a slice of Alibaba's public GPU cluster trace with its license and checksums. Wrote a 29-case evaluation, a claim-support rubric and a threat review. Deployed on Vercel with Neon Postgres, running each investigation in its own request, with CSP and HSTS headers, log redaction, and usage limits keyed by a salted hash of the visitor's address. |
-| **Result** | Live and open at the [demo link](https://fabric-ops-ai-infrastructure-missio.vercel.app/). Of 6 live gpt-4.1 answers, the validator accepted 3 and rejected 3 (an observation without evidence, a document ID missing its chunk number, a shell command in the proposed step). Two stale-data incidents abstained without calling the model. On the real trace, gpt-4.1 finished in 7.7 s and a claim-by-claim review rated 8 of 10 claims supported and 2 partly. 504 backend and 86 frontend tests and all 29 evaluation cases pass, and the security review fixed 10 issues. |
+| **Action** | Designed a fixed 9-stage workflow in FastAPI: typed read-only telemetry tools with host and time limits; versioned runbooks with BM25 retrieval and citations that open the exact passage; one model request with a strict schema; a validator that rejects invented evidence or document IDs, out-of-scope hosts and guesses worded as facts; a risk policy in backend code; and approvals tied to a SHA-256 hash of the exact proposal, with expiry. Added abstention before any model call when data is stale or has no peer to compare with. Wrote adapters for OpenAI and Anthropic behind one interface. Built a React and TypeScript UI with a live run timeline, evidence and citation inspectors, and an approval panel. Replaced most synthetic scenarios with slices of two public GPU cluster traces (Microsoft Philly 2017, Alibaba 2020), imported with their licenses and checksums, deriving GPU counts from the readings after finding the trace's machine list unreliable. Wrote a 29-case evaluation, a claim-support rubric and a threat review. Deployed on Vercel with Neon Postgres, running each investigation in its own request, with CSP and HSTS headers, log redaction, and usage limits keyed by a salted hash of the visitor's address. |
+| **Result** | Live and open at the [demo link](https://fabric-ops-ai-infrastructure-missio.vercel.app/). Of 6 live gpt-4.1 answers, the validator accepted 3 and rejected 3 (an observation without evidence, a document ID missing its chunk number, a shell command in the proposed step). Two stale-data incidents abstained without calling the model. On the real trace, gpt-4.1 finished in 7.7 s and a claim-by-claim review rated 8 of 10 claims supported and 2 partly. 529 backend and 86 frontend tests and all 29 evaluation cases pass, and the security review fixed 10 issues. |
 
 The claim review was done by an AI assistant and has not yet been confirmed by a person; the evaluation uses a
 scripted model, so it measures the safeguards, not the model's accuracy.
@@ -382,8 +384,8 @@ scripted model, so it measures the safeguards, not the model's accuracy.
 
 ## License
 
-[MIT](LICENSE) © 2026 Vishal Fulsundar. The slice of Alibaba's cluster-trace-gpu-v2020 under `backend/data/` keeps its
-own license, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (attribution and changes:
+[MIT](LICENSE) © 2026 Vishal Fulsundar. The slices of Alibaba's cluster-trace-gpu-v2020 and Microsoft's philly-traces under
+`backend/data/` keep their own license, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (attribution and changes:
 [docs/REAL_DATA.md](docs/REAL_DATA.md)).
 
 ## Documentation

@@ -95,6 +95,14 @@ Not covered by this check: Linux and macOS, other Python or Node versions, and a
 - **Response to that run** (prompt `investigator-v3`): the prompt now says to copy IDs character for character, including a document ID's final number, and to report absences (no logs, no configuration) as missing evidence, never as observations. The validator corrects exactly one slip: a document ID cited without its final chunk number, when exactly one passage retrieved for that run matches. The correction is written into the report's limitations; any other unknown ID, and any observation without evidence, is still rejected (`tests/test_real_data.py`). A second run on `investigator-v2` (started in the browser before the deploy) failed in the same way.
 - **First accepted real-data analysis (live site, 2026-12-04, `investigator-v3`): Complete in 7.7 seconds.** Every observation cites evidence; the hypotheses (CPU-bound jobs starving the GPUs; CPU oversubscription from about 9 co-located workers against 2.5 to 6 on the peers) are worded as possibilities with medium, uncalibrated confidence and say what is unknown; missing evidence lists job configuration, logs, allocation policy and profiling; the next step is a read-only diagnostic, so no approval was needed. All three document IDs were copied correctly, so the new correction was not used. One accepted run out of three on this slice: no rate can be read from that, and no person has yet reviewed whether each claim is supported.
 
+## Added after v0.1.0: most scenarios now replay real data (Microsoft Philly 2017)
+
+- Three new scenarios replay one hour each of Microsoft's public Philly GPU cluster trace (CC BY 4.0): a job crash loop on one machine, job failures on two machines at once, and a machine whose 8 GPUs drop to 0% while a job still holds them. Four of seven scenarios are now real; the three synthetic ones stay as labelled reference cases and are listed after the real ones. See [REAL_DATA.md](REAL_DATA.md).
+- `app/importers/philly_2017.py` builds the slices from the downloaded trace; log records are derived from the job log. The trace's machine list turned out to misstate GPU counts, so the importer derives them from the readings and refuses inconsistent slices.
+- Notes on the trace (`DS-PHILLY-2017`) were added to the document corpus, with evaluation notes for the new scenarios (no ground-truth cause; must compare with peers).
+- The live smoke test (`python -m evals.live`) now runs every scenario once, with limits sized to the number of scenarios.
+- Verified: 529 backend and 86 frontend tests, including end-to-end runs on each new slice with a scripted model. No real-model run on the new slices yet.
+
 ## Changed after v0.1.0: sign-in removed, open visitor access
 
 The live demo is meant to be opened from a link (for example by someone reading the author's resume), so a sign-in

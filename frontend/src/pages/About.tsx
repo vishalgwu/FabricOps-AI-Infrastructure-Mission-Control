@@ -9,8 +9,10 @@ export default function About() {
       </p>
       <ul>
         <li>
-          Most data is synthetic. The <em>Real GPU trace</em> scenario replays one hour of four machines from Alibaba&apos;s
-          public 2020 GPU cluster trace: real, historical data. Nothing here touches live infrastructure.
+          Four of the seven scenarios replay real, historical data: one hour of a few machines from Microsoft&apos;s public
+          Philly GPU cluster trace (2017, three scenarios) or Alibaba&apos;s GPU cluster trace (2020, one scenario), both
+          CC BY 4.0. The other three are synthetic reference scenarios, labelled as such. Nothing here touches live
+          infrastructure.
         </li>
         <li>Hypotheses are suggestions for a human to review. They are not diagnoses.</li>
         <li>When evidence is stale or missing, FabricOps abstains and says what it needs.</li>

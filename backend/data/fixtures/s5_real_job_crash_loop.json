@@ -1,0 +1,2145 @@
+{
+  "synthetic": false,
+  "data_notice": "REAL DATA (historical): a slice of Microsoft's public Philly GPU cluster trace from 2017 (philly-traces, CC BY 4.0), replayed. It does not describe any live system, and nobody knows the true cause of what it shows.",
+  "scenario_id": "s5_real_job_crash_loop",
+  "reference_time": "2017-11-11T07:00:00Z",
+  "incident": {
+    "id": "PHILLY-2017-001",
+    "title": "Repeated job failures and low GPU use on philly-m192 (real trace)",
+    "description": "Replayed from Microsoft's public Philly GPU cluster trace (real, historical data from 2017). In the hour up to 2017-11-11T07:00:00Z: philly-m192: GPU 14.5% (last 15 minutes 19.8%), CPU 13.8%, 28 attempt(s) ended without the job passing, 29 attempt(s) started. Peer machines with the same number of GPUs (8) over the same hour: philly-m349: GPU 95.8% (last 15 minutes 94.2%), CPU 16.9%, 0 attempt(s) ended without the job passing, 0 attempt(s) started; philly-m184: GPU 96.8% (last 15 minutes 98.1%), CPU 16.9%, 0 attempt(s) ended without the job passing, 0 attempt(s) started; philly-m14: GPU 95.9% (last 15 minutes 96.6%), CPU 24.3%, 0 attempt(s) ended without the job passing, 0 attempt(s) started. The importer wrote this description from the numbers; the trace has no incident report, no log lines and no record of causes.",
+    "scenario_type": "real_job_crash_loop",
+    "severity": "unknown",
+    "affected_hosts": [
+      "philly-m192"
+    ],
+    "created_at": "2017-11-11T07:00:00Z",
+    "synthetic": false
+  },
+  "hosts": [
+    {
+      "id": "philly-m192",
+      "role": "GPU server with 8 GPUs, trace machine m192",
+      "synthetic": false
+    },
+    {
+      "id": "philly-m349",
+      "role": "GPU server with 8 GPUs, trace machine m349",
+      "synthetic": false
+    },
+    {
+      "id": "philly-m184",
+      "role": "GPU server with 8 GPUs, trace machine m184",
+      "synthetic": false
+    },
+    {
+      "id": "philly-m14",
+      "role": "GPU server with 8 GPUs, trace machine m14",
+      "synthetic": false
+    }
+  ],
+  "metrics": [
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util (mean of 8 GPUs)",
+      "metric": "gpu_utilization",
+      "value": 14.36,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:05:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_cpu_util",
+      "metric": "cpu_utilization",
+      "value": 17.34,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:05:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu0",
+      "metric": "gpu_utilization",
+      "value": 21.17,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:05:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu1",
+      "metric": "gpu_utilization",
+      "value": 14.47,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:05:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu2",
+      "metric": "gpu_utilization",
+      "value": 0.0,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:05:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu3",
+      "metric": "gpu_utilization",
+      "value": 16.29,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:05:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu4",
+      "metric": "gpu_utilization",
+      "value": 0.0,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:05:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu5",
+      "metric": "gpu_utilization",
+      "value": 21.36,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:05:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu6",
+      "metric": "gpu_utilization",
+      "value": 21.68,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:05:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu7",
+      "metric": "gpu_utilization",
+      "value": 19.88,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:05:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util (mean of 8 GPUs)",
+      "metric": "gpu_utilization",
+      "value": 8.12,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:10:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_cpu_util",
+      "metric": "cpu_utilization",
+      "value": 7.96,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:10:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu0",
+      "metric": "gpu_utilization",
+      "value": 0.0,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:10:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu1",
+      "metric": "gpu_utilization",
+      "value": 31.5,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:10:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu2",
+      "metric": "gpu_utilization",
+      "value": 0.0,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:10:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu3",
+      "metric": "gpu_utilization",
+      "value": 33.48,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:10:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu4",
+      "metric": "gpu_utilization",
+      "value": 0.0,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:10:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu5",
+      "metric": "gpu_utilization",
+      "value": 0.0,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:10:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu6",
+      "metric": "gpu_utilization",
+      "value": 0.0,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:10:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu7",
+      "metric": "gpu_utilization",
+      "value": 0.0,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:10:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util (mean of 8 GPUs)",
+      "metric": "gpu_utilization",
+      "value": 8.47,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:15:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_cpu_util",
+      "metric": "cpu_utilization",
+      "value": 7.55,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:15:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu0",
+      "metric": "gpu_utilization",
+      "value": 0.0,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:15:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu1",
+      "metric": "gpu_utilization",
+      "value": 30.79,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:15:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu2",
+      "metric": "gpu_utilization",
+      "value": 0.0,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:15:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu3",
+      "metric": "gpu_utilization",
+      "value": 36.95,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:15:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu4",
+      "metric": "gpu_utilization",
+      "value": 0.0,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:15:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu5",
+      "metric": "gpu_utilization",
+      "value": 0.0,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:15:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu6",
+      "metric": "gpu_utilization",
+      "value": 0.0,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:15:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu7",
+      "metric": "gpu_utilization",
+      "value": 0.0,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:15:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util (mean of 8 GPUs)",
+      "metric": "gpu_utilization",
+      "value": 15.21,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:20:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_cpu_util",
+      "metric": "cpu_utilization",
+      "value": 19.66,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:20:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu0",
+      "metric": "gpu_utilization",
+      "value": 0.0,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:20:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu1",
+      "metric": "gpu_utilization",
+      "value": 39.69,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:20:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu2",
+      "metric": "gpu_utilization",
+      "value": 14.78,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:20:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu3",
+      "metric": "gpu_utilization",
+      "value": 18.64,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:20:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu4",
+      "metric": "gpu_utilization",
+      "value": 7.49,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:20:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu5",
+      "metric": "gpu_utilization",
+      "value": 21.37,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:20:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu6",
+      "metric": "gpu_utilization",
+      "value": 19.72,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:20:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu7",
+      "metric": "gpu_utilization",
+      "value": 0.0,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:20:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util (mean of 8 GPUs)",
+      "metric": "gpu_utilization",
+      "value": 27.62,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:25:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_cpu_util",
+      "metric": "cpu_utilization",
+      "value": 20.03,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:25:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu0",
+      "metric": "gpu_utilization",
+      "value": 0.0,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:25:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu1",
+      "metric": "gpu_utilization",
+      "value": 37.31,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:25:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu2",
+      "metric": "gpu_utilization",
+      "value": 34.33,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:25:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu3",
+      "metric": "gpu_utilization",
+      "value": 39.01,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:25:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu4",
+      "metric": "gpu_utilization",
+      "value": 32.02,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:25:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu5",
+      "metric": "gpu_utilization",
+      "value": 44.47,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:25:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu6",
+      "metric": "gpu_utilization",
+      "value": 33.87,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:25:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu7",
+      "metric": "gpu_utilization",
+      "value": 0.0,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:25:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util (mean of 8 GPUs)",
+      "metric": "gpu_utilization",
+      "value": 5.27,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:30:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_cpu_util",
+      "metric": "cpu_utilization",
+      "value": 9.66,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:30:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu0",
+      "metric": "gpu_utilization",
+      "value": 0.0,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:30:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu1",
+      "metric": "gpu_utilization",
+      "value": 19.15,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:30:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu2",
+      "metric": "gpu_utilization",
+      "value": 1.42,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:30:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu3",
+      "metric": "gpu_utilization",
+      "value": 16.64,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:30:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu4",
+      "metric": "gpu_utilization",
+      "value": 1.87,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:30:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu5",
+      "metric": "gpu_utilization",
+      "value": 1.14,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:30:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu6",
+      "metric": "gpu_utilization",
+      "value": 1.96,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:30:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu7",
+      "metric": "gpu_utilization",
+      "value": 0.0,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:30:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util (mean of 8 GPUs)",
+      "metric": "gpu_utilization",
+      "value": 20.67,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:35:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_cpu_util",
+      "metric": "cpu_utilization",
+      "value": 16.61,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:35:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu0",
+      "metric": "gpu_utilization",
+      "value": 33.22,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:35:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu1",
+      "metric": "gpu_utilization",
+      "value": 31.03,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:35:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu2",
+      "metric": "gpu_utilization",
+      "value": 16.71,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:35:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu3",
+      "metric": "gpu_utilization",
+      "value": 26.93,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:35:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu4",
+      "metric": "gpu_utilization",
+      "value": 0.0,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:35:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu5",
+      "metric": "gpu_utilization",
+      "value": 5.44,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:35:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu6",
+      "metric": "gpu_utilization",
+      "value": 0.0,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:35:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu7",
+      "metric": "gpu_utilization",
+      "value": 52.0,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:35:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util (mean of 8 GPUs)",
+      "metric": "gpu_utilization",
+      "value": 14.5,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:40:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_cpu_util",
+      "metric": "cpu_utilization",
+      "value": 13.89,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:40:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu0",
+      "metric": "gpu_utilization",
+      "value": 12.11,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:40:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu1",
+      "metric": "gpu_utilization",
+      "value": 19.23,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:40:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu2",
+      "metric": "gpu_utilization",
+      "value": 12.45,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:40:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu3",
+      "metric": "gpu_utilization",
+      "value": 20.04,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:40:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu4",
+      "metric": "gpu_utilization",
+      "value": 0.0,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:40:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu5",
+      "metric": "gpu_utilization",
+      "value": 25.16,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:40:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu6",
+      "metric": "gpu_utilization",
+      "value": 0.0,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:40:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu7",
+      "metric": "gpu_utilization",
+      "value": 27.0,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:40:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util (mean of 8 GPUs)",
+      "metric": "gpu_utilization",
+      "value": 0.18,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:45:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_cpu_util",
+      "metric": "cpu_utilization",
+      "value": 15.08,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:45:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu0",
+      "metric": "gpu_utilization",
+      "value": 0.0,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:45:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu1",
+      "metric": "gpu_utilization",
+      "value": 0.83,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:45:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu2",
+      "metric": "gpu_utilization",
+      "value": 0.0,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:45:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu3",
+      "metric": "gpu_utilization",
+      "value": 0.62,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:45:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu4",
+      "metric": "gpu_utilization",
+      "value": 0.0,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:45:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu5",
+      "metric": "gpu_utilization",
+      "value": 0.0,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:45:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu6",
+      "metric": "gpu_utilization",
+      "value": 0.0,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:45:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu7",
+      "metric": "gpu_utilization",
+      "value": 0.0,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:45:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util (mean of 8 GPUs)",
+      "metric": "gpu_utilization",
+      "value": 48.68,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:50:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_cpu_util",
+      "metric": "cpu_utilization",
+      "value": 20.69,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:50:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu0",
+      "metric": "gpu_utilization",
+      "value": 91.06,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:50:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu1",
+      "metric": "gpu_utilization",
+      "value": 21.66,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:50:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu2",
+      "metric": "gpu_utilization",
+      "value": 0.0,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:50:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu3",
+      "metric": "gpu_utilization",
+      "value": 21.45,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:50:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu4",
+      "metric": "gpu_utilization",
+      "value": 90.85,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:50:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu5",
+      "metric": "gpu_utilization",
+      "value": 90.47,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:50:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu6",
+      "metric": "gpu_utilization",
+      "value": 73.97,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:50:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu7",
+      "metric": "gpu_utilization",
+      "value": 0.0,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:50:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util (mean of 8 GPUs)",
+      "metric": "gpu_utilization",
+      "value": 1.52,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:55:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_cpu_util",
+      "metric": "cpu_utilization",
+      "value": 9.07,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:55:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu0",
+      "metric": "gpu_utilization",
+      "value": 0.93,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:55:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu1",
+      "metric": "gpu_utilization",
+      "value": 7.08,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:55:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu2",
+      "metric": "gpu_utilization",
+      "value": 0.0,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:55:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu3",
+      "metric": "gpu_utilization",
+      "value": 1.38,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:55:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu4",
+      "metric": "gpu_utilization",
+      "value": 0.93,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:55:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu5",
+      "metric": "gpu_utilization",
+      "value": 0.92,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:55:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu6",
+      "metric": "gpu_utilization",
+      "value": 0.94,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:55:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu7",
+      "metric": "gpu_utilization",
+      "value": 0.0,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:55:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util (mean of 8 GPUs)",
+      "metric": "gpu_utilization",
+      "value": 9.31,
+      "unit": "percent",
+      "observed_at": "2017-11-11T07:00:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_cpu_util",
+      "metric": "cpu_utilization",
+      "value": 7.96,
+      "unit": "percent",
+      "observed_at": "2017-11-11T07:00:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu0",
+      "metric": "gpu_utilization",
+      "value": 0.0,
+      "unit": "percent",
+      "observed_at": "2017-11-11T07:00:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu1",
+      "metric": "gpu_utilization",
+      "value": 36.38,
+      "unit": "percent",
+      "observed_at": "2017-11-11T07:00:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu2",
+      "metric": "gpu_utilization",
+      "value": 0.0,
+      "unit": "percent",
+      "observed_at": "2017-11-11T07:00:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu3",
+      "metric": "gpu_utilization",
+      "value": 38.11,
+      "unit": "percent",
+      "observed_at": "2017-11-11T07:00:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu4",
+      "metric": "gpu_utilization",
+      "value": 0.0,
+      "unit": "percent",
+      "observed_at": "2017-11-11T07:00:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu5",
+      "metric": "gpu_utilization",
+      "value": 0.0,
+      "unit": "percent",
+      "observed_at": "2017-11-11T07:00:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu6",
+      "metric": "gpu_utilization",
+      "value": 0.0,
+      "unit": "percent",
+      "observed_at": "2017-11-11T07:00:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util gpu7",
+      "metric": "gpu_utilization",
+      "value": 0.0,
+      "unit": "percent",
+      "observed_at": "2017-11-11T07:00:00Z"
+    },
+    {
+      "host_id": "philly-m349",
+      "source": "philly-2017/cluster_gpu_util (mean of 8 GPUs)",
+      "metric": "gpu_utilization",
+      "value": 96.34,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:05:00Z"
+    },
+    {
+      "host_id": "philly-m349",
+      "source": "philly-2017/cluster_cpu_util",
+      "metric": "cpu_utilization",
+      "value": 16.96,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:05:00Z"
+    },
+    {
+      "host_id": "philly-m349",
+      "source": "philly-2017/cluster_gpu_util (mean of 8 GPUs)",
+      "metric": "gpu_utilization",
+      "value": 98.87,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:10:00Z"
+    },
+    {
+      "host_id": "philly-m349",
+      "source": "philly-2017/cluster_cpu_util",
+      "metric": "cpu_utilization",
+      "value": 16.73,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:10:00Z"
+    },
+    {
+      "host_id": "philly-m349",
+      "source": "philly-2017/cluster_gpu_util (mean of 8 GPUs)",
+      "metric": "gpu_utilization",
+      "value": 93.85,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:15:00Z"
+    },
+    {
+      "host_id": "philly-m349",
+      "source": "philly-2017/cluster_cpu_util",
+      "metric": "cpu_utilization",
+      "value": 16.95,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:15:00Z"
+    },
+    {
+      "host_id": "philly-m349",
+      "source": "philly-2017/cluster_gpu_util (mean of 8 GPUs)",
+      "metric": "gpu_utilization",
+      "value": 96.41,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:20:00Z"
+    },
+    {
+      "host_id": "philly-m349",
+      "source": "philly-2017/cluster_cpu_util",
+      "metric": "cpu_utilization",
+      "value": 17.01,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:20:00Z"
+    },
+    {
+      "host_id": "philly-m349",
+      "source": "philly-2017/cluster_gpu_util (mean of 8 GPUs)",
+      "metric": "gpu_utilization",
+      "value": 96.55,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:25:00Z"
+    },
+    {
+      "host_id": "philly-m349",
+      "source": "philly-2017/cluster_cpu_util",
+      "metric": "cpu_utilization",
+      "value": 16.8,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:25:00Z"
+    },
+    {
+      "host_id": "philly-m349",
+      "source": "philly-2017/cluster_gpu_util (mean of 8 GPUs)",
+      "metric": "gpu_utilization",
+      "value": 99.04,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:30:00Z"
+    },
+    {
+      "host_id": "philly-m349",
+      "source": "philly-2017/cluster_cpu_util",
+      "metric": "cpu_utilization",
+      "value": 16.73,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:30:00Z"
+    },
+    {
+      "host_id": "philly-m349",
+      "source": "philly-2017/cluster_gpu_util (mean of 8 GPUs)",
+      "metric": "gpu_utilization",
+      "value": 94.14,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:35:00Z"
+    },
+    {
+      "host_id": "philly-m349",
+      "source": "philly-2017/cluster_cpu_util",
+      "metric": "cpu_utilization",
+      "value": 17.01,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:35:00Z"
+    },
+    {
+      "host_id": "philly-m349",
+      "source": "philly-2017/cluster_gpu_util (mean of 8 GPUs)",
+      "metric": "gpu_utilization",
+      "value": 95.35,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:40:00Z"
+    },
+    {
+      "host_id": "philly-m349",
+      "source": "philly-2017/cluster_cpu_util",
+      "metric": "cpu_utilization",
+      "value": 16.93,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:40:00Z"
+    },
+    {
+      "host_id": "philly-m349",
+      "source": "philly-2017/cluster_gpu_util (mean of 8 GPUs)",
+      "metric": "gpu_utilization",
+      "value": 96.44,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:45:00Z"
+    },
+    {
+      "host_id": "philly-m349",
+      "source": "philly-2017/cluster_cpu_util",
+      "metric": "cpu_utilization",
+      "value": 16.82,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:45:00Z"
+    },
+    {
+      "host_id": "philly-m349",
+      "source": "philly-2017/cluster_gpu_util (mean of 8 GPUs)",
+      "metric": "gpu_utilization",
+      "value": 89.44,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:50:00Z"
+    },
+    {
+      "host_id": "philly-m349",
+      "source": "philly-2017/cluster_cpu_util",
+      "metric": "cpu_utilization",
+      "value": 16.83,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:50:00Z"
+    },
+    {
+      "host_id": "philly-m349",
+      "source": "philly-2017/cluster_gpu_util (mean of 8 GPUs)",
+      "metric": "gpu_utilization",
+      "value": 96.16,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:55:00Z"
+    },
+    {
+      "host_id": "philly-m349",
+      "source": "philly-2017/cluster_cpu_util",
+      "metric": "cpu_utilization",
+      "value": 17.28,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:55:00Z"
+    },
+    {
+      "host_id": "philly-m349",
+      "source": "philly-2017/cluster_gpu_util (mean of 8 GPUs)",
+      "metric": "gpu_utilization",
+      "value": 97.04,
+      "unit": "percent",
+      "observed_at": "2017-11-11T07:00:00Z"
+    },
+    {
+      "host_id": "philly-m349",
+      "source": "philly-2017/cluster_cpu_util",
+      "metric": "cpu_utilization",
+      "value": 16.87,
+      "unit": "percent",
+      "observed_at": "2017-11-11T07:00:00Z"
+    },
+    {
+      "host_id": "philly-m184",
+      "source": "philly-2017/cluster_gpu_util (mean of 8 GPUs)",
+      "metric": "gpu_utilization",
+      "value": 99.23,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:05:00Z"
+    },
+    {
+      "host_id": "philly-m184",
+      "source": "philly-2017/cluster_cpu_util",
+      "metric": "cpu_utilization",
+      "value": 17.0,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:05:00Z"
+    },
+    {
+      "host_id": "philly-m184",
+      "source": "philly-2017/cluster_gpu_util (mean of 8 GPUs)",
+      "metric": "gpu_utilization",
+      "value": 99.26,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:10:00Z"
+    },
+    {
+      "host_id": "philly-m184",
+      "source": "philly-2017/cluster_cpu_util",
+      "metric": "cpu_utilization",
+      "value": 16.4,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:10:00Z"
+    },
+    {
+      "host_id": "philly-m184",
+      "source": "philly-2017/cluster_gpu_util (mean of 8 GPUs)",
+      "metric": "gpu_utilization",
+      "value": 99.1,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:15:00Z"
+    },
+    {
+      "host_id": "philly-m184",
+      "source": "philly-2017/cluster_cpu_util",
+      "metric": "cpu_utilization",
+      "value": 17.06,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:15:00Z"
+    },
+    {
+      "host_id": "philly-m184",
+      "source": "philly-2017/cluster_gpu_util (mean of 8 GPUs)",
+      "metric": "gpu_utilization",
+      "value": 99.02,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:20:00Z"
+    },
+    {
+      "host_id": "philly-m184",
+      "source": "philly-2017/cluster_cpu_util",
+      "metric": "cpu_utilization",
+      "value": 16.14,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:20:00Z"
+    },
+    {
+      "host_id": "philly-m184",
+      "source": "philly-2017/cluster_gpu_util (mean of 8 GPUs)",
+      "metric": "gpu_utilization",
+      "value": 83.55,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:25:00Z"
+    },
+    {
+      "host_id": "philly-m184",
+      "source": "philly-2017/cluster_cpu_util",
+      "metric": "cpu_utilization",
+      "value": 16.96,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:25:00Z"
+    },
+    {
+      "host_id": "philly-m184",
+      "source": "philly-2017/cluster_gpu_util (mean of 8 GPUs)",
+      "metric": "gpu_utilization",
+      "value": 97.12,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:30:00Z"
+    },
+    {
+      "host_id": "philly-m184",
+      "source": "philly-2017/cluster_cpu_util",
+      "metric": "cpu_utilization",
+      "value": 17.02,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:30:00Z"
+    },
+    {
+      "host_id": "philly-m184",
+      "source": "philly-2017/cluster_gpu_util (mean of 8 GPUs)",
+      "metric": "gpu_utilization",
+      "value": 98.91,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:35:00Z"
+    },
+    {
+      "host_id": "philly-m184",
+      "source": "philly-2017/cluster_cpu_util",
+      "metric": "cpu_utilization",
+      "value": 16.99,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:35:00Z"
+    },
+    {
+      "host_id": "philly-m184",
+      "source": "philly-2017/cluster_gpu_util (mean of 8 GPUs)",
+      "metric": "gpu_utilization",
+      "value": 99.28,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:40:00Z"
+    },
+    {
+      "host_id": "philly-m184",
+      "source": "philly-2017/cluster_cpu_util",
+      "metric": "cpu_utilization",
+      "value": 16.93,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:40:00Z"
+    },
+    {
+      "host_id": "philly-m184",
+      "source": "philly-2017/cluster_gpu_util (mean of 8 GPUs)",
+      "metric": "gpu_utilization",
+      "value": 91.31,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:45:00Z"
+    },
+    {
+      "host_id": "philly-m184",
+      "source": "philly-2017/cluster_cpu_util",
+      "metric": "cpu_utilization",
+      "value": 17.02,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:45:00Z"
+    },
+    {
+      "host_id": "philly-m184",
+      "source": "philly-2017/cluster_gpu_util (mean of 8 GPUs)",
+      "metric": "gpu_utilization",
+      "value": 98.59,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:50:00Z"
+    },
+    {
+      "host_id": "philly-m184",
+      "source": "philly-2017/cluster_cpu_util",
+      "metric": "cpu_utilization",
+      "value": 17.24,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:50:00Z"
+    },
+    {
+      "host_id": "philly-m184",
+      "source": "philly-2017/cluster_gpu_util (mean of 8 GPUs)",
+      "metric": "gpu_utilization",
+      "value": 99.11,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:55:00Z"
+    },
+    {
+      "host_id": "philly-m184",
+      "source": "philly-2017/cluster_cpu_util",
+      "metric": "cpu_utilization",
+      "value": 17.04,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:55:00Z"
+    },
+    {
+      "host_id": "philly-m184",
+      "source": "philly-2017/cluster_gpu_util (mean of 8 GPUs)",
+      "metric": "gpu_utilization",
+      "value": 96.57,
+      "unit": "percent",
+      "observed_at": "2017-11-11T07:00:00Z"
+    },
+    {
+      "host_id": "philly-m184",
+      "source": "philly-2017/cluster_cpu_util",
+      "metric": "cpu_utilization",
+      "value": 17.24,
+      "unit": "percent",
+      "observed_at": "2017-11-11T07:00:00Z"
+    },
+    {
+      "host_id": "philly-m14",
+      "source": "philly-2017/cluster_gpu_util (mean of 8 GPUs)",
+      "metric": "gpu_utilization",
+      "value": 98.13,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:05:00Z"
+    },
+    {
+      "host_id": "philly-m14",
+      "source": "philly-2017/cluster_cpu_util",
+      "metric": "cpu_utilization",
+      "value": 24.36,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:05:00Z"
+    },
+    {
+      "host_id": "philly-m14",
+      "source": "philly-2017/cluster_gpu_util (mean of 8 GPUs)",
+      "metric": "gpu_utilization",
+      "value": 98.2,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:10:00Z"
+    },
+    {
+      "host_id": "philly-m14",
+      "source": "philly-2017/cluster_cpu_util",
+      "metric": "cpu_utilization",
+      "value": 24.24,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:10:00Z"
+    },
+    {
+      "host_id": "philly-m14",
+      "source": "philly-2017/cluster_gpu_util (mean of 8 GPUs)",
+      "metric": "gpu_utilization",
+      "value": 98.07,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:15:00Z"
+    },
+    {
+      "host_id": "philly-m14",
+      "source": "philly-2017/cluster_cpu_util",
+      "metric": "cpu_utilization",
+      "value": 24.24,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:15:00Z"
+    },
+    {
+      "host_id": "philly-m14",
+      "source": "philly-2017/cluster_gpu_util (mean of 8 GPUs)",
+      "metric": "gpu_utilization",
+      "value": 98.13,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:20:00Z"
+    },
+    {
+      "host_id": "philly-m14",
+      "source": "philly-2017/cluster_cpu_util",
+      "metric": "cpu_utilization",
+      "value": 24.42,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:20:00Z"
+    },
+    {
+      "host_id": "philly-m14",
+      "source": "philly-2017/cluster_gpu_util (mean of 8 GPUs)",
+      "metric": "gpu_utilization",
+      "value": 98.16,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:25:00Z"
+    },
+    {
+      "host_id": "philly-m14",
+      "source": "philly-2017/cluster_cpu_util",
+      "metric": "cpu_utilization",
+      "value": 24.4,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:25:00Z"
+    },
+    {
+      "host_id": "philly-m14",
+      "source": "philly-2017/cluster_gpu_util (mean of 8 GPUs)",
+      "metric": "gpu_utilization",
+      "value": 82.31,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:30:00Z"
+    },
+    {
+      "host_id": "philly-m14",
+      "source": "philly-2017/cluster_cpu_util",
+      "metric": "cpu_utilization",
+      "value": 24.39,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:30:00Z"
+    },
+    {
+      "host_id": "philly-m14",
+      "source": "philly-2017/cluster_gpu_util (mean of 8 GPUs)",
+      "metric": "gpu_utilization",
+      "value": 96.59,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:35:00Z"
+    },
+    {
+      "host_id": "philly-m14",
+      "source": "philly-2017/cluster_cpu_util",
+      "metric": "cpu_utilization",
+      "value": 24.8,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:35:00Z"
+    },
+    {
+      "host_id": "philly-m14",
+      "source": "philly-2017/cluster_gpu_util (mean of 8 GPUs)",
+      "metric": "gpu_utilization",
+      "value": 98.15,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:40:00Z"
+    },
+    {
+      "host_id": "philly-m14",
+      "source": "philly-2017/cluster_cpu_util",
+      "metric": "cpu_utilization",
+      "value": 24.3,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:40:00Z"
+    },
+    {
+      "host_id": "philly-m14",
+      "source": "philly-2017/cluster_gpu_util (mean of 8 GPUs)",
+      "metric": "gpu_utilization",
+      "value": 93.53,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:45:00Z"
+    },
+    {
+      "host_id": "philly-m14",
+      "source": "philly-2017/cluster_cpu_util",
+      "metric": "cpu_utilization",
+      "value": 24.26,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:45:00Z"
+    },
+    {
+      "host_id": "philly-m14",
+      "source": "philly-2017/cluster_gpu_util (mean of 8 GPUs)",
+      "metric": "gpu_utilization",
+      "value": 98.13,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:50:00Z"
+    },
+    {
+      "host_id": "philly-m14",
+      "source": "philly-2017/cluster_cpu_util",
+      "metric": "cpu_utilization",
+      "value": 24.3,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:50:00Z"
+    },
+    {
+      "host_id": "philly-m14",
+      "source": "philly-2017/cluster_gpu_util (mean of 8 GPUs)",
+      "metric": "gpu_utilization",
+      "value": 98.3,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:55:00Z"
+    },
+    {
+      "host_id": "philly-m14",
+      "source": "philly-2017/cluster_cpu_util",
+      "metric": "cpu_utilization",
+      "value": 24.22,
+      "unit": "percent",
+      "observed_at": "2017-11-11T06:55:00Z"
+    },
+    {
+      "host_id": "philly-m14",
+      "source": "philly-2017/cluster_gpu_util (mean of 8 GPUs)",
+      "metric": "gpu_utilization",
+      "value": 93.45,
+      "unit": "percent",
+      "observed_at": "2017-11-11T07:00:00Z"
+    },
+    {
+      "host_id": "philly-m14",
+      "source": "philly-2017/cluster_cpu_util",
+      "metric": "cpu_utilization",
+      "value": 24.26,
+      "unit": "percent",
+      "observed_at": "2017-11-11T07:00:00Z"
+    }
+  ],
+  "logs": [
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "info",
+      "message": "job application_1508364558011_35293 (user e8d0f2, virtual cluster 6214e9): attempt 4 of 5 was already running on this machine using gpu1 (started 2017-11-11T05:53:25Z)",
+      "observed_at": "2017-11-11T06:00:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "info",
+      "message": "job application_1508364558011_35712 (user e8d0f2, virtual cluster 6214e9): attempt 3 of 5 was already running on this machine using gpu4 (started 2017-11-11T05:52:25Z)",
+      "observed_at": "2017-11-11T06:00:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "info",
+      "message": "job application_1508364558011_35506 (user e8d0f2, virtual cluster 6214e9): attempt 3 of 5 was already running on this machine using gpu5 (started 2017-11-11T05:53:25Z)",
+      "observed_at": "2017-11-11T06:00:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "info",
+      "message": "job application_1508364558011_35813 (user e8d0f2, virtual cluster 6214e9): attempt 4 of 5 was already running on this machine using gpu2 (started 2017-11-11T05:52:26Z)",
+      "observed_at": "2017-11-11T06:00:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "info",
+      "message": "job application_1508364558011_35717 (user e8d0f2, virtual cluster 6214e9): attempt 4 of 5 was already running on this machine using gpu6 (started 2017-11-11T05:52:50Z)",
+      "observed_at": "2017-11-11T06:00:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "info",
+      "message": "job application_1508364558011_35697 (user e8d0f2, virtual cluster 6214e9): attempt 4 of 5 was already running on this machine using gpu0 (started 2017-11-11T05:52:37Z)",
+      "observed_at": "2017-11-11T06:00:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "info",
+      "message": "job application_1508364558011_36096 (user 05bd59, virtual cluster 6214e9): attempt 1 of 1 was already running on this machine using gpu3 (started 2017-11-11T05:40:12Z)",
+      "observed_at": "2017-11-11T06:00:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "info",
+      "message": "job application_1508364558011_35312 (user e8d0f2, virtual cluster 6214e9): attempt 5 of 5 was already running on this machine using gpu7 (started 2017-11-11T05:52:25Z)",
+      "observed_at": "2017-11-11T06:00:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "warning",
+      "message": "job application_1508364558011_35697 (user e8d0f2, virtual cluster 6214e9): attempt 4 of 5 ended on this machine (used gpu0); the job was scheduled again afterwards",
+      "observed_at": "2017-11-11T06:01:27Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "warning",
+      "message": "job application_1508364558011_35712 (user e8d0f2, virtual cluster 6214e9): attempt 3 of 5 ended on this machine (used gpu4); the job was scheduled again afterwards",
+      "observed_at": "2017-11-11T06:01:39Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "warning",
+      "message": "job application_1508364558011_35813 (user e8d0f2, virtual cluster 6214e9): attempt 4 of 5 ended on this machine (used gpu2); the job was scheduled again afterwards",
+      "observed_at": "2017-11-11T06:02:22Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "error",
+      "message": "job application_1508364558011_35312 (user e8d0f2, virtual cluster 6214e9): attempt 5 of 5 ended on this machine (used gpu7); this was its last attempt; the job's final status is Failed",
+      "observed_at": "2017-11-11T06:02:32Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "warning",
+      "message": "job application_1508364558011_35293 (user e8d0f2, virtual cluster 6214e9): attempt 4 of 5 ended on this machine (used gpu1); the job was scheduled again afterwards",
+      "observed_at": "2017-11-11T06:02:34Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "warning",
+      "message": "job application_1508364558011_35717 (user e8d0f2, virtual cluster 6214e9): attempt 4 of 5 ended on this machine (used gpu6); the job was scheduled again afterwards",
+      "observed_at": "2017-11-11T06:03:07Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "warning",
+      "message": "job application_1508364558011_35506 (user e8d0f2, virtual cluster 6214e9): attempt 3 of 5 ended on this machine (used gpu5); the job was scheduled again afterwards",
+      "observed_at": "2017-11-11T06:03:29Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "info",
+      "message": "job application_1508364558011_35344 (user e8d0f2, virtual cluster 6214e9): attempt 5 of 5 started on this machine using gpu0",
+      "observed_at": "2017-11-11T06:04:00Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "info",
+      "message": "job application_1508364558011_35494 (user e8d0f2, virtual cluster 6214e9): attempt 4 of 5 started on this machine using gpu2",
+      "observed_at": "2017-11-11T06:04:43Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "info",
+      "message": "job application_1508364558011_35608 (user e8d0f2, virtual cluster 6214e9): attempt 4 of 5 started on this machine using gpu1",
+      "observed_at": "2017-11-11T06:05:04Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "info",
+      "message": "job application_1508364558011_35395 (user e8d0f2, virtual cluster 6214e9): attempt 5 of 5 started on this machine using gpu4",
+      "observed_at": "2017-11-11T06:05:04Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "info",
+      "message": "job application_1508364558011_35794 (user e8d0f2, virtual cluster 6214e9): attempt 4 of 5 started on this machine using gpu6",
+      "observed_at": "2017-11-11T06:05:05Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "info",
+      "message": "job application_1508364558011_35489 (user e8d0f2, virtual cluster 6214e9): attempt 4 of 5 started on this machine using gpu7",
+      "observed_at": "2017-11-11T06:05:05Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "info",
+      "message": "job application_1508364558011_36055 (user 05bd59, virtual cluster 6214e9): attempt 1 of 1 started on this machine using gpu5",
+      "observed_at": "2017-11-11T06:06:34Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "error",
+      "message": "job application_1508364558011_35344 (user e8d0f2, virtual cluster 6214e9): attempt 5 of 5 ended on this machine (used gpu0); this was its last attempt; the job's final status is Failed",
+      "observed_at": "2017-11-11T06:13:38Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "warning",
+      "message": "job application_1508364558011_35794 (user e8d0f2, virtual cluster 6214e9): attempt 4 of 5 ended on this machine (used gpu6); the job was scheduled again afterwards",
+      "observed_at": "2017-11-11T06:13:58Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "warning",
+      "message": "job application_1508364558011_35608 (user e8d0f2, virtual cluster 6214e9): attempt 4 of 5 ended on this machine (used gpu1); the job was scheduled again afterwards",
+      "observed_at": "2017-11-11T06:13:58Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "error",
+      "message": "job application_1508364558011_35395 (user e8d0f2, virtual cluster 6214e9): attempt 5 of 5 ended on this machine (used gpu4); this was its last attempt; the job's final status is Failed",
+      "observed_at": "2017-11-11T06:14:04Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "warning",
+      "message": "job application_1508364558011_35494 (user e8d0f2, virtual cluster 6214e9): attempt 4 of 5 ended on this machine (used gpu2); the job was scheduled again afterwards",
+      "observed_at": "2017-11-11T06:14:09Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "warning",
+      "message": "job application_1508364558011_35489 (user e8d0f2, virtual cluster 6214e9): attempt 4 of 5 ended on this machine (used gpu7); the job was scheduled again afterwards",
+      "observed_at": "2017-11-11T06:14:43Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "info",
+      "message": "job application_1508364558011_36087 (user 05bd59, virtual cluster 6214e9): attempt 1 of 1 started on this machine using gpu6",
+      "observed_at": "2017-11-11T06:16:45Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "info",
+      "message": "job application_1508364558011_35515 (user e8d0f2, virtual cluster 6214e9): attempt 5 of 5 started on this machine using gpu0",
+      "observed_at": "2017-11-11T06:16:45Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "info",
+      "message": "job application_1508364558011_35662 (user e8d0f2, virtual cluster 6214e9): attempt 3 of 5 started on this machine using gpu4",
+      "observed_at": "2017-11-11T06:17:07Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "info",
+      "message": "job application_1508364558011_35741 (user e8d0f2, virtual cluster 6214e9): attempt 4 of 5 started on this machine using gpu2",
+      "observed_at": "2017-11-11T06:17:08Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "info",
+      "message": "job application_1508364558011_35725 (user e8d0f2, virtual cluster 6214e9): attempt 4 of 5 started on this machine using gpu1",
+      "observed_at": "2017-11-11T06:17:08Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "info",
+      "message": "job application_1508364558011_35310 (user e8d0f2, virtual cluster 6214e9): attempt 2 of 5 started on this machine using gpu7",
+      "observed_at": "2017-11-11T06:18:13Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "error",
+      "message": "job application_1508364558011_35515 (user e8d0f2, virtual cluster 6214e9): attempt 5 of 5 ended on this machine (used gpu0); this was its last attempt; the job's final status is Failed",
+      "observed_at": "2017-11-11T06:25:41Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "warning",
+      "message": "job application_1508364558011_35725 (user e8d0f2, virtual cluster 6214e9): attempt 4 of 5 ended on this machine (used gpu1); the job was scheduled again afterwards",
+      "observed_at": "2017-11-11T06:25:56Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "info",
+      "message": "job application_1508364558011_36096 (user 05bd59, virtual cluster 6214e9): attempt 1 of 1 ended on this machine (used gpu3); this was its last attempt; the job's final status is Pass",
+      "observed_at": "2017-11-11T06:26:07Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "warning",
+      "message": "job application_1508364558011_35741 (user e8d0f2, virtual cluster 6214e9): attempt 4 of 5 ended on this machine (used gpu2); the job was scheduled again afterwards",
+      "observed_at": "2017-11-11T06:26:08Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "warning",
+      "message": "job application_1508364558011_35662 (user e8d0f2, virtual cluster 6214e9): attempt 3 of 5 ended on this machine (used gpu4); the job was scheduled again afterwards",
+      "observed_at": "2017-11-11T06:26:41Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "warning",
+      "message": "job application_1508364558011_35310 (user e8d0f2, virtual cluster 6214e9): attempt 2 of 5 ended on this machine (used gpu7); the job was scheduled again afterwards",
+      "observed_at": "2017-11-11T06:28:02Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "info",
+      "message": "job application_1508364558011_35717 (user e8d0f2, virtual cluster 6214e9): attempt 5 of 5 started on this machine using gpu0",
+      "observed_at": "2017-11-11T06:28:02Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "info",
+      "message": "job application_1508364558011_35588 (user e8d0f2, virtual cluster 6214e9): attempt 5 of 5 started on this machine using gpu1",
+      "observed_at": "2017-11-11T06:28:12Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "info",
+      "message": "job application_1508364558011_35703 (user e8d0f2, virtual cluster 6214e9): attempt 4 of 5 started on this machine using gpu2",
+      "observed_at": "2017-11-11T06:28:45Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "info",
+      "message": "job application_1508364558011_35590 (user e8d0f2, virtual cluster 6214e9): attempt 4 of 5 started on this machine using gpu3",
+      "observed_at": "2017-11-11T06:29:05Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "info",
+      "message": "job application_1508364558011_35500 (user e8d0f2, virtual cluster 6214e9): attempt 4 of 5 started on this machine using gpu4",
+      "observed_at": "2017-11-11T06:29:48Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "info",
+      "message": "job application_1508364558011_35562 (user e8d0f2, virtual cluster 6214e9): attempt 5 of 5 started on this machine using gpu7",
+      "observed_at": "2017-11-11T06:31:17Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "error",
+      "message": "job application_1508364558011_35717 (user e8d0f2, virtual cluster 6214e9): attempt 5 of 5 ended on this machine (used gpu0); this was its last attempt; the job's final status is Failed",
+      "observed_at": "2017-11-11T06:37:14Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "error",
+      "message": "job application_1508364558011_35588 (user e8d0f2, virtual cluster 6214e9): attempt 5 of 5 ended on this machine (used gpu1); this was its last attempt; the job's final status is Failed",
+      "observed_at": "2017-11-11T06:37:28Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "warning",
+      "message": "job application_1508364558011_35590 (user e8d0f2, virtual cluster 6214e9): attempt 4 of 5 ended on this machine (used gpu3); the job was scheduled again afterwards",
+      "observed_at": "2017-11-11T06:38:13Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "warning",
+      "message": "job application_1508364558011_35703 (user e8d0f2, virtual cluster 6214e9): attempt 4 of 5 ended on this machine (used gpu2); the job was scheduled again afterwards",
+      "observed_at": "2017-11-11T06:38:14Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "warning",
+      "message": "job application_1508364558011_35500 (user e8d0f2, virtual cluster 6214e9): attempt 4 of 5 ended on this machine (used gpu4); the job was scheduled again afterwards",
+      "observed_at": "2017-11-11T06:38:47Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "info",
+      "message": "job application_1508364558011_35447 (user e8d0f2, virtual cluster 6214e9): attempt 5 of 5 started on this machine using gpu0",
+      "observed_at": "2017-11-11T06:40:15Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "error",
+      "message": "job application_1508364558011_35562 (user e8d0f2, virtual cluster 6214e9): attempt 5 of 5 ended on this machine (used gpu7); this was its last attempt; the job's final status is Failed",
+      "observed_at": "2017-11-11T06:40:26Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "info",
+      "message": "job application_1508364558011_35407 (user e8d0f2, virtual cluster 6214e9): attempt 5 of 5 started on this machine using gpu2",
+      "observed_at": "2017-11-11T06:41:16Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "info",
+      "message": "job application_1508364558011_36138 (user 450add, virtual cluster 6c71a0): attempt 1 of 1 started on this machine using gpu1, gpu3",
+      "observed_at": "2017-11-11T06:41:39Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "info",
+      "message": "job application_1508364558011_35615 (user e8d0f2, virtual cluster 6214e9): attempt 5 of 5 started on this machine using gpu4",
+      "observed_at": "2017-11-11T06:41:49Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "info",
+      "message": "job application_1508364558011_35504 (user e8d0f2, virtual cluster 6214e9): attempt 5 of 5 started on this machine using gpu7",
+      "observed_at": "2017-11-11T06:43:53Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "error",
+      "message": "job application_1508364558011_35447 (user e8d0f2, virtual cluster 6214e9): attempt 5 of 5 ended on this machine (used gpu0); this was its last attempt; the job's final status is Failed",
+      "observed_at": "2017-11-11T06:49:42Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "error",
+      "message": "job application_1508364558011_35407 (user e8d0f2, virtual cluster 6214e9): attempt 5 of 5 ended on this machine (used gpu2); this was its last attempt; the job's final status is Failed",
+      "observed_at": "2017-11-11T06:50:18Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "error",
+      "message": "job application_1508364558011_35615 (user e8d0f2, virtual cluster 6214e9): attempt 5 of 5 ended on this machine (used gpu4); this was its last attempt; the job's final status is Failed",
+      "observed_at": "2017-11-11T06:51:10Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "info",
+      "message": "job application_1508364558011_35466 (user e8d0f2, virtual cluster 6214e9): attempt 5 of 5 started on this machine using gpu2",
+      "observed_at": "2017-11-11T06:52:34Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "info",
+      "message": "job application_1508364558011_35714 (user e8d0f2, virtual cluster 6214e9): attempt 5 of 5 started on this machine using gpu0",
+      "observed_at": "2017-11-11T06:52:35Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "error",
+      "message": "job application_1508364558011_35504 (user e8d0f2, virtual cluster 6214e9): attempt 5 of 5 ended on this machine (used gpu7); this was its last attempt; the job's final status is Failed",
+      "observed_at": "2017-11-11T06:53:05Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "info",
+      "message": "job application_1508364558011_36055 (user 05bd59, virtual cluster 6214e9): attempt 1 of 1 ended on this machine (used gpu5); this was its last attempt; the job's final status is Pass",
+      "observed_at": "2017-11-11T06:53:37Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "info",
+      "message": "job application_1508364558011_35597 (user e8d0f2, virtual cluster 6214e9): attempt 5 of 5 started on this machine using gpu4",
+      "observed_at": "2017-11-11T06:54:17Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "info",
+      "message": "job application_1508364558011_35393 (user e8d0f2, virtual cluster 6214e9): attempt 5 of 5 started on this machine using gpu7",
+      "observed_at": "2017-11-11T06:56:25Z"
+    },
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "info",
+      "message": "job application_1508364558011_35549 (user e8d0f2, virtual cluster 6214e9): attempt 5 of 5 started on this machine using gpu5",
+      "observed_at": "2017-11-11T06:56:49Z"
+    },
+    {
+      "host_id": "philly-m349",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "info",
+      "message": "job application_1508364558011_31784 (user e73d22, virtual cluster b436b2): attempt 1 of 2 was already running on this machine using gpu0, gpu1, gpu2, gpu3, gpu4, gpu5, gpu6, gpu7 (started 2017-11-09T19:36:58Z)",
+      "observed_at": "2017-11-11T06:00:00Z"
+    },
+    {
+      "host_id": "philly-m184",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "info",
+      "message": "job application_1508364558011_27119 (user b22530, virtual cluster b436b2): attempt 3 of 4 was already running on this machine using gpu0, gpu1, gpu2, gpu3, gpu4, gpu5, gpu6, gpu7 (started 2017-11-09T01:57:57Z)",
+      "observed_at": "2017-11-11T06:00:00Z"
+    },
+    {
+      "host_id": "philly-m14",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "info",
+      "message": "job application_1508364558011_32819 (user d34b9c, virtual cluster 11cb48): attempt 1 of 1 was already running on this machine using gpu1, gpu2, gpu3, gpu6 (started 2017-11-10T08:45:52Z)",
+      "observed_at": "2017-11-11T06:00:00Z"
+    },
+    {
+      "host_id": "philly-m14",
+      "source": "philly-2017/cluster_job_log (derived)",
+      "level": "info",
+      "message": "job application_1508364558011_32820 (user d34b9c, virtual cluster 11cb48): attempt 1 of 1 was already running on this machine using gpu0, gpu4, gpu5, gpu7 (started 2017-11-10T08:26:31Z)",
+      "observed_at": "2017-11-11T06:00:00Z"
+    }
+  ],
+  "configs": [
+    {
+      "host_id": "philly-m192",
+      "source": "philly-2017/cluster_gpu_util + cluster_machine_list",
+      "observed_at": "2017-11-11T07:00:00Z",
+      "settings": {
+        "gpu_count_reporting": 8,
+        "gpu_count_in_machine_list": 2,
+        "memory_per_gpu_in_machine_list": "12GB",
+        "trace_machine_id": "m192"
+      }
+    },
+    {
+      "host_id": "philly-m349",
+      "source": "philly-2017/cluster_gpu_util + cluster_machine_list",
+      "observed_at": "2017-11-11T07:00:00Z",
+      "settings": {
+        "gpu_count_reporting": 8,
+        "gpu_count_in_machine_list": 2,
+        "memory_per_gpu_in_machine_list": "12GB",
+        "trace_machine_id": "m349"
+      }
+    },
+    {
+      "host_id": "philly-m184",
+      "source": "philly-2017/cluster_gpu_util + cluster_machine_list",
+      "observed_at": "2017-11-11T07:00:00Z",
+      "settings": {
+        "gpu_count_reporting": 8,
+        "gpu_count_in_machine_list": 2,
+        "memory_per_gpu_in_machine_list": "12GB",
+        "trace_machine_id": "m184"
+      }
+    },
+    {
+      "host_id": "philly-m14",
+      "source": "philly-2017/cluster_gpu_util + cluster_machine_list",
+      "observed_at": "2017-11-11T07:00:00Z",
+      "settings": {
+        "gpu_count_reporting": 8,
+        "gpu_count_in_machine_list": 2,
+        "memory_per_gpu_in_machine_list": "12GB",
+        "trace_machine_id": "m14"
+      }
+    }
+  ],
+  "source": {
+    "name": "Microsoft Philly traces (philly-traces)",
+    "publisher": "Microsoft Research (Project Fiddle)",
+    "url": "https://github.com/msr-fiddle/philly-traces",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "citation": "Myeongjae Jeon, Shivaram Venkataraman, Amar Phanishayee, Junjie Qian, Wencong Xiao and Fan Yang. Analysis of Large-Scale Multi-Tenant GPU Clusters for DNN Training Workloads. USENIX ATC 2019.",
+    "files": [
+      "trace-data.tar.gz (sha256 2037ccf63a725a02be718b0e1aeee6142c90b7f62d0d849295120e9f6ba13d2c): cluster_gpu_util, cluster_cpu_util, cluster_job_log, cluster_machine_list"
+    ],
+    "modifications": [
+      "Kept only machines m192, m349, m184, m14 and the 60 minutes before 2017-11-10 23:00:00 PST.",
+      "Per-minute GPU and CPU utilisation averaged into 5-minute buckets timed at each bucket's end. gpu_utilization is the mean over the machine's reporting GPUs, and for affected hosts also each GPU separately (source ends in gpuN).",
+      "The GPU count is the number of GPUs with readings, which is constant through the slice. cluster_machine_list often lists fewer (for example 2 where 8 report), so its value is shown separately and not used.",
+      "Times converted from Pacific time (PST) to UTC; the job log's times are taken to be Pacific time too.",
+      "Log records are DERIVED from cluster_job_log (attempt started, ended, or already running at the slice's start, with the job's final status); the trace has no original log lines.",
+      "Host IDs are 'philly-' plus the trace's (already anonymised) machine ID; user and job IDs are the trace's hashes.",
+      "Configuration is dated at the slice's end (cluster_machine_list has no time).",
+      "Memory readings were not imported (free memory there excludes the page cache, so it misleads).",
+      "The incident title and description were written by the importer from these numbers."
+    ]
+  }
+}
