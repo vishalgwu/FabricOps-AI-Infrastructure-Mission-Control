@@ -13,7 +13,7 @@
 ![PostgreSQL](https://img.shields.io/badge/Postgres_(Neon)_%2F_SQLite-4169E1?logo=postgresql&logoColor=white)
 ![OpenAI](https://img.shields.io/badge/OpenAI_gpt--4.1-412991?logo=openai&logoColor=white)
 ![Vercel](https://img.shields.io/badge/deployed_on-Vercel-000000?logo=vercel&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-615_passing-1d6b3c)
+![Tests](https://img.shields.io/badge/tests-616_passing-1d6b3c)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
 
 </div>
@@ -33,7 +33,7 @@ diagnostic step, and the backend decides whether a human must approve it. No cod
 |---|---|
 | **The problem** | LLMs can speed up incident response, but they invent causes, misread stale data and suggest unsafe commands. You can't hand them the keys. |
 | **The approach** | Put the model inside a fixed, bounded workflow: typed read-only tools, a strict output schema, a validator that rejects any unsupported claim, a risk policy written in code, and human approval bound to the exact proposal. |
-| **The evidence it works** | Running live with OpenAI `gpt-4.1`. **Four of its seven scenarios replay real data** from public GPU cluster traces (Microsoft Philly 2017, Alibaba 2020); three synthetic ones stay as labelled reference cases. A 29-case safety evaluation passes in full, a security review fixed 10 issues, and 529 backend and 86 frontend tests pass. |
+| **The evidence it works** | Running live with OpenAI `gpt-4.1`. **Four of its seven scenarios replay real data** from public GPU cluster traces (Microsoft Philly 2017, Alibaba 2020); three synthetic ones stay as labelled reference cases. A 29-case safety evaluation passes in full, a security review fixed 10 issues, and 530 backend and 86 frontend tests pass. |
 | **Try it** | **[Open the live demo](https://fabric-ops-ai-infrastructure-missio.vercel.app/)** and click **Enter as Reviewer**. No account needed. Or open one of the [finished investigations below](#see-it-work). The project in resume form: [STAR summary](#resume-summary-star). |
 
 ## What this project demonstrates
@@ -290,7 +290,7 @@ Errors share one shape: `{"error": {"code", "message", "details": [{"field", "me
 
 ```bash
 cd backend
-.venv/bin/python -m pytest -q                  # 529 backend tests (includes the evaluation and security regression tests)
+.venv/bin/python -m pytest -q                  # 530 backend tests (includes the evaluation and security regression tests)
 .venv/bin/python -m evals                      # the 29-case evaluation and its metrics
 .venv/bin/python -m evals --write-report       # regenerate docs/evaluation/EVAL_REPORT.md
 .venv/bin/python -m evals.live                 # OPTIONAL: real model, real (billed) requests, needs a key; --check is a free key-and-model test
@@ -340,7 +340,7 @@ backend/
   app/            api, services, storage, schemas, tools, retrieval, llm, policy, workflow, domain, core
   data/           fixtures (4 real trace slices + 3 synthetic reference scenarios), docs (synthetic runbooks + notes on each trace), evals
   evals/          evaluation runner, scripted behaviours, metrics, report, optional live smoke test
-  tests/          529 tests
+  tests/          530 tests
   app/importers/  convert slices of Alibaba's and Microsoft's public GPU traces into fixtures (docs/REAL_DATA.md)
   requirements-lock.txt   pinned Python versions
 frontend/         React + TypeScript + Vite UI, with tests beside the code
@@ -364,7 +364,7 @@ this repository or on the live site.
 - Replaced most synthetic data with **real slices of Microsoft's Philly and Alibaba's public GPU cluster traces** (CC BY 4.0),
   imported with checksums and provenance (4 of 7 scenarios); on the Alibaba slice gpt-4.1
   completed an analysis in **7.7 s**, and a claim-by-claim review rated **8 of 10 claims supported** and 2 partly.
-- Shipped it publicly with **615 automated tests**, a **29-case safety evaluation (29/29 passing)**, a security review
+- Shipped it publicly with **616 automated tests**, a **29-case safety evaluation (29/29 passing)**, a security review
   that **fixed 10 issues**, serverless execution on Vercel with Neon Postgres, and per-visitor plus site-wide caps
   that bound model spend on an open demo.
 
@@ -376,7 +376,7 @@ this repository or on the live site.
 | **Situation** | Engineers investigating failures in AI infrastructure (slow inference, unstable links) piece together telemetry, configuration and runbooks by hand. Language models could help, but they invent causes, misread stale data and suggest unsafe commands, so they can't be trusted with the investigation as they are. |
 | **Task** | Build an assistant whose every statement can be checked, which says when it doesn't know, and which cannot change anything on its own. Then put it online so anyone, including a hiring manager, can try it without an account and without being able to run up a large bill. |
 | **Action** | Designed a fixed 9-stage workflow in FastAPI: typed read-only telemetry tools with host and time limits; versioned runbooks with BM25 retrieval and citations that open the exact passage; one model request with a strict schema; a validator that rejects invented evidence or document IDs, out-of-scope hosts and guesses worded as facts; a risk policy in backend code; and approvals tied to a SHA-256 hash of the exact proposal, with expiry. Added abstention before any model call when data is stale or has no peer to compare with. Wrote adapters for OpenAI and Anthropic behind one interface. Built a React and TypeScript UI with a live run timeline, evidence and citation inspectors, and an approval panel. Replaced most synthetic scenarios with slices of two public GPU cluster traces (Microsoft Philly 2017, Alibaba 2020), imported with their licenses and checksums, deriving GPU counts from the readings after finding the trace's machine list unreliable. Wrote a 29-case evaluation, a claim-support rubric and a threat review. Deployed on Vercel with Neon Postgres, running each investigation in its own request, with CSP and HSTS headers, log redaction, and usage limits keyed by a salted hash of the visitor's address. |
-| **Result** | Live and open at the [demo link](https://fabric-ops-ai-infrastructure-missio.vercel.app/). Of 11 live gpt-4.1 answers, the validator accepted 4 and rejected 7 (an observation without evidence, a document ID missing its chunk number, a shell command in the proposed step, an evidence ID that did not exist, and document or incident IDs cited as evidence). Two stale-data incidents abstained without calling the model. On the real trace, gpt-4.1 finished in 7.7 s and a claim-by-claim review rated 8 of 10 claims supported and 2 partly. 529 backend and 86 frontend tests and all 29 evaluation cases pass, and the security review fixed 10 issues. |
+| **Result** | Live and open at the [demo link](https://fabric-ops-ai-infrastructure-missio.vercel.app/). Of 11 live gpt-4.1 answers, the validator accepted 4 and rejected 7 (an observation without evidence, a document ID missing its chunk number, a shell command in the proposed step, an evidence ID that did not exist, and document or incident IDs cited as evidence). Two stale-data incidents abstained without calling the model. On the real trace, gpt-4.1 finished in 7.7 s and a claim-by-claim review rated 8 of 10 claims supported and 2 partly. 530 backend and 86 frontend tests and all 29 evaluation cases pass, and the security review fixed 10 issues. |
 
 The claim review was done by an AI assistant and has not yet been confirmed by a person; the evaluation uses a
 scripted model, so it measures the safeguards, not the model's accuracy.

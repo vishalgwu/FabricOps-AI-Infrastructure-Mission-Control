@@ -90,7 +90,7 @@ def test_normal_run_completes_and_persists_everything(tmp_path, scenario):
     assert r.status_code == 202 and r.json()["status"] == "CREATED"
     run = finished(client, r.json()["id"])
     assert run["status"] == "COMPLETE" and run["error_code"] is None and run["finished_at"]
-    assert run["model_id"] == "mock-model-1" and run["prompt_version"] == "investigator-v3"
+    assert run["model_id"] == "mock-model-1" and run["prompt_version"] == "investigator-v4"
     assert provider.calls == 1  # the model is called exactly once
     evs = events(client, run["id"])
     assert stage_names(evs) == STAGES and stage_names(evs, "stage_failed") == []
