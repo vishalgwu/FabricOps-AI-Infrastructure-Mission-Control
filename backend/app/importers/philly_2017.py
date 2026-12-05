@@ -240,9 +240,20 @@ def build_fixture(s: Slice, c: Collected, events: dict[str, list[dict]],
         vals = [v for b in range(buckets - n, buckets) for v in series.get((m, b), [])]
         return round(statistics.fmean(vals), 1) if vals else None
 
+    def timeline(m):
+        """The 5-minute GPU means, each labelled with the end of its bucket, so the timing of a change is explicit."""
+        parts = []
+        for b in range(buckets):
+            vals = c.gpu.get((m, b))
+            at = (start + timedelta(minutes=BUCKET_MINUTES * (b + 1))).strftime("%H:%M")
+            parts.append(f"{at} {round(statistics.fmean(vals)) if vals else 'none'}")
+        return ", ".join(parts)
+
     def describe(m):
         failed, started = counts(m)
-        return (f"{host_id(m)}: GPU {mean(m, c.gpu)}% (last 15 minutes {latest(m, c.gpu)}%), CPU {mean(m, c.cpu)}%, "
+        detail = (f" (GPU % by 5-minute bucket, UTC time at the end of each bucket: {timeline(m)})"
+                  if m in s.affected else f" (last 15 minutes {latest(m, c.gpu)}%)")
+        return (f"{host_id(m)}: GPU {mean(m, c.gpu)}% over the hour{detail}, CPU {mean(m, c.cpu)}%, "
                 f"{failed} attempt(s) ended without the "
                 f"job passing, {started} attempt(s) started")
 
